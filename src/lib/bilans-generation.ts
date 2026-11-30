@@ -100,6 +100,8 @@ export type BilanAssemble = {
   /** §5.5 : section « Oraux blancs », après les résultats des écrits. */
   oraux: SectionOrauxBilan;
   enQuelquesMots: string;
+  /** Le texte calculé, avant toute réécriture : sert à ne pas figer un texte inchangé. */
+  enQuelquesMotsCalcule: string;
   /** Commentaire des professeurs, sous « En quelques mots ». */
   commentaireProfs: string | null;
   /** Avis global choisi par le professeur ; à défaut, la suggestion. */
@@ -338,6 +340,21 @@ export async function assemblerBilan(
 
   const composees = colonnes.filter((c) => !c.absent && c.noteSur20 !== null);
   const suggestion = avisSuggere(moyenne(composees.map((c) => c.noteSur20!)));
+  const texteCalcule = enQuelquesMots(
+    eleve.prenom as string,
+    composees.map((c) => ({
+      concours: c.concours,
+      matiere: c.matiere,
+      noteSur20: c.noteSur20!,
+      moyenneGroupe: c.moyenneGroupe,
+      rang: c.rang ?? 0,
+      participants: c.participants,
+      nbQuestions: c.nbQuestions,
+      nbAbstentions: c.nbAbstentions,
+      forces: c.forcesPoints,
+      ameliorations: c.ameliorationsPoints,
+    })),
+  );
 
   // §5.3 : pas de bilan tant qu'une copie n'est pas entièrement corrigée.
   const bloqueParCorrection = (passages ?? []).some(
@@ -361,23 +378,8 @@ export async function assemblerBilan(
     chapitres: classes,
     plan: planRetouche,
     priorites,
-    enQuelquesMots:
-      (bilan?.en_quelques_mots as string | null) ||
-      enQuelquesMots(
-        eleve.prenom as string,
-        composees.map((c) => ({
-          concours: c.concours,
-          matiere: c.matiere,
-          noteSur20: c.noteSur20!,
-          moyenneGroupe: c.moyenneGroupe,
-          rang: c.rang ?? 0,
-          participants: c.participants,
-          nbQuestions: c.nbQuestions,
-          nbAbstentions: c.nbAbstentions,
-          forces: c.forcesPoints,
-          ameliorations: c.ameliorationsPoints,
-        })),
-      ),
+    enQuelquesMots: (bilan?.en_quelques_mots as string | null) || texteCalcule,
+    enQuelquesMotsCalcule: texteCalcule,
     commentaireProfs: (bilan?.commentaire_profs as string | null) ?? null,
     avis: ((bilan?.avis_concours as AvisConcours | null) ?? null) || suggestion,
     avisSuggere: suggestion,

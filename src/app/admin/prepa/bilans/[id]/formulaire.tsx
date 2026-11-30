@@ -161,6 +161,7 @@ export function FormulaireBilan({
             est la première chose que lira la famille. Vider le champ revient au
             texte calculé.
           </p>
+          <input type="hidden" name="enQuelquesMotsCalcule" value={bilan.enQuelquesMotsCalcule} />
           <textarea
             id="enQuelquesMots"
             name="enQuelquesMots"

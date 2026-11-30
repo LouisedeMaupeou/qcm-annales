@@ -109,7 +109,13 @@ export async function enregistrerBilan(
     .maybeSingle();
   if (!avant) return { message: "Bilan introuvable." };
 
-  const enQuelquesMots = String(donnees.get("enQuelquesMots") ?? "").trim();
+  // Un texte inchangé n'est pas une réécriture : l'enregistrer le figerait,
+  // et il ne suivrait plus les chiffres (retouches, recorrection). On ne garde
+  // que ce que la responsable a vraiment changé.
+  const normaliser = (t: string) => t.replace(/\r\n/g, "\n").trim();
+  const saisi = normaliser(String(donnees.get("enQuelquesMots") ?? ""));
+  const calcule = normaliser(String(donnees.get("enQuelquesMotsCalcule") ?? ""));
+  const enQuelquesMots = saisi === calcule ? "" : saisi;
   const commentaireProfs = String(donnees.get("commentaireProfs") ?? "").trim();
   const avisBrut = String(donnees.get("avis") ?? "");
   // Vide : la suggestion calculée s'affiche.
