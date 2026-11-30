@@ -103,6 +103,9 @@ export function BilanV10({
 
       {/* Les oraux en fin de bilan, après le plan de travail des écrits. */}
       {bilan.oraux.oraux.length > 0 && <SectionOraux oraux={bilan.oraux} />}
+
+      {/* Fiches « Au bilan » des comptes rendus de la semaine. Même contenu que bilan-pdf.tsx. */}
+      {bilan.suiviEnClasse.length > 0 && <SectionSuivi suivi={bilan.suiviEnClasse} />}
     </article>
   );
 }
@@ -277,6 +280,54 @@ function CommentairesEpreuves({ colonnes }: { colonnes: Colonne[] }) {
  * note globale n'est affichée que lorsque toutes les épreuves qui pèsent sont
  * notées : une moyenne calculée sur la moitié des oraux induirait en erreur.
  */
+function SectionSuivi({ suivi }: { suivi: BilanAssemble["suiviEnClasse"] }) {
+  return (
+    <section className="space-y-4">
+      <h2 className="text-sm font-extrabold tracking-[.08em] text-[#1F3A63] uppercase">Le suivi en classe</h2>
+      <div className="grid gap-4 md:grid-cols-2">
+        {suivi.map((f) => (
+          <article key={f.matiere} className="rounded-[8px] border border-ligne p-5">
+            <h3 className="mb-2 font-extrabold text-encre">{f.matiere}</h3>
+            {f.criteres.length > 0 && (
+              <p className="mb-2 flex flex-wrap gap-1.5 text-[0.8rem]">
+                {f.criteres.map((c) => (
+                  <span key={c.critere} className="rounded-full bg-fond-doux px-2.5 py-0.5">
+                    {`${c.critere} : ${c.niveau.toLowerCase()}`}
+                  </span>
+                ))}
+              </p>
+            )}
+            {(f.absences > 0 || f.retards > 0) && (
+              <p className="mb-2 text-[0.8rem] opacity-75">
+                {[
+                  f.absences > 0 ? `${f.absences} absence${f.absences > 1 ? "s" : ""}` : null,
+                  f.retards > 0 ? `${f.retards} retard${f.retards > 1 ? "s" : ""}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(", ") + " la semaine du compte rendu"}
+              </p>
+            )}
+            <dl className="space-y-1.5 text-[0.92rem]">
+              {[
+                { t: "Point fort", v: f.pointFort, c: "text-positif" },
+                { t: "À travailler", v: f.aTravailler, c: "text-negatif" },
+                { t: "Objectif", v: f.objectif, c: "text-[#1F3A63]" },
+              ].map((r) =>
+                r.v ? (
+                  <div key={r.t}>
+                    <dt className={`text-[0.75rem] font-extrabold tracking-[.06em] uppercase ${r.c}`}>{r.t}</dt>
+                    <dd>{r.v}</dd>
+                  </div>
+                ) : null,
+              )}
+            </dl>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function SectionOraux({ oraux }: { oraux: BilanAssemble["oraux"] }) {
   return (
     <section className="space-y-4">

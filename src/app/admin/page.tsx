@@ -62,6 +62,13 @@ export default async function AdminAccueil() {
         />
         {role !== "contributeur" && (
           <Carte
+            href="/admin/comptes-rendus"
+            titre="Comptes rendus"
+            texte="Le compte rendu de la semaine de chaque professeur, et ce qui manque."
+          />
+        )}
+        {role !== "contributeur" && (
+          <Carte
             href="/admin/comptes"
             titre="Comptes"
             texte="L'équipe : inviter une personne, lui donner un rôle, ses cohortes et sa matière."

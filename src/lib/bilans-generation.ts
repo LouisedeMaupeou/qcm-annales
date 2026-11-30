@@ -3,6 +3,8 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { libelleEpreuveImportee } from "@/lib/epreuves-cb";
 import { orauxDuBilan, type SectionOrauxBilan } from "@/lib/oraux-donnees";
+import { aujourdhuiParis, decalerSemaine, lundiDe, suiviPourBilan, type SuiviEnClasse } from "@/lib/compte-rendu";
+import { fichesDeLEleve } from "@/lib/comptes-rendus";
 import {
   grouperChapitresParEpreuve,
   classerChapitres,
@@ -99,6 +101,8 @@ export type BilanAssemble = {
   priorites: Priorite[];
   /** §5.5 : section « Oraux blancs », après les résultats des écrits. */
   oraux: SectionOrauxBilan;
+  /** Fiches « Au bilan » des comptes rendus de la semaine, retouchées. */
+  suiviEnClasse: SuiviEnClasse[];
   enQuelquesMots: string;
   /** Le texte calculé, avant toute réécriture : sert à ne pas figer un texte inchangé. */
   enQuelquesMotsCalcule: string;
@@ -113,7 +117,7 @@ export type BilanAssemble = {
   /** Retouches à la main, déjà appliquées aux colonnes et au plan. */
   retouches: Retouches;
   /** Les valeurs calculées, avant retouche : le back-office les montre en regard. */
-  calcule: { colonnes: ColonneBilan[]; plan: PlanEpreuve[] };
+  calcule: { colonnes: ColonneBilan[]; plan: PlanEpreuve[]; suivi: SuiviEnClasse[] };
   /** Vrai tant qu'une copie de la session n'est pas entièrement corrigée (§5.3). */
   bloqueParCorrection: boolean;
   valideLe: string | null;
@@ -200,7 +204,7 @@ export async function assemblerBilan(
   // --- Épreuves de la session assignées à la cohorte de l'élève ------------
   const { data: epreuves } = await admin
     .from("epreuves_cb")
-    .select("id, matiere, epreuve_id_externe, concours(nom), epreuve_cb_cohortes(cohorte_id)")
+    .select("id, matiere, epreuve_id_externe, fenetre_fin, concours(nom), epreuve_cb_cohortes(cohorte_id)")
     .eq("session_cb_id", sessionCbId)
     .eq("statut", "publiee")
     .order("epreuve_id_externe");
@@ -361,6 +365,8 @@ export async function assemblerBilan(
     (p) => p.user_id === userId && p.statut === "remis",
   );
 
+  const suivi = await suiviDuBilan(userId, siennes.map((e) => (e.fenetre_fin as string | null) ?? null), retouches);
+
   return {
     bilanId: (bilan?.id as string) ?? null,
     statut: (bilan?.statut as BilanAssemble["statut"]) ?? "genere",
@@ -375,6 +381,7 @@ export async function assemblerBilan(
     session: session.nom as string,
     colonnes,
     oraux: await orauxDuBilan(sessionCbId, userId),
+    suiviEnClasse: suivi.retouche,
     chapitres: classes,
     plan: planRetouche,
     priorites,
@@ -385,7 +392,7 @@ export async function assemblerBilan(
     avisSuggere: suggestion,
     avisChoisi: (bilan?.avis_concours as AvisConcours | null) ?? null,
     retouches,
-    calcule: { colonnes: colonnesCalculees, plan: planCalcule },
+    calcule: { colonnes: colonnesCalculees, plan: planCalcule, suivi: suivi.origine },
     bloqueParCorrection,
     valideLe: (bilan?.valide_le as string | null) ?? null,
     envoyeLe: (bilan?.envoye_le as string | null) ?? null,
@@ -582,4 +589,23 @@ async function reponsesAnalysees(
     });
   }
   return { reponses, volumes };
+}
+
+/**
+ * « Le suivi en classe » : les fiches cochées « Au bilan » dans les comptes
+ * rendus publiés des huit semaines qui précèdent la fin de la session (ou
+ * aujourd'hui, si aucune fenêtre n'est fixée), la plus récente par matière.
+ */
+async function suiviDuBilan(
+  userId: string,
+  finsDeFenetre: (string | null)[],
+  retouches: Retouches,
+): Promise<{ origine: SuiviEnClasse[]; retouche: SuiviEnClasse[] }> {
+  const fins = finsDeFenetre.filter((f): f is string => Boolean(f)).sort();
+  const derniere = fins.length
+    ? new Date(fins[fins.length - 1]).toLocaleDateString("en-CA", { timeZone: "Europe/Paris" })
+    : aujourdhuiParis();
+  const jusqua = lundiDe(derniere);
+  const fiches = await fichesDeLEleve(userId, decalerSemaine(jusqua, -8), jusqua);
+  return { origine: suiviPourBilan(fiches), retouche: suiviPourBilan(fiches, retouches.suivi ?? {}) };
 }

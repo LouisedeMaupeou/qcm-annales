@@ -55,6 +55,11 @@ export default async function AdminLayout({
                   {prepa ? "Prépa" : "Mes cohortes"}
                 </Link>
               )}
+              {role !== "contributeur" && role !== "jury_oral" && (
+                <Link href="/admin/comptes-rendus" className="hover:text-primaire">
+                  Comptes rendus
+                </Link>
+              )}
               {prepa && (
                 <Link href="/admin/comptes" className="hover:text-primaire">
                   Comptes

@@ -338,6 +338,15 @@ function CommentairesEpreuves({ colonnes }: { colonnes: ColonneBilan[] }) {
 type Point = BilanAssemble["plan"][number]["points"][number];
 
 /** Un intitulé en colonne, son texte à droite : l'œil retrouve chaque rubrique. */
+function absencesEtRetards(absences: number, retards: number): string {
+  return [
+    absences > 0 ? `${absences} absence${absences > 1 ? "s" : ""}` : null,
+    retards > 0 ? `${retards} retard${retards > 1 ? "s" : ""}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ") + " la semaine du compte rendu";
+}
+
 function Rubrique({ libelle, couleur, texte }: { libelle: string; couleur: string; texte: string }) {
   return (
     <View style={[s.ligne, { marginTop: 2 }]}>
@@ -650,6 +659,31 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
             </View>
           )}
 
+          {/* Le suivi en classe : fiches « Au bilan » des comptes rendus de
+              la semaine (étape 3). Même contenu que BilanV10. */}
+          {bilan.suiviEnClasse.length > 0 && (
+            <View wrap={false}>
+              <Text style={s.titreSection}>Le suivi en classe</Text>
+              <View style={[s.ligne, { flexWrap: "wrap", justifyContent: "space-between" }]}>
+                {bilan.suiviEnClasse.map((f) => (
+                  <View key={f.matiere} style={[s.carte, { width: "49%" }]} wrap={false}>
+                    <Text style={{ fontSize: 10, fontWeight: 700, color: C.encre, marginBottom: 3 }}>{f.matiere}</Text>
+                    {f.criteres.length > 0 && (
+                      <Text style={{ fontSize: 8, marginBottom: 2 }}>
+                        {f.criteres.map((c) => `${c.critere} : ${c.niveau.toLowerCase()}`).join(" · ")}
+                      </Text>
+                    )}
+                    {(f.absences > 0 || f.retards > 0) && (
+                      <Text style={s.petit}>{absencesEtRetards(f.absences, f.retards)}</Text>
+                    )}
+                    {f.pointFort && <Rubrique libelle="Point fort" couleur={C.positif} texte={f.pointFort} />}
+                    {f.aTravailler && <Rubrique libelle="À travailler" couleur={C.negatif} texte={f.aTravailler} />}
+                    {f.objectif && <Rubrique libelle="Objectif" couleur={C.primaire} texte={f.objectif} />}
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
         </View>
 
         <View style={s.piedDePage} fixed>

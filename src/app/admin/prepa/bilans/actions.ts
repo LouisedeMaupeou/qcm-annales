@@ -25,7 +25,7 @@ function lireRetouches(donnees: FormData): Retouches {
     const n = Number(brut);
     return Number.isFinite(n) ? n : undefined;
   };
-  const r: Required<Retouches> = { colonnes: {}, sections: {}, points: {}, fautesMasquees: [] };
+  const r: Required<Retouches> = { colonnes: {}, sections: {}, points: {}, fautesMasquees: [], suivi: {} };
   for (const [cle, valeur] of donnees.entries()) {
     const morceaux = cle.split("|");
     if (morceaux[0] === "rc" && morceaux.length === 3) {
@@ -43,6 +43,17 @@ function lireRetouches(donnees: FormData): Retouches {
       if (champ === "masque" && valeur === "on") (r.points[point] ??= {}).masque = true;
       else if (champ === "fautes" && nombre(valeur) !== undefined) (r.points[point] ??= {}).fautes = nombre(valeur);
       else if ((champ === "libelle" || champ === "commentaire") && texte) (r.points[point] ??= {})[champ] = texte;
+    } else if (morceaux[0] === "ru" && morceaux.length === 3) {
+      // Suivi en classe : un texte n'est retenu que s'il diffère de la fiche
+      // du professeur, pour qu'une correction ultérieure de sa part passe.
+      const matiere = decodeURIComponent(morceaux[1]);
+      const champ = morceaux[2];
+      if (champ === "masque" && valeur === "on") (r.suivi[matiere] ??= {}).masque = true;
+      else if (champ === "pointFort" || champ === "aTravailler" || champ === "objectif") {
+        const origine = String(donnees.get(`ruo|${morceaux[1]}|${champ}`) ?? "").trim();
+        const texte = String(valeur).trim();
+        if (texte !== origine) (r.suivi[matiere] ??= {})[champ] = texte;
+      }
     } else if (cle === "rf") {
       r.fautesMasquees.push(decodeURIComponent(String(valeur)));
     }

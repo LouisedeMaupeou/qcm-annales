@@ -120,6 +120,18 @@ export async function exigerLectureBilans(): Promise<Portee> {
   return porteeDe(role, userId);
 }
 
+/**
+ * Comptes rendus de la semaine : le professeur écrit les siens, le
+ * coordinateur lit ceux de ses cohortes, la responsable lit tout et peut
+ * remplir à la place d'un professeur. Le contributeur et le jury d'oral n'y
+ * ont pas accès.
+ */
+export async function exigerComptesRendus(): Promise<Portee> {
+  const { role, userId } = await exigerStaff();
+  if (role === "contributeur" || role === "jury_oral") redirect("/admin");
+  return porteeDe(role, userId);
+}
+
 /** Comptes de l'équipe : admin et responsable des prépas. */
 export async function exigerComptes() {
   return exigerPrepa();

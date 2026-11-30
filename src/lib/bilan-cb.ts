@@ -972,6 +972,8 @@ export type Retouches = {
   sections?: Record<string, { commentaire?: string }>;
   points?: Record<string, RetouchePoint>;
   fautesMasquees?: string[];
+  /** « Le suivi en classe », par matière : masquer, ou réécrire un texte. */
+  suivi?: Record<string, { masque?: boolean; pointFort?: string; aTravailler?: string; objectif?: string }>;
 };
 
 export const clePoint = (section: string, libelle: string) => `${section}|${libelle}`;

@@ -245,6 +245,8 @@ export function FormulaireBilan({
 
         <RetouchesPlan plan={bilan.calcule.plan} retouches={bilan.retouches} />
 
+        <RetouchesSuivi suivi={bilan.calcule.suivi} retouches={bilan.retouches} />
+
         <button
           type="submit"
           disabled={enCours}
@@ -426,6 +428,76 @@ function RetouchesPlan({
             </div>
           </details>
         ))}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * « Le suivi en classe » : les fiches cochées « Au bilan » par les
+ * professeurs. La responsable peut en masquer une ou en reformuler les textes
+ * avant l'envoi ; un texte inchangé suit les corrections du professeur.
+ */
+function RetouchesSuivi({
+  suivi,
+  retouches,
+}: {
+  suivi: BilanAssemble["calcule"]["suivi"];
+  retouches: BilanAssemble["retouches"];
+}) {
+  if (suivi.length === 0) {
+    return (
+      <section className="rounded-carte border border-dashed border-ligne p-5 text-sm">
+        <h2 className="mb-1 font-extrabold text-encre">Le suivi en classe</h2>
+        Aucune fiche « Au bilan » dans les comptes rendus publiés des huit semaines
+        précédant la session : la section n&apos;apparaît pas dans le bilan.
+      </section>
+    );
+  }
+  const CHAMPS = [
+    { cle: "pointFort", libelle: "Point fort" },
+    { cle: "aTravailler", libelle: "À travailler en priorité" },
+    { cle: "objectif", libelle: "Objectif" },
+  ] as const;
+  return (
+    <section className="rounded-carte border border-ligne p-5">
+      <h2 className="mb-1 font-extrabold text-encre">Le suivi en classe</h2>
+      <p className="mb-4 text-[0.85rem] opacity-75">
+        Repris des comptes rendus de la semaine. Masque une matière ou reformule ses textes ;
+        les critères, absences et retards viennent tels quels du professeur.
+      </p>
+      <div className="space-y-5">
+        {suivi.map((f) => {
+          const cle = encodeURIComponent(f.matiere);
+          const r = retouches.suivi?.[f.matiere] ?? {};
+          return (
+            <div key={f.matiere} className="rounded-[14px] bg-fond-doux/60 p-4">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+                <p className="font-bold text-encre">
+                  {`${f.matiere} · ${f.criteres.map((c) => `${c.critere} ${c.niveau.toLowerCase()}`).join(", ") || "sans critère"}`}
+                </p>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name={`ru|${cle}|masque`} defaultChecked={r.masque} />
+                  Ne pas mettre au bilan
+                </label>
+              </div>
+              <div className="grid gap-2 md:grid-cols-3">
+                {CHAMPS.map((c) => (
+                  <label key={c.cle} className="text-[0.8rem]">
+                    <span className="font-bold">{c.libelle}</span>
+                    <input type="hidden" name={`ruo|${cle}|${c.cle}`} value={f[c.cle] ?? ""} />
+                    <textarea
+                      name={`ru|${cle}|${c.cle}`}
+                      defaultValue={r[c.cle] ?? f[c.cle] ?? ""}
+                      rows={2}
+                      className="mt-1 w-full rounded-[12px] border border-ligne bg-white px-3 py-2 text-sm"
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
