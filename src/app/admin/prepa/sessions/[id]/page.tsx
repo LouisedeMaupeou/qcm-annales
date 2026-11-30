@@ -62,6 +62,12 @@ export default async function FicheSession({
           >
             Bilans de la session →
           </Link>
+          <Link
+            href={`/admin/prepa/sessions/${id}/derogations`}
+            className="text-sm font-bold text-primaire hover:underline"
+          >
+            Dérogations →
+          </Link>
           <a
             href={`/admin/prepa/sessions/${id}/export`}
             className="text-sm font-bold text-primaire no-underline hover:underline"

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { derogationDe } from "@/lib/derogations";
 import {
   corriger,
   type Bareme,
@@ -40,12 +41,15 @@ export async function corrigerPassage(
 
   const { data: passage } = await admin
     .from("passages")
-    .select("id, epreuve_cb_id, statut")
+    .select("id, epreuve_cb_id, user_id, statut")
     .eq("id", passageId)
     .maybeSingle();
   if (!passage) return null;
 
-  const cadre = await chargerCadreCorrection(passage.epreuve_cb_id as string);
+  const cadre = await chargerCadreCorrection(
+    passage.epreuve_cb_id as string,
+    passage.user_id as string,
+  );
   if (!cadre) return null;
   const { questions, bareme } = cadre;
 
@@ -140,6 +144,8 @@ export async function corrigerPassage(
  */
 export async function chargerCadreCorrection(
   epreuveCbId: string,
+  /** L'élève corrigé : sa dérogation (réponses comptées) remplace la règle de l'épreuve. */
+  userId?: string,
 ): Promise<{ questions: QuestionACorriger[]; bareme: Bareme } | null> {
   const admin = createAdminClient();
 
@@ -188,6 +194,10 @@ export async function chargerCadreCorrection(
     noteSur: Number(epreuve.note_sur),
     regles: (epreuve.regles ?? {}) as Bareme["regles"],
   };
+  const derogation = userId ? await derogationDe(userId, epreuveCbId) : null;
+  if (derogation?.reponsesMaximum) {
+    bareme.regles = { ...bareme.regles, reponses_maximum: derogation.reponsesMaximum };
+  }
 
   return { questions, bareme };
 }

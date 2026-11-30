@@ -2,6 +2,8 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { appliquerDerogation } from "@/lib/derogation-cb";
+import { derogationsDeLEleve } from "@/lib/derogations";
 
 /**
  * « Mes concours blancs », côté élève (module concours blancs, §4.2).
@@ -73,13 +75,20 @@ export async function chargerMesConcoursBlancs(
   const cohorte = (profil?.cohortes as unknown as { nom: string } | null)?.nom ?? null;
   if (!profil?.cohorte_id) return { cohorte: null, epreuves: [], bilans: [] };
 
-  const { data: epreuves } = await supabase
+  const { data: brutes } = await supabase
     .from("epreuves_cb")
     .select("id, session_cb_id, matiere, duree_minutes, fenetre_debut, fenetre_fin, concours(nom)")
     .eq("statut", "publiee")
     .order("fenetre_debut", { nullsFirst: false });
 
-  if (!epreuves || epreuves.length === 0) return { cohorte, epreuves: [], bilans: [] };
+  if (!brutes || brutes.length === 0) return { cohorte, epreuves: [], bilans: [] };
+
+  // Chaque épreuve telle que cet élève la compose : sa fenêtre propre ou son
+  // tiers-temps s'affichent ici comme ils s'appliquent au passage.
+  const derogations = await derogationsDeLEleve(userId, brutes.map((e) => e.id as string));
+  const epreuves = brutes.map((e) =>
+    appliquerDerogation({ ...e, regles: null } as typeof e & { regles: null }, derogations.get(e.id as string)),
+  );
 
   const ids = epreuves.map((e) => e.id as string);
 

@@ -306,7 +306,7 @@ export async function chargerCopieCorrigee(
   // Ce qui n'a pas compté ne se stocke pas : la correction le redit, à partir
   // de la copie et de la règle de l'épreuve. Les points restent ceux qui ont
   // été enregistrés, notes manuelles comprises.
-  const cadre = await chargerCadreCorrection(epreuveCbId);
+  const cadre = await chargerCadreCorrection(epreuveCbId, userId);
   if (cadre) {
     const resultat = corriger(cadre.questions, reponses as Map<string, ReponseCopie>, cadre.bareme);
     for (const r of resultat.parQuestion) {
@@ -466,7 +466,7 @@ export async function chargerReprise(
 
   // Les verdicts sont recalculés plutôt que stockés : la règle est celle de
   // la correction officielle, et elle ne dépend que de la copie et des clés.
-  const cadre = await chargerCadreCorrection(epreuve.id);
+  const cadre = await chargerCadreCorrection(epreuve.id, userId);
   const verdicts = new Map<string, Verdict>();
   if (cadre) {
     const resultat = corriger(cadre.questions, reponses as Map<string, ReponseCopie>, cadre.bareme);
@@ -533,7 +533,7 @@ export async function terminerReprise(userId: string, repriseId: string): Promis
   const lue = await lireReprise(userId, repriseId);
   if ("refus" in lue || lue.reprise.remis_at) return;
 
-  const cadre = await chargerCadreCorrection(lue.epreuve.id);
+  const cadre = await chargerCadreCorrection(lue.epreuve.id, userId);
   const reponses = await reponsesDeReprise(repriseId);
   const resultat = cadre
     ? corriger(cadre.questions, reponses as Map<string, ReponseCopie>, cadre.bareme)

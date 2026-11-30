@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { urlsSigneesFigures } from "@/lib/images-questions";
 import { corrigerPassage } from "@/lib/correction-cb-execution";
 import { echeancePartagee, lireChronoPartage } from "@/lib/chrono-partage";
+import { appliquerDerogation } from "@/lib/derogation-cb";
+import { derogationDe, derogationsDeLEleve } from "@/lib/derogations";
 import {
   lireCopieManuscrite,
   photosDeLaCopie,
@@ -142,7 +144,7 @@ type CadreChrono = {
 };
 
 /** Les épreuves de la même session qui partagent le chronomètre de celle-ci, elle comprise. */
-async function groupeChrono(cadre: CadreChrono): Promise<CadreChrono[]> {
+async function groupeChrono(userId: string, cadre: CadreChrono): Promise<CadreChrono[]> {
   const cle = lireChronoPartage(cadre.regles);
   if (!cle) return [cadre];
   const { data } = await createAdminClient()
@@ -151,7 +153,12 @@ async function groupeChrono(cadre: CadreChrono): Promise<CadreChrono[]> {
     .eq("session_cb_id", cadre.session_cb_id)
     .eq("statut", "publiee")
     .eq("regles->>chrono_partage", cle);
-  const groupe = (data ?? []) as CadreChrono[];
+  // Chaque épreuve sœur telle que cet élève la compose (tiers-temps…) ; celle
+  // de l'appelant, déjà dérogée, est gardée telle quelle.
+  const derogations = await derogationsDeLEleve(userId, (data ?? []).map((e) => e.id as string));
+  const groupe = ((data ?? []) as CadreChrono[]).map((e) =>
+    e.id === cadre.id ? cadre : appliquerDerogation(e, derogations.get(e.id)),
+  );
   return groupe.some((e) => e.id === cadre.id) ? groupe : [cadre, ...groupe];
 }
 
@@ -165,7 +172,7 @@ async function echeanceDeLaCopie(
   cadre: CadreChrono,
   demarreLe: string,
 ): Promise<{ finLe: string; groupe: CadreChrono[]; debuts: Map<string, { started: string; statut: string }> }> {
-  const groupe = await groupeChrono(cadre);
+  const groupe = await groupeChrono(userId, cadre);
   const debuts = new Map<string, { started: string; statut: string }>();
   if (groupe.length > 1) {
     const { data } = await createAdminClient()
@@ -188,13 +195,14 @@ async function echeanceDeLaCopie(
   };
 }
 
-async function cadreChrono(epreuveCbId: string): Promise<CadreChrono | null> {
+async function cadreChrono(userId: string, epreuveCbId: string): Promise<CadreChrono | null> {
   const { data } = await createAdminClient()
     .from("epreuves_cb")
     .select("id, session_cb_id, matiere, duree_minutes, fenetre_fin, regles")
     .eq("id", epreuveCbId)
     .maybeSingle();
-  return (data as CadreChrono | null) ?? null;
+  if (!data) return null;
+  return appliquerDerogation(data as CadreChrono, await derogationDe(userId, epreuveCbId));
 }
 
 /**
@@ -240,13 +248,19 @@ async function autoriser(userId: string, epreuveCbId: string): Promise<Autorisat
     .maybeSingle();
   if (!eleve?.cohorte_id) return { refus: "non_assignee" as const };
 
-  const { data: epreuve } = await admin
+  const { data: brute } = await admin
     .from("epreuves_cb")
     .select("id, session_cb_id, matiere, duree_minutes, fenetre_debut, fenetre_fin, statut, regles, concours(nom)")
     .eq("id", epreuveCbId)
     .maybeSingle();
-  if (!epreuve) return { refus: "introuvable" as const };
-  if (epreuve.statut !== "publiee") return { refus: "non_assignee" as const };
+  if (!brute) return { refus: "introuvable" as const };
+  if (brute.statut !== "publiee") return { refus: "non_assignee" as const };
+  // L'épreuve telle que cet élève la compose : sa dérogation (tiers-temps,
+  // fenêtre propre, réponses comptées) remplace les règles qu'elle nomme.
+  const epreuve = appliquerDerogation(
+    brute as unknown as EpreuveAutorisee,
+    await derogationDe(userId, epreuveCbId),
+  );
 
   const { data: assignation } = await admin
     .from("epreuve_cb_cohortes")
@@ -264,7 +278,7 @@ async function autoriser(userId: string, epreuveCbId: string): Promise<Autorisat
     return { refus: "fermee" as const };
   }
 
-  return { epreuve: epreuve as unknown as EpreuveAutorisee };
+  return { epreuve };
 }
 
 /**
@@ -543,7 +557,7 @@ export async function remettre(userId: string, epreuveCbId: string) {
 
   // Chronomètre partagé : à l'échéance commune, les copies sœurs suivent.
   // Une remise volontaire avant l'heure ne touche pas aux autres.
-  const cadre = await cadreChrono(epreuveCbId);
+  const cadre = await cadreChrono(userId, epreuveCbId);
   if (cadre) {
     try {
       await ramasserLeGroupe(userId, cadre);
