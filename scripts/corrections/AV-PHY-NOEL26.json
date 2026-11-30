@@ -100,7 +100,8 @@
    "C": "Erreur de signe : l'axe y est orienté vers le haut et g vers le bas, donc a_y = −g.",
    "D": "Les composantes sont justes, mais une accélération constante définit justement un mouvement uniformément accéléré."
   },
-  "reprendre": "Deuxième loi de Newton appliquée à un projectile soumis à son seul poids, et projection du vecteur g sur des axes orientés."
+  "reprendre": "Deuxième loi de Newton appliquée à un projectile soumis à son seul poids, et projection du vecteur g sur des axes orientés.",
+  "methode": "1. Faire le bilan des forces : sans frottement, le poids seul.\n2. Appliquer la 2ᵉ loi de Newton : m a = m g, donc a = g.\n3. Projeter g sur les axes du schéma (y vers le haut) : aₓ = 0, a_y = −g.\n4. Accélération constante et non colinéaire à la vitesse initiale : mouvement curviligne uniformément accéléré."
  },
  {
   "id": "AVE-PC-09",
@@ -112,7 +113,8 @@
    "C": "Le terme −gt est placé sur l'axe horizontal : la gravité agit verticalement, c'est v_y qui diminue.",
    "D": "vₓ = gt est faux : aₓ = 0, donc la vitesse horizontale reste égale à sa valeur initiale v₀ cos α."
   },
-  "reprendre": "Obtenir les composantes de la vitesse par primitive de l'accélération, la constante d'intégration étant fixée par les conditions initiales."
+  "reprendre": "Obtenir les composantes de la vitesse par primitive de l'accélération, la constante d'intégration étant fixée par les conditions initiales.",
+  "methode": "1. Partir de aₓ = 0 et a_y = −g.\n2. Prendre une primitive de chaque composante : vₓ = constante, v_y = −g t + constante.\n3. Fixer les constantes avec la vitesse initiale projetée : vₓ(0) = v₀ cos α, v_y(0) = v₀ sin α."
  },
  {
   "id": "AVE-PC-10",
@@ -124,7 +126,8 @@
    "C": "x(t) = −gt n'a pas la dimension d'une longueur (g t est une vitesse), et y(t) ne contient plus l'effet de la pesanteur.",
    "D": "Il manque le facteur ½ : la primitive de −gt est −½ g t², pas −g t²."
   },
-  "reprendre": "Primitive d'un polynôme en t (primitive de t : t²/2) et prise en compte de la position initiale (0 ; h) comme constante d'intégration."
+  "reprendre": "Primitive d'un polynôme en t (primitive de t : t²/2) et prise en compte de la position initiale (0 ; h) comme constante d'intégration.",
+  "methode": "1. Partir de vₓ = v₀ cos α et v_y = v₀ sin α − g t.\n2. Prendre une primitive de chaque composante (primitive de t : t²/2).\n3. Fixer les constantes avec la position de départ : x(0) = 0, y(0) = h."
  },
  {
   "id": "AVE-PC-11",
@@ -136,7 +139,8 @@
    "C": "Le report de t = x / (v₀ cos α) est faux : (v₀ sin α) × x / (v₀ cos α) donne x tan α, pas x cos α, et g x² / (2 v₀) n'est pas homogène à une longueur.",
    "D": "Le signe + devant le terme en x² donne une parabole tournée vers le haut : le boulet s'élèverait sans fin."
   },
-  "reprendre": "Méthode d'élimination du temps entre x(t) et y(t) pour obtenir l'équation de la trajectoire, et contrôle par homogénéité et par le sens de la parabole."
+  "reprendre": "Méthode d'élimination du temps entre x(t) et y(t) pour obtenir l'équation de la trajectoire, et contrôle par homogénéité et par le sens de la parabole.",
+  "methode": "1. Isoler t dans x(t) : t = x / (v₀ cos α).\n2. Reporter cette expression dans y(t).\n3. Simplifier (sin α / cos α = tan α) et vérifier : terme en x² négatif (parabole tournée vers le bas) et y(0) = h."
  },
  {
   "id": "AVE-PC-12",
@@ -148,7 +152,8 @@
    "B": "L'angle modifie la portée quelle que soit la vitesse : il n'y a pas besoin que v₀ soit constante pour que α compte.",
    "D": "Lâcher plus haut allonge le vol : à v₀ et α constants, augmenter h augmente bien la portée."
   },
-  "reprendre": "Équations horaires et équation de la trajectoire d'un projectile ; savoir lire le rôle de chaque paramètre (v₀, α, h) dans y(x)."
+  "reprendre": "Équations horaires et équation de la trajectoire d'un projectile ; savoir lire le rôle de chaque paramètre (v₀, α, h) dans y(x).",
+  "methode": "1. Partir de l'équation de la trajectoire y(x) = h + x tan α − g x² / (2 v₀² cos² α).\n2. Repérer les paramètres sur lesquels l'athlète agit : v₀, α et h.\n3. Pour chacun, se demander s'il change le point où y = 0 : les trois modifient la portée."
  },
  {
   "id": "AVE-PC-13",
@@ -160,7 +165,8 @@
    "C": "Le signe de x₀ est faux : S est à gauche de O, donc x₀ < 0.",
    "D": "Sinus et cosinus sont permutés et le signe de x₀ est faux : S est à gauche de O."
   },
-  "reprendre": "Projeter un vecteur sur des axes à partir d'un angle mesuré par rapport à la verticale, en lisant l'orientation des axes sur le schéma."
+  "reprendre": "Projeter un vecteur sur des axes à partir d'un angle mesuré par rapport à la verticale, en lisant l'orientation des axes sur le schéma.",
+  "methode": "1. Lire sur le schéma l'orientation des axes : x vers la droite, y vers le bas.\n2. Repérer l'angle α : il est mesuré entre la corde et la verticale.\n3. Projeter OS (longueur ℓ) : composante horizontale ℓ sin α, verticale ℓ cos α.\n4. Donner les signes d'après la position de S : à gauche de O (x₀ < 0) et en dessous (y₀ > 0, puisque y descend)."
  },
  {
   "id": "AVE-PC-14",
@@ -172,7 +178,8 @@
    "C": "−mg serait juste avec un axe y vers le haut ; ici l'axe y est orienté vers le bas, comme le poids.",
    "D": "Le poids est vertical, pas horizontal : sa composante sur x est nulle."
   },
-  "reprendre": "Coordonnées d'un vecteur dans un repère dont l'orientation est imposée par le schéma (ici y vers le bas), sans appliquer machinalement « P_y = −mg »."
+  "reprendre": "Coordonnées d'un vecteur dans un repère dont l'orientation est imposée par le schéma (ici y vers le bas), sans appliquer machinalement « P_y = −mg ».",
+  "methode": "1. Le poids est vertical, dirigé vers le bas, de norme mg.\n2. Lire l'orientation de l'axe y sur le schéma : ici vers le bas.\n3. En déduire Pₓ = 0 et P_y = +mg, sans appliquer par réflexe P_y = −mg."
  },
  {
   "id": "AVE-PC-15",
@@ -184,7 +191,8 @@
    "C": "Tₓ = −T sin(π/2 − α) = −T cos α : le signe est faux (O est à droite de S) et sinus/cosinus sont permutés.",
    "D": "T sin(2π − α) = −T sin α : Tₓ serait négatif, la corde tirerait S vers la gauche."
   },
-  "reprendre": "Projection d'une force de direction connue (la corde, de S vers O) et relations trigonométriques cos(π/2 − α) = sin α, sin(π/2 − α) = cos α."
+  "reprendre": "Projection d'une force de direction connue (la corde, de S vers O) et relations trigonométriques cos(π/2 − α) = sin α, sin(π/2 − α) = cos α.",
+  "methode": "1. Tracer la tension : le long de la corde, de S vers O.\n2. Projeter avec l'angle α mesuré depuis la verticale : |Tₓ| = T sin α, |T_y| = T cos α.\n3. Donner les signes : vers la droite (Tₓ > 0) et vers le haut, donc T_y < 0 puisque y descend.\n4. Réécrire avec sin α = cos(π/2 − α) et cos α = sin(π/2 − α) pour reconnaître la proposition."
  },
  {
   "id": "AVE-PC-16",
@@ -196,7 +204,8 @@
    "B": "ℓ cos α est la profondeur de S sous O au départ, pas la hauteur dont il descend.",
    "C": "ℓ (1 + cos α) dépasse ℓ : l'acrobate ne peut pas descendre de plus que la longueur de la corde."
   },
-  "reprendre": "Travail du poids W = mg × dénivellation, et calcul de la dénivellation d'un pendule ℓ (1 − cos α) à partir de la géométrie."
+  "reprendre": "Travail du poids W = mg × dénivellation, et calcul de la dénivellation d'un pendule ℓ (1 − cos α) à partir de la géométrie.",
+  "methode": "1. Le travail du poids ne dépend que de la dénivellation : W = m g × (hauteur de chute).\n2. Calculer la profondeur de départ sous O, ℓ cos α, et celle d'arrivée, ℓ.\n3. Dénivellation : ℓ (1 − cos α).\n4. Application numérique : 80 × 10 × 4,9 × (1 − 0,5) = 1 960 J."
  },
  {
   "id": "AVE-PC-17",
@@ -208,7 +217,8 @@
    "B": "C'est l'accélération normale (et la tension) qui est portée par la normale uₙ ; la vitesse est portée par uₜ.",
    "D": "La vitesse n'est jamais dirigée vers l'extérieur du cercle : elle est tangente, sinon S s'éloignerait de O et la corde ne resterait pas tendue à longueur constante."
   },
-  "reprendre": "Repère de Frenet : vitesse portée par uₜ, accélération décomposée en composante tangentielle dv/dt et composante normale v²/R."
+  "reprendre": "Repère de Frenet : vitesse portée par uₜ, accélération décomposée en composante tangentielle dv/dt et composante normale v²/R.",
+  "methode": "1. Se rappeler que la vitesse est toujours tangente à la trajectoire, dans le sens du mouvement.\n2. Dans le repère de Frenet, l'écrire v = v uₜ : elle n'a pas de composante selon uₙ."
  },
  {
   "id": "AVE-PC-18",
@@ -220,7 +230,8 @@
    "B": "L'accélération n'est pas nulle, mais elle est uniquement normale : elle change la direction de la vitesse, pas sa valeur.",
    "C": "Un mouvement ralenti demanderait une composante tangentielle opposée à la vitesse ; il n'y en a pas."
   },
-  "reprendre": "Lire la nature d'un mouvement circulaire sur les composantes de Frenet : composante tangentielle nulle ⇔ vitesse constante, même si l'accélération n'est pas nulle."
+  "reprendre": "Lire la nature d'un mouvement circulaire sur les composantes de Frenet : composante tangentielle nulle ⇔ vitesse constante, même si l'accélération n'est pas nulle.",
+  "methode": "1. Écrire l'accélération dans le repère de Frenet : a = (dv/dt) uₜ + (v²/R) uₙ.\n2. Comparer à l'énoncé, a = a uₙ : la composante tangentielle est nulle.\n3. Conclure dv/dt = 0, donc vitesse constante : trajectoire circulaire + vitesse constante = mouvement circulaire uniforme."
  },
  {
   "id": "AVE-PC-19",
@@ -232,7 +243,8 @@
    "B": "10 est la valeur de l'accélération (en m·s⁻²), pas de la vitesse.",
    "D": "Ne correspond pas à a = v²/ℓ : avec v = 5, on aurait a = 25/4,9 ≈ 5 m·s⁻², pas 10."
   },
-  "reprendre": "Mouvement circulaire uniforme : vitesse tangente, accélération normale a = v²/R dirigée vers le centre (repère de Frenet)."
+  "reprendre": "Mouvement circulaire uniforme : vitesse tangente, accélération normale a = v²/R dirigée vers le centre (repère de Frenet).",
+  "methode": "1. Mouvement circulaire uniforme : l'accélération est normale, a = v² / R.\n2. Ici le rayon est la longueur du fil, R = ℓ.\n3. Isoler v : v = √(a ℓ) = √(10 × 4,9) = √49 = 7 m·s⁻¹."
  },
  {
   "id": "AVE-PC-20",
@@ -244,7 +256,8 @@
    "B": "9 s ≈ 2π × 9,8 / 7 : le diamètre 2ℓ a été pris à la place du rayon ℓ dans le périmètre.",
    "D": "2,3 s est environ la durée d'un demi-tour (πℓ / v ≈ 2,2 s), pas d'un tour complet."
   },
-  "reprendre": "Période d'un mouvement circulaire uniforme T = 2πR / v (périmètre divisé par la vitesse), en utilisant le rayon et non le diamètre."
+  "reprendre": "Période d'un mouvement circulaire uniforme T = 2πR / v (périmètre divisé par la vitesse), en utilisant le rayon et non le diamètre.",
+  "methode": "1. Un tour complet a pour longueur le périmètre 2πℓ (avec le rayon, pas le diamètre).\n2. Mouvement uniforme : T = distance / vitesse = 2πℓ / v.\n3. Application numérique : 2π × 4,9 / 7 = 2π × 0,7 ≈ 4,4 s."
  },
  {
   "id": "AVE-PC-21",
@@ -256,7 +269,8 @@
    "B": "Le son n'est pas une onde électromagnétique (comme la lumière), et il est longitudinal, pas transversal.",
    "D": "Le son est bien longitudinal, mais c'est une onde mécanique et non électromagnétique."
   },
-  "reprendre": "Classer les ondes : mécaniques (milieu matériel nécessaire) ou électromagnétiques, longitudinales ou transversales, avec le son comme exemple d'onde mécanique longitudinale."
+  "reprendre": "Classer les ondes : mécaniques (milieu matériel nécessaire) ou électromagnétiques, longitudinales ou transversales, avec le son comme exemple d'onde mécanique longitudinale.",
+  "methode": "1. Le son a besoin d'un milieu matériel pour se propager : c'est une onde mécanique.\n2. La perturbation (compression, dilatation) a lieu dans la direction de propagation : elle est longitudinale."
  },
  {
   "id": "AVE-PC-22",
@@ -268,7 +282,8 @@
    "B": "Le m³ est une unité de volume : l'intensité est une puissance par unité de surface.",
    "D": "W·m⁻³ serait une puissance par unité de volume, pas par unité de surface."
   },
-  "reprendre": "Définition de l'intensité sonore comme puissance par unité de surface (I = P / S) et unité qui en découle."
+  "reprendre": "Définition de l'intensité sonore comme puissance par unité de surface (I = P / S) et unité qui en découle.",
+  "methode": "1. Se rappeler la définition : l'intensité sonore est une puissance reçue par unité de surface, I = P / S.\n2. En déduire l'unité : W / m², soit W·m⁻²."
  },
  {
   "id": "AVE-PC-23",
@@ -280,7 +295,8 @@
    "B": "10 dB correspondrait à un rapport I / I₀ = 10 ; ici le rapport vaut 100, donc log vaut 2 et L = 20 dB.",
    "D": "100 est la valeur du rapport I / I₀, pas du niveau : il manque le logarithme."
   },
-  "reprendre": "Niveau d'intensité sonore L = 10 log(I / I₀), en utilisant l'intensité de référence donnée par l'énoncé (ici le seuil du capteur, pas celui de l'oreille), et calcul de log(10ⁿ) = n."
+  "reprendre": "Niveau d'intensité sonore L = 10 log(I / I₀), en utilisant l'intensité de référence donnée par l'énoncé (ici le seuil du capteur, pas celui de l'oreille), et calcul de log(10ⁿ) = n.",
+  "methode": "1. Écrire L = 10 log(I / I₀).\n2. Prendre pour I₀ la référence donnée par l'énoncé : le seuil du capteur, 10⁻¹⁴ USI, pas celui de l'oreille.\n3. Calculer I / I₀ = 10⁻¹² / 10⁻¹⁴ = 10², puis L = 10 × 2 = 20 dB."
  },
  {
   "id": "AVE-PC-24",
@@ -292,7 +308,8 @@
    "B": "Deux ondes de même fréquence dans le même milieu ont la même longueur d'onde : des longueurs d'onde différentes empêchent une figure d'interférence stable.",
    "C": "Des fréquences différentes donnent un déphasage qui varie dans le temps : pas d'interférences stables."
   },
-  "reprendre": "Conditions d'interférence : ondes cohérentes (même fréquence, déphasage constant) ; interférences constructives et destructives."
+  "reprendre": "Conditions d'interférence : ondes cohérentes (même fréquence, déphasage constant) ; interférences constructives et destructives.",
+  "methode": "1. Se rappeler les conditions d'une figure d'interférences stable : deux ondes cohérentes.\n2. Cohérentes signifie même fréquence et déphasage constant entre elles."
  },
  {
   "id": "AVE-PC-25",
@@ -304,7 +321,8 @@
    "B": "Le son diffracte (on entend derrière un obstacle) et interfère (zones de silence entre deux haut-parleurs).",
    "D": "La lumière se propage dans le vide et présente pourtant diffraction et interférences."
   },
-  "reprendre": "Diffraction et interférences comme propriétés communes à toutes les ondes, mécaniques comme électromagnétiques, avec un exemple pour chaque type."
+  "reprendre": "Diffraction et interférences comme propriétés communes à toutes les ondes, mécaniques comme électromagnétiques, avec un exemple pour chaque type.",
+  "methode": "1. Se rappeler que diffraction et interférences sont propres à toutes les ondes.\n2. Vérifier avec un exemple de chaque type : lumière (fentes d'Young), son, vagues."
  },
  {
   "id": "AVE-PC-26",
@@ -316,7 +334,8 @@
    "C": "Erreur de conversion : 100 kHz vaut 10⁵ Hz, pas 10³ Hz.",
    "D": "Les kHz n'ont pas été convertis : on a divisé par 100 au lieu de 100 000."
   },
-  "reprendre": "Relation λ = v / f (et T = 1/f) ; conversions des préfixes (k = 10³, M = 10⁶) ; vitesse du son dans l'air ≈ 340 m·s⁻¹."
+  "reprendre": "Relation λ = v / f (et T = 1/f) ; conversions des préfixes (k = 10³, M = 10⁶) ; vitesse du son dans l'air ≈ 340 m·s⁻¹.",
+  "methode": "1. Écrire λ = v / f.\n2. Prendre la vitesse du son dans l'air, à connaître : v ≈ 340 m·s⁻¹.\n3. Convertir f = 100 kHz = 10⁵ Hz.\n4. Calculer λ = 340 / 10⁵ = 3,4 × 10⁻³ m = 3,4 mm."
  },
  {
   "id": "AVE-PC-27",
@@ -328,7 +347,8 @@
    "B": "À 50 m, I = 10⁻¹⁰ / 2 500 = 4 × 10⁻¹⁴ USI, encore au-dessus du seuil de 10⁻¹⁴ USI.",
    "C": "À 90 m, I = 10⁻¹⁰ / 8 100 ≈ 1,2 × 10⁻¹⁴ USI, juste au-dessus du seuil : le signal est encore détecté."
   },
-  "reprendre": "Atténuation géométrique d'une source ponctuelle : I = P / (4πr²), donc I proportionnelle à 1/r² ; savoir en déduire une distance limite à partir d'un seuil."
+  "reprendre": "Atténuation géométrique d'une source ponctuelle : I = P / (4πr²), donc I proportionnelle à 1/r² ; savoir en déduire une distance limite à partir d'un seuil.",
+  "methode": "1. La source émet dans toutes les directions : la puissance se répartit sur une sphère de surface 4πr², donc I varie comme 1/r².\n2. Écrire I(r) = I₁ × (1 m / r)², avec I₁ l'intensité à 1 m.\n3. Le signal disparaît quand I < I₀ : r > √(I₁ / I₀) × 1 m = √10⁴ = 100 m.\n4. Choisir la seule distance proposée au-delà de 100 m."
  },
  {
   "id": "AVE-PC-28",
@@ -340,7 +360,8 @@
    "B": "Les lois de Kepler décrivent les orbites des planètes et satellites, pas le décollage d'un lanceur sous l'effet d'une poussée.",
    "D": "La 3ᵉ loi (actions réciproques) relie les forces entre deux corps mais ne donne pas l'accélération du lanceur."
   },
-  "reprendre": "Les trois lois de Newton et le cas d'usage de chacune ; la 2ᵉ loi comme outil pour obtenir l'accélération à partir du bilan des forces."
+  "reprendre": "Les trois lois de Newton et le cas d'usage de chacune ; la 2ᵉ loi comme outil pour obtenir l'accélération à partir du bilan des forces.",
+  "methode": "1. Faire le bilan des forces : poids et poussée, qui ne se compensent pas.\n2. Le mouvement n'est donc ni uniforme ni au repos : la 1ʳᵉ loi ne suffit pas.\n3. Utiliser la 2ᵉ loi de Newton, Σ F = m a, qui donne l'accélération."
  },
  {
   "id": "AVE-PC-29",
@@ -352,7 +373,8 @@
    "C": "½ g t² a la dimension d'une longueur (c'est une forme de position), pas d'une accélération.",
    "D": "Avec z vers le haut, le poids donne −g, et la poussée a été oubliée."
   },
-  "reprendre": "Deuxième loi de Newton projetée sur un axe orienté, avec un bilan complet des forces (poids et poussée)."
+  "reprendre": "Deuxième loi de Newton projetée sur un axe orienté, avec un bilan complet des forces (poids et poussée).",
+  "methode": "1. Faire le bilan des forces : poussée F vers le haut, poids mg vers le bas.\n2. Projeter sur l'axe z orienté vers le haut : m a_z = F − m g.\n3. Diviser par m : a_z = −g + F / m."
  },
  {
   "id": "AVE-PC-30",
@@ -364,7 +386,8 @@
    "C": "v₀ cos α vient du lancer du poids : ici le mouvement est vertical, part de l'arrêt et la vitesse n'est pas constante.",
    "D": "−gt est la vitesse d'un objet en chute libre lâché sans vitesse : la poussée F a été oubliée."
   },
-  "reprendre": "Intégrer une accélération constante en utilisant les conditions initiales propres à la situation (ici v_z(0) = 0)."
+  "reprendre": "Intégrer une accélération constante en utilisant les conditions initiales propres à la situation (ici v_z(0) = 0).",
+  "methode": "1. Partir de a_z = −g + F / m, constante.\n2. Prendre une primitive : v_z(t) = (−g + F / m) t + constante.\n3. Fixer la constante avec la vitesse initiale du lanceur à l'arrêt : v_z(0) = 0."
  },
  {
   "id": "AVE-PC-31",
@@ -376,7 +399,8 @@
    "C": "La poussée F a été oubliée : −½ g t² décrit une chute libre, la fusée descendrait.",
    "D": "La poussée a été oubliée et un terme de vitesse initiale a été ajouté alors que le lanceur part à l'arrêt."
   },
-  "reprendre": "Primitive de la vitesse avec les conditions initiales z(0) = 0 et v_z(0) = 0, sans reprendre par réflexe les équations du lancer du poids."
+  "reprendre": "Primitive de la vitesse avec les conditions initiales z(0) = 0 et v_z(0) = 0, sans reprendre par réflexe les équations du lancer du poids.",
+  "methode": "1. Partir de v_z(t) = (−g + F / m) t.\n2. Prendre une primitive (primitive de t : t²/2).\n3. Fixer la constante avec z(0) = 0 ; ne pas reprendre par réflexe les équations d'un lancer."
  },
  {
   "id": "AVE-PC-32",
@@ -388,7 +412,8 @@
    "B": "La distance utilisée est R_T : ce serait la force sur un objet posé au sol, pas sur un satellite à l'altitude h.",
    "D": "La distance n'est pas au carré : la force gravitationnelle varie en 1/d²."
   },
-  "reprendre": "Loi de la gravitation universelle : distance entre les centres (R_T + h pour un satellite à l'altitude h), dépendance en 1/d², direction vers le centre attracteur."
+  "reprendre": "Loi de la gravitation universelle : distance entre les centres (R_T + h pour un satellite à l'altitude h), dépendance en 1/d², direction vers le centre attracteur.",
+  "methode": "1. Écrire la loi de la gravitation : F = G m_s m_T / d².\n2. Prendre pour d la distance entre les centres : d = R_T + h, pas h seul.\n3. Donner la direction : attractive, vers le centre de la Terre, donc selon n orienté vers la Terre."
  },
  {
   "id": "AVE-PC-33",
@@ -400,7 +425,8 @@
    "B": "C'est la masse de la Terre qui reste, pas celle du satellite : m_s se simplifie entre la force et m_s a.",
    "D": "Même à vitesse constante, un mouvement circulaire a une accélération normale non nulle, due à l'attraction de la Terre."
   },
-  "reprendre": "Deuxième loi de Newton appliquée à un satellite : simplification de la masse du satellite, et accélération normale non nulle dans un mouvement circulaire uniforme."
+  "reprendre": "Deuxième loi de Newton appliquée à un satellite : simplification de la masse du satellite, et accélération normale non nulle dans un mouvement circulaire uniforme.",
+  "methode": "1. Faire le bilan des forces : la gravitation seule.\n2. Appliquer la 2ᵉ loi de Newton : m_s a = G m_s m_T / (R_T + h)² n.\n3. Simplifier par m_s : a = G m_T / (R_T + h)², indépendante de la masse du satellite."
  },
  {
   "id": "AVE-PC-35",
@@ -412,7 +438,8 @@
    "B": "C'est la masse de la Terre (l'astre attracteur) qui intervient, pas celle du satellite.",
    "D": "Le rayon de l'orbite est R_T + h, pas R_T : cette formule donnerait la période d'un satellite rasant le sol."
   },
-  "reprendre": "Période d'un satellite en orbite circulaire T = 2πr / v avec r = R_T + h, et lien avec la 3ᵉ loi de Kepler (T² / r³ constant)."
+  "reprendre": "Période d'un satellite en orbite circulaire T = 2πr / v avec r = R_T + h, et lien avec la 3ᵉ loi de Kepler (T² / r³ constant).",
+  "methode": "1. Écrire la vitesse d'un satellite en orbite circulaire : a = v² / r avec a = G m_T / r², d'où v = √(G m_T / r), r = R_T + h.\n2. Un tour : T = 2πr / v.\n3. Remplacer v et regrouper : T = 2π √(r³ / (G m_T)) (3ᵉ loi de Kepler)."
  },
  {
   "id": "AVE-PC-36",
@@ -424,7 +451,8 @@
    "C": "En fin de charge, U_R = 0 et on aurait U_C = −E, alors que le condensateur se charge sous la tension positive E.",
    "D": "En fin de charge, cela donnerait U_C = −E : les signes de E et de U_R sont tous deux faux."
   },
-  "reprendre": "Loi des mailles dans un circuit série, en lisant l'orientation des flèches de tension sur le schéma ; contrôle par la situation de fin de charge."
+  "reprendre": "Loi des mailles dans un circuit série, en lisant l'orientation des flèches de tension sur le schéma ; contrôle par la situation de fin de charge.",
+  "methode": "1. Lire sur le schéma l'orientation des flèches de tension.\n2. Écrire la loi des mailles : E = U_R + U_C.\n3. Isoler U_C = E − U_R, et vérifier en fin de charge (i = 0, U_R = 0, U_C = E)."
  },
  {
   "id": "AVE-PC-37",
@@ -436,7 +464,8 @@
    "B": "Le signe moins donnerait une solution qui croît exponentiellement sans limite, au lieu de tendre vers E.",
    "D": "Même défaut d'homogénéité qu'en A : chaque terme doit être divisé par RC."
   },
-  "reprendre": "Établir l'équation différentielle de la charge (U_R = R i, i = C dU_C/dt) et vérifier l'homogénéité de chaque terme."
+  "reprendre": "Établir l'équation différentielle de la charge (U_R = R i, i = C dU_C/dt) et vérifier l'homogénéité de chaque terme.",
+  "methode": "1. Partir de la loi des mailles : E = U_R + U_C.\n2. Remplacer U_R = R i et i = C dU_C/dt : E = RC dU_C/dt + U_C.\n3. Diviser par RC : dU_C/dt + U_C / (RC) = E / (RC), et vérifier que chaque terme est en V·s⁻¹."
  },
  {
   "id": "AVE-PC-38",
@@ -448,7 +477,8 @@
    "B": "L'exposant −RC t n'est pas sans dimension (il est en s²) : l'exposant doit être −t / (RC).",
    "D": "E / R est une intensité (en ampères), pas une tension : U_C tendrait vers E / R au lieu de E."
   },
-  "reprendre": "Solution de l'équation différentielle de charge, vérification par les conditions initiale (U_C(0) = 0) et finale (U_C → E), et exposant sans dimension t / τ."
+  "reprendre": "Solution de l'équation différentielle de charge, vérification par les conditions initiale (U_C(0) = 0) et finale (U_C → E), et exposant sans dimension t / τ.",
+  "methode": "1. Partir de la forme générale U_C(t) = E (1 − e^(−t/τ)) ou E e^(−t/τ), avec τ = RC.\n2. Vérifier la condition initiale : condensateur déchargé, U_C(0) = 0.\n3. Vérifier la condition finale : en fin de charge, U_C tend vers E.\n4. Contrôler que l'exposant t / τ est sans dimension."
  },
  {
   "id": "AVE-PC-39",
@@ -460,7 +490,8 @@
    "C": "5,0 s est la constante de temps R′C de la décharge (R′ = 5 kΩ), pas celle de la charge avec R = 1 kΩ.",
    "D": "5 ms mélange la résistance de décharge R′ = 5 kΩ et une conversion erronée de 1 000 µF en 10⁻⁶ F."
   },
-  "reprendre": "Constante de temps τ = RC et conversions des préfixes (k = 10³, µ = 10⁻⁶)."
+  "reprendre": "Constante de temps τ = RC et conversions des préfixes (k = 10³, µ = 10⁻⁶).",
+  "methode": "1. Écrire τ = R C.\n2. Convertir : R = 1 kΩ = 10³ Ω ; C = 1 000 µF = 10³ × 10⁻⁶ F = 10⁻³ F.\n3. Calculer τ = 10³ × 10⁻³ = 1,0 s."
  },
  {
   "id": "AVE-PC-40",
@@ -472,7 +503,8 @@
    "C": "C'est l'expression de la charge : elle vaut 0 à t′ = 0, alors que le condensateur est chargé à E.",
    "D": "E / R′ est une intensité, et l'expression part de 0 au lieu de E."
   },
-  "reprendre": "Équation différentielle et solution de la décharge d'un condensateur, vérifiée par U_C(0) = E et U_C → 0."
+  "reprendre": "Équation différentielle et solution de la décharge d'un condensateur, vérifiée par U_C(0) = E et U_C → 0.",
+  "methode": "1. Écrire la loi des mailles de décharge, sans générateur : R′C dU_C/dt + U_C = 0.\n2. Chercher une solution exponentielle : U_C(t′) = K e^(−t′/(R′C)).\n3. Fixer K avec le condensateur chargé au départ : U_C(0) = E, et vérifier que U_C tend vers 0."
  },
  {
   "id": "AVE-PC-41",
@@ -484,6 +516,7 @@
    "B": "La valeur absolue est juste, mais la dérivée d'une exponentielle décroissante est négative : en gardant l'orientation de la charge, le courant de décharge est négatif.",
    "D": "Cette expression vaut 0 à t′ = 0, alors que le courant de décharge est maximal en valeur absolue (E / R′) au début."
   },
-  "reprendre": "Relation i = C dU_C/dt, dérivée de e^(−t/τ), et signe du courant de décharge selon l'orientation choisie."
+  "reprendre": "Relation i = C dU_C/dt, dérivée de e^(−t/τ), et signe du courant de décharge selon l'orientation choisie.",
+  "methode": "1. Écrire i = C dU_C/dt.\n2. Dériver U_C = E e^(−t′/(R′C)) : la dérivée de e^(−t/τ) est −(1/τ) e^(−t/τ).\n3. Simplifier : i = −(E / R′) e^(−t′/(R′C)).\n4. Interpréter le signe moins : le courant de décharge circule en sens inverse de celui de la charge."
  }
 ]
