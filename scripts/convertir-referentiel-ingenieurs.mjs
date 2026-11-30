@@ -141,17 +141,66 @@ const CLES_CORRIGEES = {
 
 /**
  * Le sujet Avenir numérote deux questions « 33 » : le référentiel a décalé la
- * suite d'un rang. L'élève doit retrouver la question sur la page, sous le
- * numéro du sujet.
+ * suite d'un rang. La seconde est retirée de l'épreuve (EXCLUES) ; les
+ * suivantes gardent le numéro du sujet, pour que l'élève les retrouve sur la
+ * page.
  */
 const NUMERO_DU_SUJET = {
-  "AVE-PC-34": "33 (la seconde)",
   "AVE-PC-35": "34",
   "AVE-PC-36": "35",
   "AVE-PC-37": "36",
   "AVE-PC-38": "37",
   "AVE-PC-39": "38",
   "AVE-PC-40": "39",
+};
+
+/**
+ * Questions écartées de l'épreuve, et pourquoi. Une question déjà importée
+ * n'est pas effacée par leur absence : la retirer de la base reste un geste
+ * à part (dépublication et retrait de l'épreuve blanche).
+ */
+const EXCLUES = {
+  // Retour de test du 30/11/2026 : le sujet pose deux questions « 33 » ; la
+  // seconde est retirée, la suite retrouve la numérotation du sujet.
+  "AVE-PC-34": "Seconde question « 33 » du sujet Avenir : retirée.",
+};
+
+/**
+ * Textes du référentiel abîmés à la transcription, rétablis d'après le sujet
+ * (retour de test du 30/11/2026). La dernière proposition d'une question
+ * emportait le texte qui la suit sur la page — introduction de l'exercice
+ * suivant, phrase de contexte, numéro de page — et les formules images
+ * avaient disparu (v₀, α, h ; I₁ = 10⁻¹⁰ USI). Le retour général, qui
+ * recopiait la proposition abîmée, est réparé du même geste.
+ */
+const TEXTES_CORRIGES = {
+  "AVE-PC-01": { D: "aucune proposition n’est correcte" },
+  "AVE-PC-02": { D: "est un photon et la désintégration est de type γ" },
+  "AVE-PC-06": { B: "500 jours" },
+  "AVE-PC-07": { D: "la désintégration cesse après deux demi-vies" },
+  "AVE-PC-12": {
+    A: "Une augmentation de v₀ augmente la portée mais rend l’influence de α négligeable",
+    B: "Une variation de α modifie la portée uniquement si v₀ est constant",
+    C: "Une augmentation de v₀, une optimisation de α et une augmentation de h contribuent toutes à accroître la portée",
+    D: "Une augmentation de h n’a aucun effet sur la portée si v₀ et α sont constants",
+  },
+  "AVE-PC-17": { D: "Centrifuge" },
+  "AVE-PC-25": { D: "Uniquement des ondes qui ne peuvent pas se propager dans le vide" },
+  "AVE-PC-27": {
+    D: "130 m",
+    enonce:
+      "Une source sonore immobile émet, dans toutes les directions, un son dont l’intensité sonore à 1 m de la source est I₁ = 10⁻¹⁰ USI. En supposant que le milieu de propagation n’influence pas l’atténuation des ondes, le capteur ne pourra plus détecter ce signal si sa distance à la source est :",
+    correction:
+      "Réponse D — 130 m. L’intensité décroît comme 1/r² : I(r) = I₁ × (1 m / r)². Le capteur ne détecte plus le signal quand I(r) < I₀ = 10⁻¹⁴ USI, soit r > √(I₁/I₀) = √(10⁴) = 100 m. Seule la distance de 130 m dépasse ce seuil.",
+  },
+  "AVE-PC-28": { D: "La 3ème loi de Newton" },
+  // Anglais Advance : la grille de réponses va de A à E, et E vaut « No
+  // correct answer ». Le sujet l'omet à partir de la question 45 (lecture,
+  // puis 55 et 58) : on la rétablit, pour que chaque question offre le même
+  // choix. Aucune clé ne change.
+  ...Object.fromEntries(
+    [45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 58].map((n) => [`ADV-ENG-${n}`, { E: "No correct answer" }]),
+  ),
 };
 
 /** La dernière question du sujet Avenir, absente du référentiel à cause du décalage. */
@@ -205,6 +254,23 @@ for (const ajout of QUESTIONS_AJOUTEES) {
     ...Object.fromEntries(["A", "B", "C", "D", "E"].map((x) => [`Feedback réponse ${x}`, ""])),
     __numeroSujet: numeroSujet,
   });
+}
+
+for (let i = lignes.length - 1; i >= 0; i--) {
+  if (EXCLUES[txt(lignes[i]["ID question"])]) lignes.splice(i, 1);
+}
+for (const l of lignes) {
+  const correction = TEXTES_CORRIGES[txt(l["ID question"])];
+  if (!correction) continue;
+  let retour = txt(l["Feedback général élève"]);
+  for (const x of ["A", "B", "C", "D", "E"]) {
+    if (!correction[x]) continue;
+    const abimee = txt(l[`Proposition ${x}`]);
+    if (abimee && retour.includes(abimee)) retour = retour.replace(abimee, correction[x]);
+    l[`Proposition ${x}`] = correction[x];
+  }
+  if (correction.enonce) l["Énoncé / propositions transcrits"] = correction.enonce;
+  l["Feedback général élève"] = correction.correction ?? retour;
 }
 
 const sortie = [];
