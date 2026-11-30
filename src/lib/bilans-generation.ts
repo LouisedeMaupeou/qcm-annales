@@ -9,7 +9,10 @@ import {
   planParMatiere,
   enQuelquesMots,
   avisSuggere,
+  retoucherColonne,
+  retoucherPlan,
   type AvisConcours,
+  type Retouches,
   forcesEtAmeliorations,
   pointsDeLEpreuve,
   moyenne,
@@ -105,6 +108,10 @@ export type BilanAssemble = {
   avisSuggere: AvisConcours | null;
   /** Avis enregistré par le professeur, s'il en a choisi un. */
   avisChoisi: AvisConcours | null;
+  /** Retouches à la main, déjà appliquées aux colonnes et au plan. */
+  retouches: Retouches;
+  /** Les valeurs calculées, avant retouche : le back-office les montre en regard. */
+  calcule: { colonnes: ColonneBilan[]; plan: PlanEpreuve[] };
   /** Vrai tant qu'une copie de la session n'est pas entièrement corrigée (§5.3). */
   bloqueParCorrection: boolean;
   valideLe: string | null;
@@ -175,7 +182,7 @@ export async function assemblerBilan(
     admin.from("sessions_cb").select("nom").eq("id", sessionCbId).maybeSingle(),
     admin
       .from("bilans")
-      .select("id, statut, en_quelques_mots, commentaire_profs, avis_concours, analyse_epreuves, priorites, valide_le, envoye_le")
+      .select("id, statut, en_quelques_mots, commentaire_profs, avis_concours, retouches, analyse_epreuves, priorites, valide_le, envoye_le")
       .eq("session_cb_id", sessionCbId)
       .eq("user_id", userId)
       .maybeSingle(),
@@ -222,7 +229,7 @@ export async function assemblerBilan(
     { forces?: string; ameliorations?: string; methode?: string; conseils?: string }
   >;
 
-  const colonnes: ColonneBilan[] = siennes.map((e) => {
+  let colonnes: ColonneBilan[] = siennes.map((e) => {
     const id = e.id as string;
     const mien = siens.get(id);
 
@@ -321,6 +328,14 @@ export async function assemblerBilan(
   const priorites =
     prioritesEditees.length > 0 ? prioritesEditees : prioritesCalculees;
 
+  // Retouches à la main : elles remplacent les valeurs calculées partout où
+  // le bilan les montre, « En quelques mots » et l'avis suggéré compris.
+  const retouches = ((bilan?.retouches as Retouches | null) ?? {}) as Retouches;
+  const colonnesCalculees = colonnes;
+  colonnes = colonnes.map((c) => retoucherColonne(c, retouches.colonnes?.[c.epreuveCbId]));
+  const planCalcule = plan;
+  const planRetouche = retoucherPlan(plan, retouches);
+
   const composees = colonnes.filter((c) => !c.absent && c.noteSur20 !== null);
   const suggestion = avisSuggere(moyenne(composees.map((c) => c.noteSur20!)));
 
@@ -344,7 +359,7 @@ export async function assemblerBilan(
     colonnes,
     oraux: await orauxDuBilan(sessionCbId, userId),
     chapitres: classes,
-    plan,
+    plan: planRetouche,
     priorites,
     enQuelquesMots:
       (bilan?.en_quelques_mots as string | null) ||
@@ -367,6 +382,8 @@ export async function assemblerBilan(
     avis: ((bilan?.avis_concours as AvisConcours | null) ?? null) || suggestion,
     avisSuggere: suggestion,
     avisChoisi: (bilan?.avis_concours as AvisConcours | null) ?? null,
+    retouches,
+    calcule: { colonnes: colonnesCalculees, plan: planCalcule },
     bloqueParCorrection,
     valideLe: (bilan?.valide_le as string | null) ?? null,
     envoyeLe: (bilan?.envoye_le as string | null) ?? null,

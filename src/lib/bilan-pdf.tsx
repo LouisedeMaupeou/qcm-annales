@@ -373,6 +373,7 @@ function PointDuPlanPdf({
   epreuve,
   constats = [],
   surveiller = false,
+  commentaireSection = null,
 }: {
   p?: Point;
   rang: number;
@@ -381,6 +382,8 @@ function PointDuPlanPdf({
   constats?: string[];
   /** Point à surveiller (sous le seuil) : ambre plutôt que rouge. */
   surveiller?: boolean;
+  /** Commentaire ajouté à la main en tête de section, sous le bandeau. */
+  commentaireSection?: string | null;
 }) {
   const fond = surveiller ? C.soleil : C.negatif;
   return (
@@ -390,6 +393,13 @@ function PointDuPlanPdf({
     // carte entière tient toujours sur une page.
     <View wrap={false}>
       {epreuve && <BandeauEpreuve epreuve={epreuve} />}
+      {epreuve && commentaireSection && (
+        <Text
+          style={{ borderLeftWidth: 3, borderLeftColor: C.primaire, paddingLeft: 7, paddingVertical: 3, marginBottom: 6, color: C.encre }}
+        >
+          {pourPdf(commentaireSection)}
+        </Text>
+      )}
       {constats.map((c) => (
         <Text
           key={c}
@@ -436,6 +446,11 @@ function PointDuPlanPdf({
         </View>
         {p.precision && (
           <Text style={[s.petit, { marginLeft: 22, marginBottom: 1 }]}>{pourPdf(p.precision)}</Text>
+        )}
+        {p.commentaire && (
+          <Text style={{ marginTop: 3, backgroundColor: C.doux, borderRadius: 3, padding: 5, color: C.encre }}>
+            {pourPdf(p.commentaire)}
+          </Text>
         )}
         {p.detail.map((f) => (
           <Exemple key={cleFaute(f)} f={f} />
@@ -538,7 +553,7 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
                 <View key={e.epreuve} style={{ marginBottom: 6 }}>
                   {/* Une épreuve sans point garde son bandeau et ses constats. */}
                   {e.points.length === 0 && (
-                    <PointDuPlanPdf rang={0} epreuve={e.epreuve} constats={constatsEpreuve(e)} />
+                    <PointDuPlanPdf rang={0} epreuve={e.epreuve} constats={constatsEpreuve(e)} commentaireSection={e.commentaire} />
                   )}
                   {e.points.map((p, i) => (
                     <PointDuPlanPdf
@@ -547,6 +562,7 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
                       rang={i + 1}
                       epreuve={i === 0 ? e.epreuve : undefined}
                       constats={i === 0 ? constatsEpreuve(e) : []}
+                      commentaireSection={i === 0 ? e.commentaire : null}
                       surveiller={e.nature === "a_surveiller"}
                     />
                   ))}

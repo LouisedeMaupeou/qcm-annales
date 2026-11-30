@@ -2,7 +2,14 @@
 
 import { useActionState } from "react";
 import type { BilanAssemble } from "@/lib/bilans-generation";
-import { LIBELLE_AVIS } from "@/lib/bilan-cb";
+import {
+  CHAMPS_COLONNE,
+  clePoint,
+  cleFauteSection,
+  LIBELLE_AVIS,
+  type ChampColonne,
+  type Retouches,
+} from "@/lib/bilan-cb";
 import {
   enregistrerBilan,
   envoyerBilan,
@@ -227,8 +234,15 @@ export function FormulaireBilan({
                 </div>
               ))}
             </div>
+            <ChiffresColonne
+              epreuveCbId={c.epreuveCbId}
+              calcule={bilan.calcule.colonnes.find((x) => x.epreuveCbId === c.epreuveCbId)}
+              retouche={bilan.retouches.colonnes?.[c.epreuveCbId]}
+            />
           </section>
         ))}
+
+        <RetouchesPlan plan={bilan.calcule.plan} retouches={bilan.retouches} />
 
         <button
           type="submit"
@@ -237,10 +251,182 @@ export function FormulaireBilan({
             etat.succes ? "bg-positif" : "bg-primaire hover:bg-primaire-fonce"
           }`}
         >
-          {enCours ? "Enregistrement…" : etat.succes ? "✓ Textes enregistrés" : "Enregistrer les textes"}
+          {enCours ? "Enregistrement…" : etat.succes ? "✓ Bilan enregistré" : "Enregistrer le bilan"}
         </button>
       </form>
     </>
+  );
+}
+
+const LIBELLES_CHIFFRES: Record<ChampColonne, string> = {
+  noteSur20: "Note /20",
+  moyenneGroupe: "Moy. groupe",
+  rang: "Place",
+  participants: "Participants",
+  nbQuestions: "Questions",
+  nbBonnes: "Réussies",
+  nbFausses: "Ratées",
+  nbAbstentions: "Sans réponse",
+};
+
+const virgule = (n: number | null | undefined) =>
+  n === null || n === undefined ? "—" : String(n).replace(".", ",");
+
+/**
+ * Retouche des chiffres d'une épreuve : vide, la valeur calculée ; rempli, la
+ * valeur saisie la remplace dans le bilan. La copie, elle, ne change pas.
+ */
+function ChiffresColonne({
+  epreuveCbId,
+  calcule,
+  retouche,
+}: {
+  epreuveCbId: string;
+  calcule: BilanAssemble["colonnes"][number] | undefined;
+  retouche: Partial<Record<ChampColonne, number>> | undefined;
+}) {
+  const nb = retouche ? Object.keys(retouche).length : 0;
+  return (
+    <details className="mt-4 rounded-[14px] bg-fond-doux p-4" open={nb > 0}>
+      <summary className="cursor-pointer text-sm font-bold text-encre">
+        Retoucher les chiffres{nb > 0 ? ` — ${nb} retouché${nb > 1 ? "s" : ""}` : ""}
+      </summary>
+      <p className="mt-2 mb-3 text-[0.8rem] opacity-75">
+        En cas d&apos;erreur ou de donnée fausse. Vide : la valeur calculée. La note de la
+        copie et le classement des autres élèves ne changent pas.
+      </p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {CHAMPS_COLONNE.map((champ) => {
+          const valeur = retouche?.[champ];
+          return (
+            <label key={champ} className="text-[0.8rem]">
+              <span className="mb-1 block font-bold text-encre">
+                {LIBELLES_CHIFFRES[champ]}
+                {valeur !== undefined && <span className="ml-1 text-negatif">· retouché</span>}
+              </span>
+              <input
+                type="text"
+                inputMode="decimal"
+                name={`rc|${epreuveCbId}|${champ}`}
+                defaultValue={valeur === undefined ? "" : virgule(valeur)}
+                placeholder={virgule(calcule?.[champ] as number | null | undefined)}
+                className="w-full rounded-[10px] border border-ligne bg-white px-3 py-1.5"
+              />
+              <span className="mt-0.5 block opacity-60">
+                calculé : {virgule(calcule?.[champ] as number | null | undefined)}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
+/**
+ * Retouches du plan de travail : un commentaire par section ; par point, un
+ * intitulé, un nombre de fautes, un commentaire, ou le masquer ; et masquer
+ * une faute précise (question mal corrigée).
+ */
+function RetouchesPlan({
+  plan,
+  retouches,
+}: {
+  plan: BilanAssemble["calcule"]["plan"];
+  retouches: Retouches;
+}) {
+  if (plan.length === 0) return null;
+  const masquees = new Set(retouches.fautesMasquees ?? []);
+  const champ = "w-full rounded-[10px] border border-ligne bg-white px-3 py-1.5 text-sm";
+  return (
+    <section className="rounded-carte border border-ligne p-5">
+      <h2 className="mb-1 font-extrabold text-encre">Plan de travail — retouches</h2>
+      <p className="mb-4 text-sm opacity-75">
+        Ajouter un commentaire, renommer ou masquer un point, corriger son nombre de fautes,
+        masquer une question mal corrigée. Vide : le plan calculé.
+      </p>
+      <div className="space-y-5">
+        {plan.map((e) => (
+          <details key={e.epreuve} className="rounded-[14px] border border-ligne p-4">
+            <summary className="cursor-pointer font-bold text-encre">{e.epreuve}</summary>
+            <label className="mt-3 block text-sm">
+              <span className="mb-1 block font-bold text-encre">Commentaire en tête de section</span>
+              <textarea
+                name={`rs|${encodeURIComponent(e.epreuve)}`}
+                defaultValue={retouches.sections?.[e.epreuve]?.commentaire ?? ""}
+                rows={2}
+                className={champ}
+              />
+            </label>
+            <div className="mt-4 space-y-4">
+              {[...e.points, ...e.autresPoints].map((p) => {
+                const cle = clePoint(e.epreuve, p.libelle);
+                const r = retouches.points?.[cle];
+                const nom = (c: string) => `rp|${encodeURIComponent(cle)}|${c}`;
+                return (
+                  <div key={cle} className="rounded-[12px] bg-fond-doux p-3">
+                    <div className="grid gap-3 sm:grid-cols-[1fr_7rem_auto] sm:items-end">
+                      <label className="text-[0.8rem]">
+                        <span className="mb-1 block font-bold text-encre">Intitulé</span>
+                        <input name={nom("libelle")} defaultValue={r?.libelle ?? ""} placeholder={p.libelle} className={champ} />
+                      </label>
+                      <label className="text-[0.8rem]">
+                        <span className="mb-1 block font-bold text-encre">Fautes (calc. {p.fautes})</span>
+                        <input
+                          name={nom("fautes")}
+                          inputMode="numeric"
+                          defaultValue={r?.fautes ?? ""}
+                          placeholder={String(p.fautes)}
+                          className={champ}
+                        />
+                      </label>
+                      <label className="flex items-center gap-2 pb-1.5 text-sm font-bold text-negatif">
+                        <input type="checkbox" name={nom("masque")} defaultChecked={r?.masque === true} className="size-4" />
+                        Masquer
+                      </label>
+                    </div>
+                    <label className="mt-2 block text-[0.8rem]">
+                      <span className="mb-1 block font-bold text-encre">Commentaire</span>
+                      <input name={nom("commentaire")} defaultValue={r?.commentaire ?? ""} className={champ} />
+                    </label>
+                    {p.toutes.length > 0 && (
+                      <details className="mt-2">
+                        <summary className="cursor-pointer text-[0.8rem] font-bold text-primaire">
+                          Masquer une question mal corrigée ({p.toutes.length})
+                        </summary>
+                        <ul className="mt-2 space-y-1 text-[0.8rem]">
+                          {p.toutes.map((f) => {
+                            const valeur = cleFauteSection(e.epreuve, f);
+                            return (
+                              <li key={valeur}>
+                                <label className="flex items-start gap-2">
+                                  <input
+                                    type="checkbox"
+                                    name="rf"
+                                    value={encodeURIComponent(valeur)}
+                                    defaultChecked={masquees.has(valeur)}
+                                    className="mt-0.5 size-4"
+                                  />
+                                  <span>
+                                    {f.source ? `${f.source}, question ${f.numero}` : `Question ${f.numero}`}
+                                    {f.sansReponse ? " · sans réponse" : ""}
+                                    {f.notion ? ` · ${f.notion}` : ""}
+                                  </span>
+                                </label>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </details>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }
 

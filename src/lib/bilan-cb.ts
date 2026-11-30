@@ -531,6 +531,8 @@ export type PointDuPlan = {
   sansReponse?: number;
   /** Plan par matière : gravité du chapitre et concours où sont les fautes. */
   precision?: string | null;
+  /** Commentaire ajouté à la main par le professeur. */
+  commentaire?: string | null;
   /** Au plus `FAUTES_DETAILLEES_MAX`, de chapitres et de notions différents d'abord. */
   detail: FauteDetaillee[];
   /** Fautes non détaillées ici, à retrouver dans la copie corrigée. */
@@ -547,6 +549,8 @@ export type PlanEpreuve = {
   epreuve: string;
   /** Plan par matière : les épreuves regroupées, pour ranger la section. */
   epreuvesSources?: string[];
+  /** Commentaire ajouté à la main en tête de section. */
+  commentaire?: string | null;
   /**
    * `a_reprendre` : les points faux plus de deux fois. `a_surveiller` : aucun
    * ne l'est, mais l'épreuve a des fautes — ses thèmes fautifs les plus
@@ -933,4 +937,91 @@ export function planParMatiere(
     });
   }
   return plans;
+}
+
+// ---------------------------------------------------------------------------
+// Retouches à la main (retour de la responsable, 30/11/2026)
+// ---------------------------------------------------------------------------
+
+/**
+ * Tout le bilan peut être retouché, en cas d'erreur ou de donnée fausse :
+ * une valeur retouchée remplace la valeur calculée, à l'écran, dans le PDF et
+ * dans le mail. Les copies, elles, ne changent pas — ni leur note
+ * enregistrée, ni le classement des autres élèves.
+ *
+ * Les clés sont celles du bilan calculé : l'épreuve (colonne), l'intitulé de
+ * section du plan, l'intitulé calculé du point, la clé de la faute. Une
+ * retouche dont la clé n'existe plus (copie recorrigée, point disparu) est
+ * simplement sans effet.
+ */
+export const CHAMPS_COLONNE = [
+  "noteSur20",
+  "moyenneGroupe",
+  "rang",
+  "participants",
+  "nbQuestions",
+  "nbBonnes",
+  "nbFausses",
+  "nbAbstentions",
+] as const;
+export type ChampColonne = (typeof CHAMPS_COLONNE)[number];
+export type RetoucheColonne = Partial<Record<ChampColonne, number>>;
+export type RetouchePoint = { libelle?: string; fautes?: number; commentaire?: string; masque?: boolean };
+export type Retouches = {
+  colonnes?: Record<string, RetoucheColonne>;
+  sections?: Record<string, { commentaire?: string }>;
+  points?: Record<string, RetouchePoint>;
+  fautesMasquees?: string[];
+};
+
+export const clePoint = (section: string, libelle: string) => `${section}|${libelle}`;
+export const cleFauteSection = (section: string, f: FauteDetaillee) => `${section}|${cleFaute(f)}`;
+
+/** Les chiffres d'une colonne du tableau, retouchés. */
+export function retoucherColonne<T extends Partial<Record<ChampColonne, number | null>>>(
+  colonne: T,
+  retouche: RetoucheColonne | undefined,
+): T {
+  if (!retouche) return colonne;
+  const suivante = { ...colonne };
+  for (const champ of CHAMPS_COLONNE) {
+    const v = retouche[champ];
+    if (typeof v === "number" && Number.isFinite(v)) (suivante as Record<string, unknown>)[champ] = v;
+  }
+  return suivante;
+}
+
+/** Le plan de travail, retouché : commentaires, points masqués ou renommés, fautes masquées. */
+export function retoucherPlan(plan: PlanEpreuve[], retouches: Retouches): PlanEpreuve[] {
+  const masquees = new Set(retouches.fautesMasquees ?? []);
+  return plan.map((e) => {
+    const retoucherPoint = (p: PointDuPlan): PointDuPlan | null => {
+      const r = retouches.points?.[clePoint(e.epreuve, p.libelle)];
+      if (r?.masque) return null;
+      const garder = (f: FauteDetaillee) => !masquees.has(cleFauteSection(e.epreuve, f));
+      const toutes = p.toutes.filter(garder);
+      const retirees = p.toutes.filter((f) => !garder(f));
+      return {
+        ...p,
+        libelle: r?.libelle?.trim() || p.libelle,
+        domaine: r?.libelle?.trim() ? r.libelle.trim() : p.domaine,
+        fautes: typeof r?.fautes === "number" ? r.fautes : Math.max(0, p.fautes - retirees.length),
+        sansReponse:
+          p.sansReponse === undefined
+            ? undefined
+            : Math.max(0, p.sansReponse - retirees.filter((f) => f.sansReponse).length),
+        detail: p.detail.filter(garder),
+        autres: Math.max(0, toutes.length - p.detail.filter(garder).length),
+        toutes,
+        commentaire: r?.commentaire?.trim() || null,
+      };
+    };
+    const garde = (p: PointDuPlan | null): p is PointDuPlan => p !== null;
+    return {
+      ...e,
+      commentaire: retouches.sections?.[e.epreuve]?.commentaire?.trim() || null,
+      points: e.points.map(retoucherPoint).filter(garde),
+      autresPoints: e.autresPoints.map(retoucherPoint).filter(garde),
+    };
+  });
 }

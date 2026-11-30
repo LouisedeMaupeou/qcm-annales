@@ -357,6 +357,11 @@ function PlanDeTravail({ plan }: { plan: BilanAssemble["plan"] }) {
       {plan.map((e) => (
         <div key={e.epreuve} className="space-y-3">
           <h3 className="rounded-[8px] bg-encre px-4 py-2 font-bold text-white">{e.epreuve}</h3>
+          {e.commentaire && (
+            <p className="rounded-[8px] border-l-4 border-[#2B4A7A] bg-white px-4 py-2.5 text-[0.92rem] whitespace-pre-line text-encre">
+              {e.commentaire}
+            </p>
+          )}
           {constatsEpreuve(e).map((c) => (
             <p key={c} className="rounded-[8px] bg-fond-doux px-4 py-2.5 text-[0.9rem] text-encre">
               {c}
@@ -443,6 +448,11 @@ function PointDuPlanVue({
         </span>
       </div>
       {p.precision && <p className="mt-1 ml-8 text-[0.8rem] opacity-70">{p.precision}</p>}
+      {p.commentaire && (
+        <p className="mt-2 rounded-[8px] bg-fond-doux px-3 py-2 text-[0.9rem] whitespace-pre-line text-encre">
+          {p.commentaire}
+        </p>
+      )}
       <ListeFautes fautes={exemples} />
       {reste.length > 0 && (
         <details className="mt-3">

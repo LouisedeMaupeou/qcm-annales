@@ -7,6 +7,46 @@ import { assemblerBilan, elevesDeLaSession } from "@/lib/bilans-generation";
 import { emailBilan, envoyerEmail } from "@/lib/emails";
 import { bilanEnPdf, nomFichierBilan } from "@/lib/bilan-pdf";
 import { urlSite } from "@/lib/site";
+import { CHAMPS_COLONNE, type ChampColonne, type Retouches } from "@/lib/bilan-cb";
+
+/**
+ * Les retouches saisies dans la fiche du bilan. Noms de champs :
+ * `rc|<épreuve>|<champ>` (chiffres du tableau), `rs|<section>` (commentaire
+ * de section), `rp|<point>|<libelle|fautes|commentaire|masque>` (points du
+ * plan), `rf` (fautes masquées, une valeur par case cochée). Les intitulés
+ * sont encodés (encodeURIComponent) : ils contiennent des « | ».
+ */
+function lireRetouches(donnees: FormData): Retouches {
+  const nombre = (v: FormDataEntryValue) => {
+    const brut = String(v).trim().replace(",", ".");
+    if (!brut) return undefined;
+    const n = Number(brut);
+    return Number.isFinite(n) ? n : undefined;
+  };
+  const r: Required<Retouches> = { colonnes: {}, sections: {}, points: {}, fautesMasquees: [] };
+  for (const [cle, valeur] of donnees.entries()) {
+    const morceaux = cle.split("|");
+    if (morceaux[0] === "rc" && morceaux.length === 3) {
+      const champ = morceaux[2] as ChampColonne;
+      const n = nombre(valeur);
+      if (!CHAMPS_COLONNE.includes(champ) || n === undefined) continue;
+      (r.colonnes[morceaux[1]] ??= {})[champ] = n;
+    } else if (morceaux[0] === "rs" && morceaux.length === 2) {
+      const texte = String(valeur).trim();
+      if (texte) r.sections[decodeURIComponent(morceaux[1])] = { commentaire: texte };
+    } else if (morceaux[0] === "rp" && morceaux.length === 3) {
+      const point = decodeURIComponent(morceaux[1]);
+      const champ = morceaux[2];
+      const texte = String(valeur).trim();
+      if (champ === "masque" && valeur === "on") (r.points[point] ??= {}).masque = true;
+      else if (champ === "fautes" && nombre(valeur) !== undefined) (r.points[point] ??= {}).fautes = nombre(valeur);
+      else if ((champ === "libelle" || champ === "commentaire") && texte) (r.points[point] ??= {})[champ] = texte;
+    } else if (cle === "rf") {
+      r.fautesMasquees.push(decodeURIComponent(String(valeur)));
+    }
+  }
+  return r;
+}
 
 /** Workflow des bilans : généré → en relecture → validé → envoyé (§5.4). */
 
@@ -64,7 +104,7 @@ export async function enregistrerBilan(
 
   const { data: avant } = await admin
     .from("bilans")
-    .select("en_quelques_mots, commentaire_profs, avis_concours, analyse_epreuves, statut, session_cb_id")
+    .select("en_quelques_mots, commentaire_profs, avis_concours, retouches, analyse_epreuves, statut, session_cb_id")
     .eq("id", bilanId)
     .maybeSingle();
   if (!avant) return { message: "Bilan introuvable." };
@@ -74,6 +114,7 @@ export async function enregistrerBilan(
   const avisBrut = String(donnees.get("avis") ?? "");
   // Vide : la suggestion calculée s'affiche.
   const avis = ["pret", "presque_pret", "pas_encore_pret"].includes(avisBrut) ? avisBrut : null;
+  const retouches = lireRetouches(donnees);
 
   // Textes par épreuve : le formulaire envoie un champ par couple épreuve ×
   // rubrique, on les regroupe.
@@ -93,6 +134,7 @@ export async function enregistrerBilan(
       en_quelques_mots: enQuelquesMots || null,
       commentaire_profs: commentaireProfs || null,
       avis_concours: avis,
+      retouches,
       analyse_epreuves: analyse,
       // Dès qu'un humain y touche, le bilan quitte l'état « généré ».
       statut: avant.statut === "genere" ? "en_relecture" : avant.statut,
@@ -120,6 +162,13 @@ export async function enregistrerBilan(
     "avis_concours",
     (avant.avis_concours as string | null) ?? null,
     avis,
+  );
+  await journaliser(
+    bilanId,
+    userId,
+    "retouches",
+    JSON.stringify(avant.retouches ?? {}),
+    JSON.stringify(retouches),
   );
   await journaliser(
     bilanId,

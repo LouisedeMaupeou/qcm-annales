@@ -517,3 +517,35 @@ test("avis suggéré : prêt dès 12 de moyenne, presque prêt dès 8", () => {
   assert.equal(avisSuggere(7.99), "pas_encore_pret");
   assert.equal(avisSuggere(null), null);
 });
+
+import { retoucherColonne, retoucherPlan, clePoint, cleFaute, cleFauteSection } from "./bilan-cb.ts";
+
+test("retouches : les chiffres d'une colonne remplacent les calculés, le reste ne bouge pas", () => {
+  const c = { noteSur20: 4.5, moyenneGroupe: 6.75, rang: 2, nbBonnes: 9 };
+  assert.deepEqual(retoucherColonne(c, { noteSur20: 6, rang: 1 }), { noteSur20: 6, moyenneGroupe: 6.75, rang: 1, nbBonnes: 9 });
+  assert.equal(retoucherColonne(c, undefined), c);
+});
+
+test("retouches : point masqué, renommé, faute masquée, commentaires", () => {
+  const [section] = planDeTravail([
+    ...n(3, () => rep("MAT", "Analyse", "Suites", "incorrecte")),
+    rep("MAT", "Analyse", "Suites", "abstention"),
+    ...n(3, () => rep("MAT", "Analyse", "Limites", "incorrecte")),
+  ]);
+  const suites = section.points.find((p) => p.libelle === "Suites")!;
+  const masquee = suites.toutes[0];
+  const [retouche] = retoucherPlan([section], {
+    sections: { [section.epreuve]: { commentaire: "Travailler avec le cours ouvert." } },
+    points: {
+      [clePoint(section.epreuve, "Limites")]: { masque: true },
+      [clePoint(section.epreuve, "Suites")]: { libelle: "Suites numériques", commentaire: "Voir la fiche." },
+    },
+    fautesMasquees: [cleFauteSection(section.epreuve, masquee)],
+  });
+  assert.equal(retouche.commentaire, "Travailler avec le cours ouvert.");
+  assert.deepEqual(retouche.points.map((p) => p.libelle), ["Suites numériques"]);
+  const p = retouche.points[0];
+  // 4 fautes dont 1 sans réponse, moins la faute masquée (une fausse).
+  assert.deepEqual([p.fautes, p.sansReponse, p.toutes.length, p.commentaire], [3, 1, 3, "Voir la fiche."]);
+  assert.ok(!p.toutes.some((f) => cleFaute(f) === cleFaute(masquee)));
+});
