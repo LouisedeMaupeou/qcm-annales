@@ -1,5 +1,6 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import * as XLSX from "xlsx";
 
 /**
@@ -256,6 +257,23 @@ for (const ajout of QUESTIONS_AJOUTEES) {
   });
 }
 
+/**
+ * Corrections rédigées question par question, quand celles du référentiel ne
+ * disent rien (retour de la responsable, 30/11/2026 : en physique Avenir, 132
+ * retours sur 140 étaient la même phrase passe-partout). Un fichier JSON par
+ * épreuve dans scripts/corrections/ : pour chaque question, la correction
+ * (raisonnement et calcul), l'erreur que révèle chaque mauvaise réponse, et
+ * la notion à reprendre. Elles remplacent celles du référentiel ; la clé ne
+ * change pas.
+ */
+const DOSSIER_CORRECTIONS = join(dirname(fileURLToPath(import.meta.url)), "corrections");
+const CORRECTIONS_REDIGEES = Object.fromEntries(
+  (existsSync(DOSSIER_CORRECTIONS) ? readdirSync(DOSSIER_CORRECTIONS) : [])
+    .filter((f) => f.endsWith(".json"))
+    .flatMap((f) => JSON.parse(readFileSync(join(DOSSIER_CORRECTIONS, f), "utf8")))
+    .map((e) => [e.id, e]),
+);
+
 for (let i = lignes.length - 1; i >= 0; i--) {
   if (EXCLUES[txt(lignes[i]["ID question"])]) lignes.splice(i, 1);
 }
@@ -367,13 +385,18 @@ for (const l of lignes) {
         `Exercice ${exercice}, affirmation ${sous} — dans le sujet, ${ouEstCe}. Vraie ou fausse ?`
       : `Question ${numeroSujet} du sujet, ${ouEstCe} — ${amorce} (formules et propositions dans le sujet)`;
 
-  const retours = correctionCle
+  const ecrite = CORRECTIONS_REDIGEES[id];
+  const retours = ecrite
+    ? ["A", "B", "C", "D", "E"].map((x) => txt(ecrite.erreurs?.[x]))
+    : correctionCle
     ? ["", "", "", "", ""]
     : type === "vrai_faux"
       ? [txt(l["Feedback Vrai"]), txt(l["Feedback Faux"]), "", "", ""]
       : ["A", "B", "C", "D", "E"].map((x) => retourPropre(l[`Feedback réponse ${x}`]));
 
-  const correction = correctionCle
+  const correction = ecrite
+    ? txt(ecrite.correction)
+    : correctionCle
     ? `Réponse ${correctionCle[0]}. ${correctionCle[1]}`
     : txt(l["Feedback général élève"]);
   const ligne = {
@@ -396,7 +419,7 @@ for (const l of lignes) {
     chapitre: txt(l["Thème / chapitre"]) || txt(l["Épreuve"]),
     sous_chapitre: txt(l["Notion précise"]),
     notions: txt(l["Compétence évaluée"]),
-    travail_a_realiser: txt(l["Révision ciblée"]),
+    travail_a_realiser: ecrite?.reprendre ? txt(ecrite.reprendre) : txt(l["Révision ciblée"]),
     methode: txt(l["Point méthode"]),
     auto_correction: redigee ? "NON" : "OUI",
     // La réponse attendue d'un problème rédigé, sauf si la correction la
