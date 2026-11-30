@@ -1,6 +1,7 @@
 import localFont from "next/font/local";
 import { cleFaute, constatsEpreuve, type PointAnalyse } from "@/lib/bilan-cb";
 import type { BilanAssemble } from "@/lib/bilans-generation";
+import { FICHES_CHAPITRE, type FicheChapitre } from "@/lib/fiches-chapitre";
 
 /**
  * Bilan de session, à l'écran (élève, parent, back-office).
@@ -329,9 +330,9 @@ function PlanDeTravail({ plan }: { plan: BilanAssemble["plan"] }) {
       <div>
         <h2 className="text-lg font-extrabold text-encre">Ton plan de travail</h2>
         <p className="text-[0.9rem] opacity-75">
-          Pour chaque matière, tes points à reprendre en priorité (les plus fautifs, selon leur
-          poids au programme), avec des exemples tirés de tes copies : la notion, l&apos;erreur commise, et comment ne plus la refaire. Déplie
-          un point pour voir toutes tes fautes.
+          Pour chaque matière, tes chapitres à reprendre en priorité (les plus fautifs, selon leur
+          poids au programme), avec ce qu&apos;il faut savoir, la méthode et un test pour savoir si
+          c&apos;est acquis. Déplie un chapitre pour voir le détail de tes fautes.
         </p>
       </div>
       {plan.map((e) => (
@@ -393,7 +394,10 @@ function PointDuPlanVue({
   /** Point à surveiller (sous le seuil) : ambre plutôt que rouge. */
   surveiller?: boolean;
 }) {
-  const exemples = tout ? p.toutes : p.detail;
+  // Plan par matière (ingénieurs) : la fiche du chapitre donne la marche à
+  // suivre, les fautes passent en détail replié.
+  const fiche = p.precision && !tout ? FICHES_CHAPITRE[p.libelle] : undefined;
+  const exemples = fiche ? [] : tout ? p.toutes : p.detail;
   const montres = new Set(exemples.map(cleFaute));
   const reste = p.toutes.filter((f) => !montres.has(cleFaute(f)));
   return (
@@ -421,16 +425,55 @@ function PointDuPlanVue({
         </span>
       </div>
       {p.precision && <p className="mt-1 ml-8 text-[0.8rem] opacity-70">{p.precision}</p>}
+      {fiche && <FicheVue fiche={fiche} />}
       <ListeFautes fautes={exemples} />
       {reste.length > 0 && (
         <details className="mt-3">
           <summary className="cursor-pointer text-[0.85rem] font-bold text-primaire">
-            Voir les {reste.length} autre{reste.length > 1 ? "s" : ""} faute
-            {reste.length > 1 ? "s" : ""} sur ce point
+            {fiche
+              ? `Le détail de tes ${reste.length} faute${reste.length > 1 ? "s" : ""}`
+              : `Voir les ${reste.length} autre${reste.length > 1 ? "s" : ""} faute${reste.length > 1 ? "s" : ""} sur ce point`}
           </summary>
           <ListeFautes fautes={reste} />
         </details>
       )}
+    </div>
+  );
+}
+
+/** La fiche « marche à suivre » d'un chapitre du programme. */
+function FicheVue({ fiche }: { fiche: FicheChapitre }) {
+  const rubrique = "w-24 shrink-0 pt-0.5 text-[0.7rem] font-bold tracking-[.04em] uppercase";
+  return (
+    <div className="mt-3 space-y-2 text-[0.9rem]">
+      <div className="flex gap-2">
+        <span className={`${rubrique} text-primaire`}>À savoir</span>
+        <ul className="flex-1 list-disc space-y-0.5 pl-4">
+          {fiche.savoir.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+      </div>
+      <div className="flex gap-2">
+        <span className={`${rubrique} text-positif`}>Méthode</span>
+        <ol className="flex-1 list-decimal space-y-0.5 pl-4">
+          {fiche.methode.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ol>
+      </div>
+      <p className="flex gap-2">
+        <span className={`${rubrique} text-negatif`}>Piège</span>
+        <span className="flex-1">{fiche.piege}</span>
+      </p>
+      <p className="flex gap-2">
+        <span className={`${rubrique} text-soleil`}>Plan</span>
+        <span className="flex-1">{fiche.plan}</span>
+      </p>
+      <p className="rounded-[10px] bg-positif/10 px-3 py-2">
+        <strong>Test pour savoir si c&apos;est acquis : </strong>
+        {fiche.test}
+      </p>
     </div>
   );
 }

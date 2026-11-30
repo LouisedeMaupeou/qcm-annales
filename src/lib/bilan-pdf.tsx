@@ -12,6 +12,7 @@ import {
 } from "@react-pdf/renderer";
 import { cleFaute, constatsEpreuve, type PointAnalyse } from "@/lib/bilan-cb";
 import type { BilanAssemble, ColonneBilan } from "@/lib/bilans-generation";
+import { FICHES_CHAPITRE } from "@/lib/fiches-chapitre";
 
 /**
  * Bilan de session au format PDF (module concours blancs, §5.4).
@@ -380,6 +381,7 @@ function PointDuPlanPdf({
   surveiller?: boolean;
 }) {
   const fond = surveiller ? C.soleil : C.negatif;
+  const fiche = p?.precision ? FICHES_CHAPITRE[p.libelle] : undefined;
   return (
     // Un bloc insécable, bandeau d'épreuve compris : aucun titre ne reste
     // seul en bas de page. Imbriquer des blocs insécables dans un bloc qui se
@@ -432,14 +434,39 @@ function PointDuPlanPdf({
         {p.precision && (
           <Text style={[s.petit, { marginLeft: 22, marginBottom: 1 }]}>{pourPdf(p.precision)}</Text>
         )}
-        {p.detail.map((f) => (
-          <Exemple key={cleFaute(f)} f={f} />
-        ))}
-        {p.autres > 0 && (
-          <Text style={[s.petit, { marginTop: 4 }]}>
-            + {p.autres} autre{p.autres > 1 ? "s" : ""} faute{p.autres > 1 ? "s" : ""} sur ce point,
-            dans ton bilan en ligne.
-          </Text>
+        {fiche ? (
+          <>
+            {/* Plan par matière : la fiche du chapitre, puis une seule faute
+                en exemple ; le détail complet est dans le bilan en ligne. */}
+            <Rubrique libelle="À savoir" couleur={C.primaire} texte={fiche.savoir.map((x) => `• ${x}`).join("\n")} />
+            <Rubrique libelle="Méthode" couleur={C.positif} texte={fiche.methode.map((x, k) => `${k + 1}. ${x}`).join("\n")} />
+            <Rubrique libelle="Piège" couleur={C.negatif} texte={fiche.piege} />
+            <Rubrique libelle="Plan" couleur={C.soleil} texte={fiche.plan} />
+            <Text style={{ marginTop: 4, backgroundColor: C.positifDoux, borderRadius: 4, padding: 5 }}>
+              <Text style={{ fontWeight: 700, color: C.encre }}>Test pour savoir si c&apos;est acquis : </Text>
+              {pourPdf(fiche.test)}
+            </Text>
+            {p.detail.slice(0, 1).map((f) => (
+              <Exemple key={cleFaute(f)} f={f} />
+            ))}
+            {p.fautes > 1 && (
+              <Text style={[s.petit, { marginTop: 4 }]}>
+                Le détail de tes {p.fautes} fautes est dans ton bilan en ligne et tes copies corrigées.
+              </Text>
+            )}
+          </>
+        ) : (
+          <>
+            {p.detail.map((f) => (
+              <Exemple key={cleFaute(f)} f={f} />
+            ))}
+            {p.autres > 0 && (
+              <Text style={[s.petit, { marginTop: 4 }]}>
+                + {p.autres} autre{p.autres > 1 ? "s" : ""} faute{p.autres > 1 ? "s" : ""} sur ce point,
+                dans ton bilan en ligne.
+              </Text>
+            )}
+          </>
         )}
       </View>
       )}
@@ -501,9 +528,9 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
             <View break>
               <Text style={[s.titreSection, { fontSize: 14, marginTop: 24 }]}>Ton plan de travail</Text>
               <Text style={s.intro}>
-                Pour chaque matière, tes points à reprendre en priorité (les plus fautifs, selon leur poids au
-                programme), avec des exemples tirés de tes copies : la notion, l&apos;erreur commise, et comment ne plus la refaire. Toutes tes fautes sont
-                détaillées dans ton bilan en ligne et tes copies corrigées.
+                Pour chaque matière, tes chapitres à reprendre en priorité (les plus fautifs, selon leur poids au
+                programme), avec ce qu&apos;il faut savoir, la méthode et un test pour savoir si c&apos;est acquis.
+                Toutes tes fautes sont détaillées dans ton bilan en ligne et tes copies corrigées.
               </Text>
               {bilan.plan.map((e) => (
                 <View key={e.epreuve} style={{ marginBottom: 6 }}>
