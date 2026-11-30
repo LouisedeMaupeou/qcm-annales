@@ -36,7 +36,7 @@ export async function seConnecter(
   const admin = createAdminClient();
   const { data: profil } = await admin
     .from("users")
-    .select("actif, email_verifie, autorisation_parentale, suspendu")
+    .select("actif, email_verifie, autorisation_parentale, suspendu, role")
     .eq("id", data.user.id)
     .single();
 
@@ -62,7 +62,9 @@ export async function seConnecter(
   }
 
   const suite = String(donnees.get("suite") ?? "");
-  redirect(suite.startsWith("/") && !suite.startsWith("//") ? suite : "/tableau-de-bord");
+  // L'équipe arrive au back-office ; un élève, sur sa progression.
+  const accueil = profil.role && profil.role !== "eleve" ? "/admin" : "/tableau-de-bord";
+  redirect(suite.startsWith("/") && !suite.startsWith("//") ? suite : accueil);
 }
 
 export async function seDeconnecter() {

@@ -7,9 +7,9 @@ const LIEN_NAV =
 
 /** Bandeau commun aux écrans élève connectés. */
 export async function EnteteEleve() {
-  // Un membre du back-office (admin/contributeur) peut se retrouver sur l'espace
-  // élève ; on lui offre un accès direct à l'administration, invisible pour un
-  // élève ordinaire.
+  // Un membre de l'équipe (tout rôle autre qu'élève) peut se retrouver sur
+  // l'espace élève ; on lui offre un accès direct au back-office, invisible
+  // pour un élève ordinaire.
   const supabase = await createClient();
   const {
     data: { user },
@@ -25,7 +25,7 @@ export async function EnteteEleve() {
       .select("role, cohorte_id")
       .eq("id", user.id)
       .single();
-    estStaff = profil?.role === "admin" || profil?.role === "contributeur";
+    estStaff = Boolean(profil?.role) && profil?.role !== "eleve";
     deLaPrepa = Boolean(profil?.cohorte_id);
   }
 
@@ -45,7 +45,7 @@ export async function EnteteEleve() {
             href="/admin"
             className="inline-flex min-h-11 items-center rounded-full bg-encre px-4 font-extrabold text-white no-underline hover:bg-primaire-fonce"
           >
-            Administration
+            Back-office
           </Link>
         )}
         <Link href="/entrainement" className={LIEN_NAV}>

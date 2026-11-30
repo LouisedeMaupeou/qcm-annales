@@ -31,5 +31,8 @@ export async function definirMotDePasse(
     return { message: "Le mot de passe n'a pas pu être changé. Réessaie." };
   }
 
-  redirect("/tableau-de-bord?motdepasse=1");
+  // Un membre de l'équipe invité arrive ici depuis son email : on l'envoie au
+  // back-office plutôt que sur l'espace élève, où il ne trouverait rien.
+  const { data: profil } = await supabase.from("users").select("role").eq("id", user.id).maybeSingle();
+  redirect(profil?.role && profil.role !== "eleve" ? "/admin" : "/tableau-de-bord?motdepasse=1");
 }
