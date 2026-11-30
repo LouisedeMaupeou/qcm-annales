@@ -82,6 +82,20 @@ export function FormulaireBilan({
               </button>
             </form>
           )}
+          {/* Test, ou renvoi après une correction : l'élève seul. L'envoi lève
+              l'embargo de la même façon (copie corrigée, reprises, bilan en ligne). */}
+          {valide && (
+            <form action={envoyerBilan}>
+              <input type="hidden" name="bilanId" value={bilanId} />
+              <input type="hidden" name="eleveSeulement" value="oui" />
+              <button
+                type="submit"
+                className="cursor-pointer rounded-full border-2 border-primaire px-6 py-2.5 font-extrabold text-primaire transition hover:bg-fond-doux"
+              >
+                {envoye ? "Renvoyer à l'élève seulement" : "Envoyer à l'élève seulement"}
+              </button>
+            </form>
+          )}
           {envoye && (
             <span className="rounded-full bg-primaire/10 px-4 py-2 text-sm font-bold text-primaire-fonce">
               Envoyé le{" "}

@@ -137,6 +137,8 @@ export async function validerBilan(formulaire: FormData) {
 export async function envoyerBilan(formulaire: FormData) {
   const { userId } = await exigerPrepa();
   const bilanId = String(formulaire.get("bilanId") ?? "");
+  // Test, ou renvoi après correction : l'élève seul, sans le parent.
+  const eleveSeulement = formulaire.get("eleveSeulement") === "oui";
 
   const admin = createAdminClient();
   const { data: bilan } = await admin
@@ -173,7 +175,7 @@ export async function envoyerBilan(formulaire: FormData) {
 
   const destinataires = [
     { email: assemble.eleve.email, prenom: assemble.eleve.prenom },
-    ...(assemble.eleve.emailParent
+    ...(assemble.eleve.emailParent && !eleveSeulement
       ? [{ email: assemble.eleve.emailParent, prenom: "" }]
       : []),
   ];
