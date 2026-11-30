@@ -19,21 +19,7 @@ export default async function SectionPrepa() {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-black">Prépa</h1>
-        <nav className="flex gap-4 text-sm font-bold">
-          <Link href="/admin/prepa/sessions" className="text-primaire hover:underline">
-            Sessions de concours blancs
-          </Link>
-          <Link href="/admin/prepa/correction" className="text-primaire hover:underline">
-            Correction manuelle
-          </Link>
-          <Link href="/admin/prepa/import" className="text-primaire hover:underline">
-            Import de questions
-          </Link>
-          <Link href="/admin/prepa/fiches" className="text-primaire hover:underline">
-            Fiches de chapitre
-          </Link>
-        </nav>
+        <h1 className="text-3xl font-black">Cohortes et élèves</h1>
       </div>
       <p className="mb-8 max-w-[70ch]">
         Cohortes de la prépa Parkours. Un élève appartient à une cohorte au

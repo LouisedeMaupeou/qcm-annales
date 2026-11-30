@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigerSuivi } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -68,12 +67,7 @@ export default async function Derogations({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link href={portee.cohortes === null ? `/admin/prepa/sessions/${id}` : "/admin/prepa"} className="hover:underline">
-          ← {session.nom as string}
-        </Link>
-      </p>
-      <h1 className="mb-2 text-3xl font-black">Dérogations</h1>
+      <h2 className="mb-2 text-xl font-extrabold">Dérogations</h2>
       <p className="mb-8 max-w-[75ch]">
         Pour un élève : un tiers-temps (durée × 4/3, épreuve par épreuve), une fenêtre de
         passage à lui, un nombre de réponses comptées réduit (sa note se calcule sur ce

@@ -47,13 +47,8 @@ export default async function BilansDeLaSession({
 
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link href={`/admin/prepa/sessions/${id}`} className="hover:underline">
-          ← {session.nom}
-        </Link>
-      </p>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-black">Bilans — {session.nom}</h1>
+        <h2 className="text-xl font-extrabold">Bilans</h2>
         <form action={genererBilans}>
           <input type="hidden" name="sessionId" value={id} />
           <button

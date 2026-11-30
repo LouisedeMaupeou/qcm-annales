@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { exigerPrepa } from "@/lib/admin";
 import { COLONNES_CB, COLONNES_CB_FACULTATIVES } from "@/lib/import-cb";
 import { chargerDepots } from "@/lib/depots-extraction";
@@ -15,11 +14,6 @@ export default async function ImportConcoursBlancs() {
 
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link href="/admin/prepa" className="hover:underline">
-          ← Prépa
-        </Link>
-      </p>
       <h1 className="mb-2 text-3xl font-black">Import des concours blancs</h1>
       <p className="mb-8 max-w-[70ch]">
         Fichier CSV ou XLSX au format Parkours,{" "}

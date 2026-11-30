@@ -19,11 +19,6 @@ export default async function Sessions() {
 
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link href="/admin/prepa" className="hover:underline">
-          ← Prépa
-        </Link>
-      </p>
       <h1 className="mb-2 text-3xl font-black">Sessions de concours blancs</h1>
       <p className="mb-8 max-w-[70ch]">
         Une session regroupe les épreuves blanches d&apos;une même campagne

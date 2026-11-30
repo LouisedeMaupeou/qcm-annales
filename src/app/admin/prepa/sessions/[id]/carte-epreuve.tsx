@@ -41,6 +41,15 @@ type Epreuve = {
  */
 const pourChamp = heureParisPourChamp;
 
+const dateCourte = (iso: string) =>
+  new Date(iso).toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
 export function CarteEpreuve({
   sessionId,
   epreuve,
@@ -61,36 +70,47 @@ export function CarteEpreuve({
     epreuve.suivi.attendus - composees - epreuve.suivi.enCours,
   );
   const reglesLisibles = Object.keys(epreuve.regles);
+  const nomsCohortes = cohortes.filter((c) => epreuve.cohorteIds.includes(c.id)).map((c) => c.nom);
 
   return (
-    <section className="rounded-carte border border-ligne p-5">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-extrabold text-encre">
-            {epreuve.concours} — {epreuve.matiere}
-          </h2>
-          <p className="text-sm opacity-75">
-            <span className="font-mono">{epreuve.epreuveIdExterne}</span> ·{" "}
-            {epreuve.nbQuestions} questions · {epreuve.pointsTotal} points
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-[0.75rem] font-bold ${
-              epreuve.statut === "publiee"
-                ? "bg-primaire/10 text-primaire-fonce"
-                : "bg-ligne text-encre"
-            }`}
-          >
-            {epreuve.statut === "publiee" ? "publiée" : "brouillon"}
+    <details className="group rounded-carte border border-ligne open:shadow-sm">
+      {/* Une ligne par épreuve : l'essentiel se lit sans ouvrir, et ce qui
+          manque est en rouge. On déplie pour modifier (étape 4). */}
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-1.5 p-4 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-[14rem] flex-1">
+          <span className="block font-extrabold text-encre">{`${epreuve.concours} — ${epreuve.matiere}`}</span>
+          <span className="block text-[0.8rem] opacity-70">{`${epreuve.nbQuestions} questions · ${epreuve.dureeMinutes} min`}</span>
+        </span>
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-[0.75rem] font-bold ${
+            epreuve.statut === "publiee" ? "bg-primaire/10 text-primaire-fonce" : "bg-ligne text-encre"
+          }`}
+        >
+          {epreuve.statut === "publiee" ? "publiée" : "brouillon"}
+        </span>
+        <span className={`text-sm ${epreuve.fenetreDebut ? "" : "font-bold text-negatif"}`}>
+          {epreuve.fenetreDebut
+            ? `${dateCourte(epreuve.fenetreDebut)} → ${epreuve.fenetreFin ? dateCourte(epreuve.fenetreFin) : "sans fin"}`
+            : "Fenêtre non fixée"}
+        </span>
+        <span className={`text-sm ${nomsCohortes.length ? "" : "font-bold text-negatif"}`}>
+          {nomsCohortes.length ? nomsCohortes.join(", ") : "Aucune cohorte"}
+        </span>
+        <span className="text-sm tabular-nums">{`${composees}/${epreuve.suivi.attendus} remises`}</span>
+        {epreuve.nbEnRelecture > 0 && (
+          <span className="rounded-full bg-soleil/20 px-2.5 py-0.5 text-[0.75rem] font-bold">
+            {`${epreuve.nbEnRelecture} en relecture`}
           </span>
-          {epreuve.nbEnRelecture > 0 && (
-            <span className="rounded-full bg-soleil/20 px-2.5 py-0.5 text-[0.75rem] font-bold">
-              {epreuve.nbEnRelecture} en relecture
-            </span>
-          )}
-        </div>
-      </div>
+        )}
+        <span className="ml-auto text-sm font-bold text-primaire group-open:hidden">Modifier</span>
+        <span className="ml-auto hidden text-sm font-bold text-primaire group-open:inline">Replier</span>
+      </summary>
+
+      <div className="border-t border-ligne p-5">
+      <p className="mb-4 text-sm opacity-75">
+        <span className="font-mono">{epreuve.epreuveIdExterne}</span>
+        {` · ${epreuve.pointsTotal} points`}
+      </p>
 
       {/* Suivi en temps réel (§5.2) */}
       <div className="mb-4 flex flex-wrap items-center gap-4 rounded-[14px] bg-fond-doux px-4 py-3 text-sm">
@@ -155,6 +175,44 @@ export function CarteEpreuve({
           />
         </div>
 
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-bold text-encre">
+            Cohortes qui composent
+          </legend>
+          {cohortes.length === 0 ? (
+            <p className="text-sm opacity-75">Aucune cohorte créée.</p>
+          ) : (
+            <div className="flex flex-wrap gap-3">
+              {cohortes.map((c) => (
+                <label
+                  key={c.id}
+                  className="flex cursor-pointer items-center gap-2 rounded-full border border-ligne px-4 py-2 text-sm"
+                >
+                  <input
+                    type="checkbox"
+                    name="cohortes"
+                    value={c.id}
+                    defaultChecked={epreuve.cohorteIds.includes(c.id)}
+                  />
+                  {c.nom}
+                  <span className="opacity-70">({c.nbEleves})</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </fieldset>
+
+        {/* Les réglages rares, repliés : barème, réponses comptées, chronomètre
+            partagé, copie manuscrite. Les champs restent dans le formulaire,
+            ouverts ou non. */}
+        <details className="rounded-[14px] border border-ligne p-4">
+          <summary className="cursor-pointer text-sm font-bold text-encre">
+            {`Réglages avancés — barème ${epreuve.pointsBonne} / ${epreuve.pointsMauvaise} / ${epreuve.pointsAbstention}, sur ${epreuve.noteSur}`}
+            {typeof epreuve.regles.reponses_maximum === "number" && ` · ${epreuve.regles.reponses_maximum} réponses comptées`}
+            {typeof epreuve.regles.chrono_partage === "string" && ` · chrono partagé « ${epreuve.regles.chrono_partage} »`}
+            {epreuve.regles.copie_manuscrite === true && " · copie manuscrite"}
+          </summary>
+          <div className="mt-4 space-y-4">
         <div className="grid gap-4 sm:grid-cols-4">
           <Champ
             id={`bonne-${epreuve.id}`}
@@ -270,32 +328,8 @@ export function CarteEpreuve({
           </details>
         )}
 
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-bold text-encre">
-            Cohortes qui composent
-          </legend>
-          {cohortes.length === 0 ? (
-            <p className="text-sm opacity-75">Aucune cohorte créée.</p>
-          ) : (
-            <div className="flex flex-wrap gap-3">
-              {cohortes.map((c) => (
-                <label
-                  key={c.id}
-                  className="flex cursor-pointer items-center gap-2 rounded-full border border-ligne px-4 py-2 text-sm"
-                >
-                  <input
-                    type="checkbox"
-                    name="cohortes"
-                    value={c.id}
-                    defaultChecked={epreuve.cohorteIds.includes(c.id)}
-                  />
-                  {c.nom}
-                  <span className="opacity-70">({c.nbEleves})</span>
-                </label>
-              ))}
-            </div>
-          )}
-        </fieldset>
+          </div>
+        </details>
 
         <div className="flex flex-wrap items-center gap-4">
           <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-encre">
@@ -335,7 +369,8 @@ export function CarteEpreuve({
           </button>
         </form>
       )}
-    </section>
+      </div>
+    </details>
   );
 }
 

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { exigerLectureBilans } from "@/lib/admin";
 import { LIBELLE_GRAVITE, nomMatiere, PROGRAMME } from "@/lib/bilan-cb";
 import { FICHES_CHAPITRE } from "@/lib/fiches-chapitre";
@@ -13,11 +12,6 @@ export default async function FichesChapitre() {
 
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link href="/admin/prepa" className="hover:underline">
-          ← Prépa
-        </Link>
-      </p>
       <h1 className="mb-2 text-3xl font-black">Fiches de chapitre</h1>
       <p className="mb-3 max-w-[75ch]">
         Le plan de travail des bilans regroupe les fautes par chapitre du programme de

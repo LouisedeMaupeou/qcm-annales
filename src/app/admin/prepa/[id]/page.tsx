@@ -41,7 +41,7 @@ export default async function FicheCohorte({
     <>
       <p className="mb-2 flex flex-wrap items-center justify-between gap-3 text-sm">
         <Link href="/admin/prepa" className="hover:underline">
-          ← Prépa
+          ← Cohortes et élèves
         </Link>
         {/* Les résultats et les bilans se cherchent par promotion, pas par session. */}
         <span className="flex flex-wrap gap-2">

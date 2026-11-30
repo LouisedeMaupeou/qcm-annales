@@ -74,7 +74,7 @@ export default async function BilansDeLaCohorte({
                   href={`/admin/prepa/sessions/${sessionId}/bilans`}
                   className="text-sm font-bold text-primaire"
                 >
-                  Tous les bilans de la session →
+                  Bilans de toute la session
                 </Link>
               )}
             </div>
