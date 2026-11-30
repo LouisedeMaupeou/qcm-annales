@@ -613,7 +613,8 @@ function ListeFautes({ fautes }: { fautes: PointPlan["toutes"] }) {
           {f.methode && (
             <p className="flex gap-2">
               <span className={`${rubrique} text-primaire`}>Méthode</span>
-              <span>{f.methode}</span>
+              {/* Une méthode rédigée en étapes garde ses retours à la ligne. */}
+              <span className="whitespace-pre-line">{f.methode}</span>
             </p>
           )}
         </li>

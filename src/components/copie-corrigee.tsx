@@ -283,7 +283,7 @@ function QuestionCorrection({
               <span className="w-24 shrink-0 pt-0.5 text-[0.72rem] font-bold tracking-[.04em] text-primaire uppercase">
                 Méthode
               </span>
-              <span>{formaterMath(q.methode)}</span>
+              <span className="whitespace-pre-line">{formaterMath(q.methode)}</span>
             </p>
           )}
         </div>

@@ -420,7 +420,10 @@ for (const l of lignes) {
     sous_chapitre: txt(l["Notion précise"]),
     notions: txt(l["Compétence évaluée"]),
     travail_a_realiser: ecrite?.reprendre ? txt(ecrite.reprendre) : txt(l["Révision ciblée"]),
-    methode: txt(l["Point méthode"]),
+    // Une méthode rédigée question par question remplace le « Point
+    // méthode » du référentiel, souvent le même pour tout un exercice. Ses
+    // étapes sont sur des lignes distinctes : on garde les retours à la ligne.
+    methode: ecrite?.methode ? String(ecrite.methode).trim() : txt(l["Point méthode"]),
     auto_correction: redigee ? "NON" : "OUI",
     // La réponse attendue d'un problème rédigé, sauf si la correction la
     // donne déjà.
