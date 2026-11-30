@@ -453,7 +453,24 @@ test("chaque épreuve a son analyse, même sans point faux plus de deux fois", (
     ["Lexique", 1],
     ["Orthographe", 1],
   ]);
-  assert.deepEqual([maths.points.length, maths.abstentions, maths.posees], [0, 4, 4]);
+  // Les questions sans réponse comptent comme des fautes dans le plan.
+  assert.deepEqual([maths.abstentions, maths.posees], [4, 4]);
+  assert.deepEqual(maths.points.map((p) => [p.libelle, p.fautes, p.sansReponse]), [["Aires", 4, 4]]);
+  assert.ok(maths.points[0].toutes.every((f) => f.sansReponse && f.erreur === null));
+});
+
+test("plan : les questions sans réponse comptent, après les réponses fausses", () => {
+  const [plan] = planDeTravail([
+    rep("MAT", "Analyse", "Suites", "abstention", { numero: 1 }),
+    rep("MAT", "Analyse", "Suites", "incorrecte", { numero: 5 }),
+    rep("MAT", "Analyse", "Suites", "abstention", { numero: 2 }),
+    rep("MAT", "Analyse", "Suites", "correcte", { numero: 3 }),
+  ]);
+  // 1 faute + 2 sans réponse = 3 : au-dessus du seuil, le point est à reprendre.
+  assert.equal(plan.nature, "a_reprendre");
+  const [p] = plan.points;
+  assert.deepEqual([p.fautes, p.sansReponse], [3, 2]);
+  assert.deepEqual(p.toutes.map((f) => [f.numero, Boolean(f.sansReponse)]), [[5, false], [1, true], [2, true]]);
 });
 
 test("les constats d'une épreuve : non traitée, sans faute, sans réponse", () => {

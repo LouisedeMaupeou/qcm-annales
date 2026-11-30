@@ -437,7 +437,9 @@ function PointDuPlanVue({
             surveiller ? "bg-soleil/25 text-encre" : "bg-negatif/10 text-negatif"
           }`}
         >
-          {p.fautes} faute{p.fautes > 1 ? "s" : ""}
+          {p.sansReponse === p.fautes
+            ? `${p.fautes} sans réponse`
+            : `${p.fautes} faute${p.fautes > 1 ? "s" : ""}${p.sansReponse ? ` dont ${p.sansReponse} sans réponse` : ""}`}
         </span>
       </div>
       {p.precision && <p className="mt-1 ml-8 text-[0.8rem] opacity-70">{p.precision}</p>}
@@ -466,6 +468,11 @@ function ListeFautes({ fautes }: { fautes: PointPlan["toutes"] }) {
             <span className="font-bold text-encre opacity-100">
               {f.source ? `${f.source}, question ${f.numero}` : `Question ${f.numero}`}
             </span>
+            {f.sansReponse && (
+              <span className="ml-1.5 rounded-[4px] bg-soleil/25 px-1.5 py-px text-[0.72rem] font-bold text-encre opacity-100">
+                Sans réponse
+              </span>
+            )}
             {f.chapitre && <> · {f.chapitre}</>}
             {f.notion && <> · {f.notion}</>}
           </p>

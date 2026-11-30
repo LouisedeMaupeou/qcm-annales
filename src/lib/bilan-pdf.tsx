@@ -429,7 +429,9 @@ function PointDuPlanPdf({
                 : { backgroundColor: C.negatifDoux, color: C.negatif },
             ]}
           >
-            {p.fautes} faute{p.fautes > 1 ? "s" : ""}
+            {p.sansReponse === p.fautes
+              ? `${p.fautes} sans réponse`
+              : `${p.fautes} faute${p.fautes > 1 ? "s" : ""}${p.sansReponse ? ` dont ${p.sansReponse} sans réponse` : ""}`}
           </Text>
         </View>
         {p.precision && (
@@ -458,6 +460,7 @@ function Exemple({ f }: { f: Point["detail"][number] }) {
         <Text style={{ color: C.encre, fontWeight: 700 }}>
           {f.source ? `${pourPdf(f.source)}, question ${f.numero}` : `Question ${f.numero}`}
         </Text>
+        {f.sansReponse ? <Text style={{ color: C.encre, fontWeight: 700 }}> · Sans réponse</Text> : null}
         {f.chapitre ? ` · ${pourPdf(f.chapitre)}` : ""}
         {f.notion ? ` · ${pourPdf(f.notion)}` : ""}
       </Text>

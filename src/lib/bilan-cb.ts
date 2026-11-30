@@ -513,13 +513,22 @@ export type FauteDetaillee = {
   erreur: string | null;
   amelioration: string | null;
   methode: string | null;
+  /**
+   * Question laissée sans réponse : elle compte comme une faute dans le plan
+   * et vient après les réponses fausses (retour de la responsable). Pas
+   * d'erreur commise à expliquer, seulement quoi reprendre et la méthode.
+   */
+  sansReponse?: boolean;
 };
 
 /** Un point d'amélioration du tableau, et ce qu'il faut en retenir. */
 export type PointDuPlan = {
   libelle: string;
   domaine: string;
+  /** Réponses fausses et questions sans réponse confondues. */
   fautes: number;
+  /** Dont questions laissées sans réponse. */
+  sansReponse?: number;
   /** Plan par matière : gravité du chapitre et concours où sont les fautes. */
   precision?: string | null;
   /** Au plus `FAUTES_DETAILLEES_MAX`, de chapitres et de notions différents d'abord. */
@@ -584,7 +593,11 @@ export function planDeTravail(reponses: ReponseAnalysee[]): PlanEpreuve[] {
 
   const plans: PlanEpreuve[] = [];
   for (const [epreuve, siennes] of parEpreuve) {
-    const tousLesPoints = pointsDeLEpreuve(siennes);
+    // Une question sans réponse compte comme une faute dans le plan.
+    const tousLesPoints = pointsDeLEpreuve(siennes).map((p) => ({
+      ...p,
+      fausses: p.fausses + p.abstentions,
+    }));
     const { ameliorations } = forcesEtAmeliorations(tousLesPoints);
     // Sans point faux plus de deux fois, l'épreuve garde son analyse : ses
     // thèmes fautifs, le plus fautif d'abord, quelle que soit leur taille.
@@ -597,9 +610,12 @@ export function planDeTravail(reponses: ReponseAnalysee[]): PlanEpreuve[] {
             .sort((a, b) => b.fausses - a.fausses || a.libelle.localeCompare(b.libelle, "fr"));
 
     const points = retenus.map((p) => {
-      const fautes = siennes
-        .filter((r) => r.statut === "incorrecte" && unite(r).libelle === p.libelle && r.domaine === p.domaine)
-        .sort((a, b) => a.numero - b.numero);
+      // Les réponses fausses d'abord, puis les questions sans réponse.
+      const duPoint = (statut: ReponseAnalysee["statut"]) =>
+        siennes
+          .filter((r) => r.statut === statut && unite(r).libelle === p.libelle && r.domaine === p.domaine)
+          .sort((a, b) => a.numero - b.numero);
+      const fautes = [...duPoint("incorrecte"), ...duPoint("abstention")];
 
       // Varier les exemples : un chapitre, puis une notion, pas encore vus.
       const retenues: ReponseAnalysee[] = [];
@@ -625,15 +641,17 @@ export function planDeTravail(reponses: ReponseAnalysee[]): PlanEpreuve[] {
         numero: f.numero,
         chapitre: regroupe ? f.chapitre : null,
         notion: f.notion,
-        erreur: erreurCommise(f.retourReponse),
+        erreur: f.statut === "abstention" ? null : erreurCommise(f.retourReponse),
         amelioration: f.travail,
         methode: f.methode,
+        sansReponse: f.statut === "abstention",
       });
       return {
         libelle: p.libelle,
         domaine: p.domaine,
         fautes: p.fausses,
-        detail: retenues.sort((a, b) => a.numero - b.numero).map(detailler),
+        sansReponse: fautes.filter((f) => f.statut === "abstention").length,
+        detail: fautes.filter((f) => retenues.includes(f)).map(detailler),
         autres: fautes.length - retenues.length,
         toutes: fautes.map(detailler),
       };
@@ -833,7 +851,8 @@ export function planParMatiere(
 
     const parChapitre = new Map<string, { gravite: Gravite; fautes: ReponseAnalysee[] }>();
     for (const r of siennes) {
-      if (r.statut !== "incorrecte") continue;
+      // Une question sans réponse compte comme une faute dans le plan.
+      if (r.statut !== "incorrecte" && r.statut !== "abstention") continue;
       const { libelle, gravite } = chapitreDuProgramme(code, r.domaine);
       const c = parChapitre.get(libelle) ?? { gravite, fautes: [] };
       c.fautes.push(r);
@@ -849,8 +868,12 @@ export function planParMatiere(
           a.libelle.localeCompare(b.libelle, "fr"),
       )
       .map(({ libelle, gravite, fautes }) => {
+        // Les réponses fausses d'abord, puis les questions sans réponse.
         const triees = [...fautes].sort(
-          (a, b) => a.epreuve.localeCompare(b.epreuve, "fr") || a.numero - b.numero,
+          (a, b) =>
+            Number(a.statut === "abstention") - Number(b.statut === "abstention") ||
+            a.epreuve.localeCompare(b.epreuve, "fr") ||
+            a.numero - b.numero,
         );
         // Varier les exemples : un concours, puis une notion, pas encore vus.
         const retenues: ReponseAnalysee[] = [];
@@ -875,9 +898,10 @@ export function planParMatiere(
           source: concoursDe(f.epreuve),
           chapitre: f.chapitre,
           notion: f.notion,
-          erreur: erreurCommise(f.retourReponse),
+          erreur: f.statut === "abstention" ? null : erreurCommise(f.retourReponse),
           amelioration: f.travail,
           methode: f.methode,
+          sansReponse: f.statut === "abstention",
         });
         const concours = epreuves
           .filter((e) => triees.some((f) => f.epreuve === e))
@@ -886,6 +910,7 @@ export function planParMatiere(
           libelle,
           domaine: libelle,
           fautes: fautes.length,
+          sansReponse: fautes.filter((f) => f.statut === "abstention").length,
           precision: `${LIBELLE_GRAVITE[gravite]} · ${concours.join(", ")}`,
           detail: triees.filter((f) => retenues.includes(f)).map(detailler),
           autres: fautes.length - retenues.length,
