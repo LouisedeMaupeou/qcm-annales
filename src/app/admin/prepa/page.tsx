@@ -27,6 +27,9 @@ export default async function SectionPrepa() {
           <Link href="/admin/prepa/import" className="text-primaire hover:underline">
             Import de questions
           </Link>
+          <Link href="/admin/prepa/fiches" className="text-primaire hover:underline">
+            Fiches de chapitre
+          </Link>
         </nav>
       </div>
       <p className="mb-8 max-w-[70ch]">

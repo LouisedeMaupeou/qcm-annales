@@ -79,3 +79,14 @@ test("plan par matière : une seule épreuve garde le plan par épreuve", () => 
   ];
   assert.deepEqual(planParMatiere(reponses), planDeTravail(reponses));
 });
+
+import { FICHES_CHAPITRE } from "./fiches-chapitre.ts";
+import { PROGRAMME } from "./bilan-cb.ts";
+
+test("fiches : chaque chapitre du programme a sa fiche, et rien de plus", () => {
+  const chapitres = Object.values(PROGRAMME).flat().map((c) => c.libelle).sort();
+  assert.deepEqual(Object.keys(FICHES_CHAPITRE).sort(), chapitres);
+  for (const [libelle, f] of Object.entries(FICHES_CHAPITRE)) {
+    assert.ok(f.savoir.length >= 3 && f.methode.length >= 3 && f.piege && f.plan && f.test, libelle);
+  }
+});

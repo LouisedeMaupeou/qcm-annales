@@ -698,9 +698,9 @@ export function nomMatiere(code: string): string {
   return MATIERES[code.trim().toUpperCase()] ?? code;
 }
 
-type Chapitre = { libelle: string; gravite: Gravite; alias: string[] };
+export type Chapitre = { libelle: string; gravite: Gravite; alias: string[] };
 
-const PROGRAMME: Record<string, Chapitre[]> = {
+export const PROGRAMME: Record<string, Chapitre[]> = {
   MAT: [
     { libelle: "Calcul et équations", gravite: "socle", alias: ["Calcul", "Calcul algébrique", "Équations", "Puissances", "Valeur absolue et racines", "Systèmes"] },
     { libelle: "Suites", gravite: "coeur", alias: ["Suites"] },
