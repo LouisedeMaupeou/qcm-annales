@@ -260,11 +260,23 @@ export function Composer({
           </p>
         )}
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="text-sm font-extrabold tracking-[.08em] text-primaire-fonce uppercase">
-            {groupe.length > 1
-              ? `Exercice ${index + 1} sur ${groupes.length} · questions ${premiere} à ${premiere + groupe.length - 1}`
-              : `Question ${premiere} sur ${questions.length}`}
-          </span>
+          {/* Un exercice à plusieurs questions s'annonce en titre : l'élève qui
+              passe au suivant doit voir d'un coup d'œil qu'un nouvel exercice
+              commence, et lequel (retour de test, Puissance Alpha). */}
+          {groupe.length > 1 ? (
+            <h2 className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="rounded-[10px] bg-primaire px-3.5 py-1.5 text-xl font-black text-white">
+                Exercice {index + 1}
+              </span>
+              <span className="text-sm font-bold opacity-70">
+                sur {groupes.length} · questions {premiere} à {premiere + groupe.length - 1}
+              </span>
+            </h2>
+          ) : (
+            <span className="text-sm font-extrabold tracking-[.08em] text-primaire-fonce uppercase">
+              Question {premiere} sur {questions.length}
+            </span>
+          )}
           {/* Marque-page de l'élève, et rien d'autre : il colore la pastille de
               navigation et n'entre dans aucun calcul de note. L'intitulé
               « À revoir » laissait croire à un signalement au correcteur. */}
@@ -376,7 +388,8 @@ export function Composer({
                     {" "}
                     <strong className="text-negatif">
                       Tu as traité {exercicesTraites} exercices : seuls les{" "}
-                      {exercicesMaximum} premiers, dans l&apos;ordre du sujet, seront corrigés.
+                      {exercicesMaximum}{" "}
+                      premiers, dans l&apos;ordre du sujet, seront corrigés.
                     </strong>
                   </>
                 )}
@@ -455,14 +468,73 @@ function PanneauDossier({
   enonceCommun: string | null;
   pieces: PieceDossier[];
 }) {
+  // Une page de sujet tient mal dans une demi-colonne : l'élève l'agrandit à
+  // tout l'écran, et revient à ses questions d'un geste (retour de test).
+  const [agrandi, setAgrandi] = useState(false);
+  useEffect(() => {
+    if (!agrandi) return;
+    const fermer = (e: KeyboardEvent) => e.key === "Escape" && setAgrandi(false);
+    window.addEventListener("keydown", fermer);
+    return () => window.removeEventListener("keydown", fermer);
+  }, [agrandi]);
+
   return (
-    <aside
-      aria-label="Dossier documentaire"
-      className="mb-6 max-h-[55vh] overflow-y-auto rounded-carte border border-ligne bg-fond-doux/40 p-5 lg:sticky lg:top-[96px] lg:mb-0 lg:max-h-[calc(100dvh-13rem)]"
-    >
-      <h2 className="mb-3 text-sm font-extrabold tracking-[.08em] text-primaire-fonce uppercase">
-        Dossier
-      </h2>
+    <>
+      <aside
+        aria-label="Dossier documentaire"
+        className="mb-6 max-h-[55vh] overflow-y-auto rounded-carte border border-ligne bg-fond-doux/40 p-5 lg:sticky lg:top-[96px] lg:mb-0 lg:max-h-[calc(100dvh-13rem)]"
+      >
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="text-sm font-extrabold tracking-[.08em] text-primaire-fonce uppercase">
+            Dossier
+          </h2>
+          <button
+            type="button"
+            onClick={() => setAgrandi(true)}
+            className="cursor-pointer rounded-full border-2 border-primaire px-3.5 py-1 text-sm font-bold text-primaire"
+          >
+            ⤢ Agrandir
+          </button>
+        </div>
+        <ContenuDossier enonceCommun={enonceCommun} pieces={pieces} />
+      </aside>
+
+      {agrandi && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Dossier en plein écran"
+          className="fixed inset-0 z-50 overflow-y-auto bg-white"
+        >
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-ligne bg-white px-4 py-3 sm:px-6">
+            <p className="font-black text-encre">Dossier</p>
+            <button
+              type="button"
+              onClick={() => setAgrandi(false)}
+              autoFocus
+              className="cursor-pointer rounded-full bg-primaire px-5 py-2 font-extrabold text-white"
+            >
+              Revenir aux questions
+            </button>
+          </div>
+          <div className="mx-auto max-w-[1100px] px-4 py-6 sm:px-6">
+            <ContenuDossier enonceCommun={enonceCommun} pieces={pieces} />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function ContenuDossier({
+  enonceCommun,
+  pieces,
+}: {
+  enonceCommun: string | null;
+  pieces: PieceDossier[];
+}) {
+  return (
+    <>
 
       {enonceCommun && (
         <p className="mb-5 text-[0.98rem] leading-relaxed whitespace-pre-line">
@@ -493,9 +565,19 @@ function PanneauDossier({
               ta copie est enregistrée.
             </p>
           )}
+          {d.url && (
+            <a
+              href={d.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-block text-[0.8rem] font-bold text-primaire underline"
+            >
+              Ouvrir dans un nouvel onglet ↗
+            </a>
+          )}
         </figure>
       ))}
-    </aside>
+    </>
   );
 }
 
