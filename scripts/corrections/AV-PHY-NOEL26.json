@@ -1,0 +1,482 @@
+[
+ {
+  "id": "AVE-PC-01",
+  "n": 1,
+  "cle": "D",
+  "correction": "Au programme, les types de radioactivité sont les désintégrations α, β⁻ et β⁺, souvent accompagnées d'une émission γ. La fusion et la fission sont des réactions nucléaires (provoquées dans les étoiles ou les réacteurs), pas des types de radioactivité. Aucune des trois listes n'est juste : réponse D.",
+  "erreurs": {
+   "A": "La fusion n'est pas un type de radioactivité et l'annihilation (rencontre matière–antimatière) non plus : seule la désintégration β est correcte dans cette liste.",
+   "B": "La protonation est une notion de chimie (gain d'un ion H⁺ en acide-base), et la fusion n'est pas une radioactivité : seule la désintégration α est correcte.",
+   "C": "La « désintégration méga » n'existe pas, et la fusion comme la fission sont des réactions nucléaires, pas des types de radioactivité."
+  },
+  "reprendre": "Les trois types de radioactivité (α, β⁻, β⁺) et l'émission γ qui les accompagne, à distinguer des réactions nucléaires provoquées que sont la fusion et la fission."
+ },
+ {
+  "id": "AVE-PC-02",
+  "n": 2,
+  "cle": "C",
+  "correction": "Lois de conservation : le nombre de nucléons passe de 210 à 206 (il en part 4) et le numéro atomique de 84 à 82 (il part 2 charges). X a donc A = 4 et Z = 2 : c'est un noyau d'hélium ⁴₂He. La désintégration est de type α.",
+  "erreurs": {
+   "A": "Un électron (A = 0, Z = −1) ne retire aucun nucléon, et ferait augmenter Z de 1 au lieu de le baisser de 2.",
+   "B": "Un positon (A = 0, Z = +1) ne retire aucun nucléon : A resterait 210, et Z ne baisserait que de 1.",
+   "D": "Un photon n'a ni masse ni charge : il ne change ni A ni Z, alors qu'ici les deux diminuent."
+  },
+  "reprendre": "Lois de conservation (Soddy) : nombre de nucléons A et charge Z. Savoir reconnaître α (⁴₂He), β⁻ (⁰₋₁e), β⁺ (⁰₊₁e) et γ par leurs valeurs de A et Z."
+ },
+ {
+  "id": "AVE-PC-03",
+  "n": 3,
+  "cle": "A",
+  "correction": "N₀ = 2,0 × 10⁶ milliards = 2,0 × 10⁶ × 10⁹ = 2,0 × 10¹⁵ noyaux. Avec t½ ≈ 140 jours lu sur la courbe, λt = ln 2 × 350/140 = 0,7 × 2,5 = 1,75, donc N = N₀ e^(−1,75) ≈ 2,0 × 10¹⁵ × 0,17 ≈ 3,4 × 10¹⁴ noyaux : réponse A.",
+  "erreurs": {
+   "B": "7,5 × 10¹⁴ correspond à 37 % des noyaux restants, soit à peine plus d'une demi-vie écoulée ; or 350 jours font 2,5 demi-vies et il ne reste que 17 % des noyaux.",
+   "C": "Le facteur « milliard » (10⁹) a été oublié : 2,0 × 10⁶ × 0,17 ≈ 3,4 × 10⁵, alors que N₀ vaut 2,0 × 10¹⁵ noyaux.",
+   "D": "Le facteur « milliard » est oublié et la proportion restante est fausse : 7,5 × 10⁵ représenterait 37 % de 2,0 × 10⁶, pas les 17 % attendus."
+  },
+  "reprendre": "Loi de décroissance N = N₀ e^(−λt) avec λ = ln 2 / t½, et conversion d'un nombre donné en « milliards » en puissance de 10 avant de calculer."
+ },
+ {
+  "id": "AVE-PC-04",
+  "n": 4,
+  "cle": "B",
+  "correction": "On part de N = N₀ e^(−λt). En prenant le logarithme : ln(N/N₀) = −λt, donc λ = −(1/t) ln(N/N₀) : réponse B. Comme N < N₀, ln(N/N₀) est négatif et λ est bien positive.",
+  "erreurs": {
+   "A": "Il manque le signe moins : comme N < N₀, ln(N/N₀) < 0 et on obtiendrait une constante radioactive négative.",
+   "C": "On inverse une exponentielle avec un logarithme, pas avec une autre exponentielle : e^(N/N₀) n'apparaît nulle part dans la résolution.",
+   "D": "Même confusion qu'en C (exponentielle à la place du logarithme), et avec ce signe λ serait négative."
+  },
+  "reprendre": "Passage de N = N₀ e^(−λt) à λ en prenant le logarithme népérien des deux membres (ln(e^x) = x), et contrôle du signe du résultat."
+ },
+ {
+  "id": "AVE-PC-05",
+  "n": 5,
+  "cle": "C",
+  "correction": "À t = t½, N = N₀/2. Dans la relation précédente : ln(1/2) = −λ t½, soit −ln 2 = −λ t½, donc t½ = ln 2 / λ : réponse C.",
+  "erreurs": {
+   "A": "λ s'exprime en s⁻¹ (ou j⁻¹) : λ ln 2 a donc la dimension de l'inverse d'un temps et ne peut pas être une durée.",
+   "B": "Relation inversée : λ / ln 2 est aussi l'inverse d'un temps. C'est ln 2 qui est divisé par λ.",
+   "D": "ln 3 / λ est la durée au bout de laquelle le nombre de noyaux est divisé par 3, pas par 2."
+  },
+  "reprendre": "Définition de la demi-vie (N = N₀/2) et démonstration de t½ = ln 2 / λ à partir de la loi de décroissance ; analyse dimensionnelle de λ."
+ },
+ {
+  "id": "AVE-PC-06",
+  "n": 6,
+  "cle": "A",
+  "correction": "90 % désintégrés, c'est 10 % restants : N = N₀/10. Avec N = N₀ e^(−λt), on obtient t = ln(10)/λ = t½ × ln(10)/ln(2). Sur la courbe, N₀ est divisé par 2 au bout de t½ ≈ 140 jours, donc t ≈ 140 × 2,3/0,7 ≈ 460 jours : réponse A.",
+  "erreurs": {
+   "B": "À 500 jours (environ 3,6 demi-vies), il ne reste plus que 8 % des noyaux : on a dépassé les 90 % désintégrés.",
+   "C": "À 180 jours (environ 1,3 demi-vie), il reste encore 41 % des noyaux : à peine 60 % sont désintégrés.",
+   "D": "900 jours (environ 6,4 demi-vies) est le temps pour que 99 % des noyaux soient désintégrés, pas 90 %."
+  },
+  "reprendre": "Loi de décroissance N(t) = N₀ e^(−λt) et lien λ = ln 2 / t½. Lire une demi-vie sur une courbe. Traduire « 90 % désintégrés » en « N = N₀/10 » avant de calculer."
+ },
+ {
+  "id": "AVE-PC-07",
+  "n": 7,
+  "cle": "C",
+  "correction": "La désintégration d'un noyau donné est un phénomène aléatoire : on ne peut pas prévoir l'instant où il se désintégrera, seulement une probabilité par unité de temps (λ). La loi de décroissance ne décrit que le comportement statistique d'un grand nombre de noyaux : réponse C.",
+  "erreurs": {
+   "A": "Si tous les noyaux se désintégraient au même instant, N chuterait d'un coup à zéro ; la courbe montre au contraire une décroissance progressive.",
+   "B": "La probabilité de désintégration d'un noyau (λ) ne dépend pas de la quantité d'échantillon : un gros échantillon a plus de désintégrations par seconde, mais la même demi-vie.",
+   "D": "Après deux demi-vies, il reste encore N₀/4 noyaux, qui continuent à se désintégrer : N ne s'annule jamais exactement."
+  },
+  "reprendre": "Caractère aléatoire de la désintégration à l'échelle du noyau et caractère statistique de la loi de décroissance ; indépendance de λ vis-à-vis de la taille de l'échantillon."
+ },
+ {
+  "id": "AVE-PC-08",
+  "n": 8,
+  "cle": "B",
+  "correction": "Sans frottement, le boulet n'est soumis qu'à son poids : la 2ᵉ loi de Newton donne a = g, vecteur vertical vers le bas. L'axe y étant orienté vers le haut, aₓ = 0 et a_y = −g. L'accélération est constante et la trajectoire est une parabole : mouvement curviligne uniformément accéléré, réponse B.",
+  "erreurs": {
+   "A": "Le poids est vertical : l'accélération n'a pas de composante horizontale et ne dépend pas de l'angle de lancer α.",
+   "C": "Erreur de signe : l'axe y est orienté vers le haut et g vers le bas, donc a_y = −g.",
+   "D": "Les composantes sont justes, mais une accélération constante définit justement un mouvement uniformément accéléré."
+  },
+  "reprendre": "Deuxième loi de Newton appliquée à un projectile soumis à son seul poids, et projection du vecteur g sur des axes orientés."
+ },
+ {
+  "id": "AVE-PC-09",
+  "n": 9,
+  "cle": "B",
+  "correction": "On intègre a = (0 ; −g) en tenant compte de la vitesse initiale v₀ = (v₀ cos α ; v₀ sin α) : vₓ(t) = v₀ cos α (constante) et v_y(t) = v₀ sin α − gt : réponse B.",
+  "erreurs": {
+   "A": "Le terme −gt a été oublié : avec v_y constante, le boulet monterait indéfiniment en ligne droite.",
+   "C": "Le terme −gt est placé sur l'axe horizontal : la gravité agit verticalement, c'est v_y qui diminue.",
+   "D": "vₓ = gt est faux : aₓ = 0, donc la vitesse horizontale reste égale à sa valeur initiale v₀ cos α."
+  },
+  "reprendre": "Obtenir les composantes de la vitesse par primitive de l'accélération, la constante d'intégration étant fixée par les conditions initiales."
+ },
+ {
+  "id": "AVE-PC-10",
+  "n": 10,
+  "cle": "A",
+  "correction": "On intègre la vitesse avec la position initiale (0 ; h) : x(t) = v₀ cos α · t et y(t) = h + v₀ sin α · t − ½ g t² : réponse A.",
+  "erreurs": {
+   "B": "La hauteur de lâcher h et le terme de chute −½ g t² ont été oubliés : le boulet partirait du sol et ne retomberait jamais.",
+   "C": "x(t) = −gt n'a pas la dimension d'une longueur (g t est une vitesse), et y(t) ne contient plus l'effet de la pesanteur.",
+   "D": "Il manque le facteur ½ : la primitive de −gt est −½ g t², pas −g t²."
+  },
+  "reprendre": "Primitive d'un polynôme en t (primitive de t : t²/2) et prise en compte de la position initiale (0 ; h) comme constante d'intégration."
+ },
+ {
+  "id": "AVE-PC-11",
+  "n": 11,
+  "cle": "A",
+  "correction": "On élimine t : t = x / (v₀ cos α), puis on reporte dans y(t). On obtient y(x) = h + x tan α − g x² / (2 v₀² cos² α) : réponse A.",
+  "erreurs": {
+   "B": "Le terme en x² est positif (parabole tournée vers le haut, le boulet ne retomberait pas), et g x² / (2 v₀) n'a pas la dimension d'une longueur.",
+   "C": "Le report de t = x / (v₀ cos α) est faux : (v₀ sin α) × x / (v₀ cos α) donne x tan α, pas x cos α, et g x² / (2 v₀) n'est pas homogène à une longueur.",
+   "D": "Le signe + devant le terme en x² donne une parabole tournée vers le haut : le boulet s'élèverait sans fin."
+  },
+  "reprendre": "Méthode d'élimination du temps entre x(t) et y(t) pour obtenir l'équation de la trajectoire, et contrôle par homogénéité et par le sens de la parabole."
+ },
+ {
+  "id": "AVE-PC-12",
+  "n": 12,
+  "cle": "C",
+  "correction": "La trajectoire s'écrit y(x) = h + x tan α − g x² / (2 v₀² cos² α). La portée augmente avec la vitesse de lancement v₀, avec la hauteur de lâcher h, et passe par un maximum pour un angle optimal (un peu moins de 45° quand on lance d'une hauteur h). Les trois leviers comptent.",
+  "erreurs": {
+   "A": "Augmenter v₀ allonge la portée, mais l'angle α reste déterminant : à v₀ égale, un mauvais angle fait perdre des mètres.",
+   "B": "L'angle modifie la portée quelle que soit la vitesse : il n'y a pas besoin que v₀ soit constante pour que α compte.",
+   "D": "Lâcher plus haut allonge le vol : à v₀ et α constants, augmenter h augmente bien la portée."
+  },
+  "reprendre": "Équations horaires et équation de la trajectoire d'un projectile ; savoir lire le rôle de chaque paramètre (v₀, α, h) dans y(x)."
+ },
+ {
+  "id": "AVE-PC-13",
+  "n": 13,
+  "cle": "A",
+  "correction": "Sur le schéma, l'axe x est horizontal vers la droite et l'axe y vertical vers le bas. S est à gauche de O et en dessous, à une distance ℓ, la corde faisant l'angle α avec la verticale : x₀ = −ℓ sin α et y₀ = ℓ cos α : réponse A.",
+  "erreurs": {
+   "B": "Sinus et cosinus sont permutés (le cosinus va avec le côté adjacent à α, ici la verticale), et y₀ ne peut pas être négatif puisque S est sous O avec y orienté vers le bas.",
+   "C": "Le signe de x₀ est faux : S est à gauche de O, donc x₀ < 0.",
+   "D": "Sinus et cosinus sont permutés et le signe de x₀ est faux : S est à gauche de O."
+  },
+  "reprendre": "Projeter un vecteur sur des axes à partir d'un angle mesuré par rapport à la verticale, en lisant l'orientation des axes sur le schéma."
+ },
+ {
+  "id": "AVE-PC-14",
+  "n": 14,
+  "cle": "A",
+  "correction": "Le poids est vertical et dirigé vers le bas. Sur le schéma, l'axe y est orienté vers le bas : Pₓ = 0 et P_y = +mg : réponse A.",
+  "erreurs": {
+   "B": "Le poids n'a pas de composante horizontale : il est vertical.",
+   "C": "−mg serait juste avec un axe y vers le haut ; ici l'axe y est orienté vers le bas, comme le poids.",
+   "D": "Le poids est vertical, pas horizontal : sa composante sur x est nulle."
+  },
+  "reprendre": "Coordonnées d'un vecteur dans un repère dont l'orientation est imposée par le schéma (ici y vers le bas), sans appliquer machinalement « P_y = −mg »."
+ },
+ {
+  "id": "AVE-PC-15",
+  "n": 15,
+  "cle": "B",
+  "correction": "La tension est dirigée de S vers O, donc vers la droite et vers le haut. La corde fait l'angle α avec la verticale : Tₓ = T sin α > 0 et T_y = −T cos α < 0 (y vers le bas). Comme sin α = cos(π/2 − α) et cos α = sin(π/2 − α), on obtient Tₓ = T cos(π/2 − α) et T_y = −T sin(π/2 − α) : réponse B.",
+  "erreurs": {
+   "A": "Tₓ négatif voudrait dire que la corde tire S vers la gauche, alors que O est à droite de S.",
+   "C": "Tₓ = −T sin(π/2 − α) = −T cos α : le signe est faux (O est à droite de S) et sinus/cosinus sont permutés.",
+   "D": "T sin(2π − α) = −T sin α : Tₓ serait négatif, la corde tirerait S vers la gauche."
+  },
+  "reprendre": "Projection d'une force de direction connue (la corde, de S vers O) et relations trigonométriques cos(π/2 − α) = sin α, sin(π/2 − α) = cos α."
+ },
+ {
+  "id": "AVE-PC-16",
+  "n": 16,
+  "cle": "D",
+  "correction": "Le travail du poids ne dépend que de la dénivellation : W(P) = mg (y_fin − y_début) avec y vers le bas. S part à la profondeur ℓ cos α sous O et arrive à la profondeur ℓ : W = mgℓ (1 − cos α) = 80 × 10 × 4,9 × (1 − 0,5) = 1 960 J : réponse D.",
+  "erreurs": {
+   "A": "mgℓ correspondrait à une descente de ℓ, c'est-à-dire à un départ avec la corde horizontale (α = π/2).",
+   "B": "ℓ cos α est la profondeur de S sous O au départ, pas la hauteur dont il descend.",
+   "C": "ℓ (1 + cos α) dépasse ℓ : l'acrobate ne peut pas descendre de plus que la longueur de la corde."
+  },
+  "reprendre": "Travail du poids W = mg × dénivellation, et calcul de la dénivellation d'un pendule ℓ (1 − cos α) à partir de la géométrie."
+ },
+ {
+  "id": "AVE-PC-17",
+  "n": 17,
+  "cle": "C",
+  "correction": "Le vecteur vitesse est toujours tangent à la trajectoire, dans le sens du mouvement : dans le repère de Frenet, v = v uₜ. Réponse C.",
+  "erreurs": {
+   "A": "Centripète (dirigé vers le centre) décrit l'accélération d'un mouvement circulaire uniforme, pas la vitesse.",
+   "B": "C'est l'accélération normale (et la tension) qui est portée par la normale uₙ ; la vitesse est portée par uₜ.",
+   "D": "La vitesse n'est jamais dirigée vers l'extérieur du cercle : elle est tangente, sinon S s'éloignerait de O et la corde ne resterait pas tendue à longueur constante."
+  },
+  "reprendre": "Repère de Frenet : vitesse portée par uₜ, accélération décomposée en composante tangentielle dv/dt et composante normale v²/R."
+ },
+ {
+  "id": "AVE-PC-18",
+  "n": 18,
+  "cle": "D",
+  "correction": "Dans le repère de Frenet, a = (dv/dt) uₜ + (v²/ℓ) uₙ. Ici a = a uₙ : la composante tangentielle est nulle, donc dv/dt = 0 et la vitesse est constante. Trajectoire circulaire et vitesse constante : mouvement circulaire uniforme, réponse D.",
+  "erreurs": {
+   "A": "Un mouvement varié supposerait une composante tangentielle de l'accélération, nulle ici.",
+   "B": "L'accélération n'est pas nulle, mais elle est uniquement normale : elle change la direction de la vitesse, pas sa valeur.",
+   "C": "Un mouvement ralenti demanderait une composante tangentielle opposée à la vitesse ; il n'y en a pas."
+  },
+  "reprendre": "Lire la nature d'un mouvement circulaire sur les composantes de Frenet : composante tangentielle nulle ⇔ vitesse constante, même si l'accélération n'est pas nulle."
+ },
+ {
+  "id": "AVE-PC-19",
+  "n": 19,
+  "cle": "C",
+  "correction": "Le mouvement est circulaire uniforme de rayon ℓ : l'accélération est normale et vaut a = v²/ℓ. Donc v = √(a × ℓ) = √(10 × 4,9) = √49 = 7 m·s⁻¹.",
+  "erreurs": {
+   "A": "49 est la valeur de v², pas de v : il manque la racine carrée.",
+   "B": "10 est la valeur de l'accélération (en m·s⁻²), pas de la vitesse.",
+   "D": "Ne correspond pas à a = v²/ℓ : avec v = 5, on aurait a = 25/4,9 ≈ 5 m·s⁻², pas 10."
+  },
+  "reprendre": "Mouvement circulaire uniforme : vitesse tangente, accélération normale a = v²/R dirigée vers le centre (repère de Frenet)."
+ },
+ {
+  "id": "AVE-PC-20",
+  "n": 20,
+  "cle": "C",
+  "correction": "Le tour complet a pour longueur 2πℓ et est parcouru à v = 7 m·s⁻¹ : T = 2πℓ / v = 2π × 4,9 / 7 = 2π × 0,7 ≈ 4,4 s : réponse C.",
+  "erreurs": {
+   "A": "Avec T = 18 s, la vitesse vaudrait 2π × 4,9 / 18 ≈ 1,7 m·s⁻¹, incompatible avec v = 7 m·s⁻¹ trouvée à la question précédente.",
+   "B": "9 s ≈ 2π × 9,8 / 7 : le diamètre 2ℓ a été pris à la place du rayon ℓ dans le périmètre.",
+   "D": "2,3 s est environ la durée d'un demi-tour (πℓ / v ≈ 2,2 s), pas d'un tour complet."
+  },
+  "reprendre": "Période d'un mouvement circulaire uniforme T = 2πR / v (périmètre divisé par la vitesse), en utilisant le rayon et non le diamètre."
+ },
+ {
+  "id": "AVE-PC-21",
+  "n": 21,
+  "cle": "C",
+  "correction": "Une onde sonore est la propagation d'une perturbation (compression et dilatation) dans un milieu matériel : c'est une onde mécanique. La perturbation a lieu dans la direction de propagation : elle est longitudinale. Réponse C.",
+  "erreurs": {
+   "A": "Une onde mécanique a besoin d'un milieu matériel : le son ne se propage pas dans le vide.",
+   "B": "Le son n'est pas une onde électromagnétique (comme la lumière), et il est longitudinal, pas transversal.",
+   "D": "Le son est bien longitudinal, mais c'est une onde mécanique et non électromagnétique."
+  },
+  "reprendre": "Classer les ondes : mécaniques (milieu matériel nécessaire) ou électromagnétiques, longitudinales ou transversales, avec le son comme exemple d'onde mécanique longitudinale."
+ },
+ {
+  "id": "AVE-PC-22",
+  "n": 22,
+  "cle": "C",
+  "correction": "L'intensité sonore est une puissance reçue par unité de surface : I = P / S, en W / m², soit W·m⁻² : réponse C.",
+  "erreurs": {
+   "A": "W·m² multiplie la puissance par une surface au lieu de la diviser.",
+   "B": "Le m³ est une unité de volume : l'intensité est une puissance par unité de surface.",
+   "D": "W·m⁻³ serait une puissance par unité de volume, pas par unité de surface."
+  },
+  "reprendre": "Définition de l'intensité sonore comme puissance par unité de surface (I = P / S) et unité qui en découle."
+ },
+ {
+  "id": "AVE-PC-23",
+  "n": 23,
+  "cle": "C",
+  "correction": "Le niveau mesuré par le capteur se calcule avec son propre seuil I₀ = 10⁻¹⁴ USI : L = 10 log(I / I₀) = 10 log(10⁻¹² / 10⁻¹⁴) = 10 log(10²) = 20 dB : réponse C.",
+  "erreurs": {
+   "A": "1 dB correspondrait à un rapport I / I₀ = 10^0,1 ≈ 1,26, alors qu'ici I est 100 fois plus grand que I₀.",
+   "B": "10 dB correspondrait à un rapport I / I₀ = 10 ; ici le rapport vaut 100, donc log vaut 2 et L = 20 dB.",
+   "D": "100 est la valeur du rapport I / I₀, pas du niveau : il manque le logarithme."
+  },
+  "reprendre": "Niveau d'intensité sonore L = 10 log(I / I₀), en utilisant l'intensité de référence donnée par l'énoncé (ici le seuil du capteur, pas celui de l'oreille), et calcul de log(10ⁿ) = n."
+ },
+ {
+  "id": "AVE-PC-24",
+  "n": 24,
+  "cle": "D",
+  "correction": "Pour obtenir des interférences observables (figure stable), les deux ondes doivent être cohérentes : même fréquence et déphasage constant entre elles. Réponse D.",
+  "erreurs": {
+   "A": "Les intensités peuvent être égales : c'est même le cas où les interférences destructives sont les plus marquées.",
+   "B": "Deux ondes de même fréquence dans le même milieu ont la même longueur d'onde : des longueurs d'onde différentes empêchent une figure d'interférence stable.",
+   "C": "Des fréquences différentes donnent un déphasage qui varie dans le temps : pas d'interférences stables."
+  },
+  "reprendre": "Conditions d'interférence : ondes cohérentes (même fréquence, déphasage constant) ; interférences constructives et destructives."
+ },
+ {
+  "id": "AVE-PC-25",
+  "n": 25,
+  "cle": "C",
+  "correction": "Diffraction et interférences sont caractéristiques de tous les phénomènes ondulatoires, quelle que soit la nature de l'onde : on les observe avec la lumière (fentes d'Young, diffraction par une fente) comme avec le son ou les vagues. Réponse C.",
+  "erreurs": {
+   "A": "La lumière, onde électromagnétique, diffracte et interfère aussi (fentes d'Young).",
+   "B": "Le son diffracte (on entend derrière un obstacle) et interfère (zones de silence entre deux haut-parleurs).",
+   "D": "La lumière se propage dans le vide et présente pourtant diffraction et interférences."
+  },
+  "reprendre": "Diffraction et interférences comme propriétés communes à toutes les ondes, mécaniques comme électromagnétiques, avec un exemple pour chaque type."
+ },
+ {
+  "id": "AVE-PC-26",
+  "n": 26,
+  "cle": "B",
+  "correction": "λ = v / f, avec la vitesse du son dans l'air v ≈ 340 m·s⁻¹ (à connaître) et f = 100 kHz = 10⁵ Hz : λ = 340 / 10⁵ = 3,4 × 10⁻³ m = 3,4 mm.",
+  "erreurs": {
+   "A": "Relation inversée : f / v = 10⁵ / 340 ≈ 300. C'est λ = v / f.",
+   "C": "Erreur de conversion : 100 kHz vaut 10⁵ Hz, pas 10³ Hz.",
+   "D": "Les kHz n'ont pas été convertis : on a divisé par 100 au lieu de 100 000."
+  },
+  "reprendre": "Relation λ = v / f (et T = 1/f) ; conversions des préfixes (k = 10³, M = 10⁶) ; vitesse du son dans l'air ≈ 340 m·s⁻¹."
+ },
+ {
+  "id": "AVE-PC-27",
+  "n": 27,
+  "cle": "D",
+  "correction": "La source émet dans toutes les directions : la puissance se répartit sur une sphère de surface 4πr², donc I = I₁ × (1 m / r)². Le signal n'est plus détecté quand I < I₀, soit r > √(I₁ / I₀) × 1 m = √(10⁻¹⁰ / 10⁻¹⁴) = √(10⁴) = 100 m. Parmi les propositions, seule 130 m dépasse cette limite : réponse D.",
+  "erreurs": {
+   "A": "À 10 m, I = 10⁻¹⁰ / 10² = 10⁻¹² USI, cent fois au-dessus du seuil : le capteur détecte encore le signal.",
+   "B": "À 50 m, I = 10⁻¹⁰ / 2 500 = 4 × 10⁻¹⁴ USI, encore au-dessus du seuil de 10⁻¹⁴ USI.",
+   "C": "À 90 m, I = 10⁻¹⁰ / 8 100 ≈ 1,2 × 10⁻¹⁴ USI, juste au-dessus du seuil : le signal est encore détecté."
+  },
+  "reprendre": "Atténuation géométrique d'une source ponctuelle : I = P / (4πr²), donc I proportionnelle à 1/r² ; savoir en déduire une distance limite à partir d'un seuil."
+ },
+ {
+  "id": "AVE-PC-28",
+  "n": 28,
+  "cle": "C",
+  "correction": "La fusée est soumise à son poids et à la poussée, qui ne se compensent pas : elle accélère. On étudie donc son mouvement avec la 2ᵉ loi de Newton, Σ F = m a : réponse C.",
+  "erreurs": {
+   "A": "La 1ʳᵉ loi (principe d'inertie) ne s'applique qu'à un mouvement rectiligne uniforme, lorsque les forces se compensent ; ici la fusée accélère.",
+   "B": "Les lois de Kepler décrivent les orbites des planètes et satellites, pas le décollage d'un lanceur sous l'effet d'une poussée.",
+   "D": "La 3ᵉ loi (actions réciproques) relie les forces entre deux corps mais ne donne pas l'accélération du lanceur."
+  },
+  "reprendre": "Les trois lois de Newton et le cas d'usage de chacune ; la 2ᵉ loi comme outil pour obtenir l'accélération à partir du bilan des forces."
+ },
+ {
+  "id": "AVE-PC-29",
+  "n": 29,
+  "cle": "B",
+  "correction": "Bilan des forces sur l'axe z vertical vers le haut : poussée +F et poids −mg. La 2ᵉ loi de Newton donne m a_z = F − mg, donc a_z = −g + F/m : réponse B.",
+  "erreurs": {
+   "A": "a_z = −g est l'accélération d'une chute libre : la poussée F a été oubliée.",
+   "C": "½ g t² a la dimension d'une longueur (c'est une forme de position), pas d'une accélération.",
+   "D": "Avec z vers le haut, le poids donne −g, et la poussée a été oubliée."
+  },
+  "reprendre": "Deuxième loi de Newton projetée sur un axe orienté, avec un bilan complet des forces (poids et poussée)."
+ },
+ {
+  "id": "AVE-PC-30",
+  "n": 30,
+  "cle": "A",
+  "correction": "a_z = −g + F/m est constante ; on l'intègre avec la vitesse initiale nulle (lanceur à l'arrêt) : v_z(t) = (−g + F/m) t : réponse A.",
+  "erreurs": {
+   "B": "La poussée a disparu, et le lanceur part à l'arrêt : il n'y a pas de vitesse initiale v₀.",
+   "C": "v₀ cos α vient du lancer du poids : ici le mouvement est vertical, part de l'arrêt et la vitesse n'est pas constante.",
+   "D": "−gt est la vitesse d'un objet en chute libre lâché sans vitesse : la poussée F a été oubliée."
+  },
+  "reprendre": "Intégrer une accélération constante en utilisant les conditions initiales propres à la situation (ici v_z(0) = 0)."
+ },
+ {
+  "id": "AVE-PC-31",
+  "n": 31,
+  "cle": "B",
+  "correction": "On intègre v_z(t) = (−g + F/m) t avec z(0) = 0 : z(t) = ½ (−g + F/m) t² : réponse B.",
+  "erreurs": {
+   "A": "Le terme v₀ cos α · t n'a pas lieu d'être : le lanceur part à l'arrêt et le mouvement est vertical, sans angle.",
+   "C": "La poussée F a été oubliée : −½ g t² décrit une chute libre, la fusée descendrait.",
+   "D": "La poussée a été oubliée et un terme de vitesse initiale a été ajouté alors que le lanceur part à l'arrêt."
+  },
+  "reprendre": "Primitive de la vitesse avec les conditions initiales z(0) = 0 et v_z(0) = 0, sans reprendre par réflexe les équations du lancer du poids."
+ },
+ {
+  "id": "AVE-PC-32",
+  "n": 32,
+  "cle": "C",
+  "correction": "Loi de la gravitation universelle : F = G m_s m_T / d², où d est la distance entre le centre de la Terre et le satellite, ici d = R_T + h. La force est attractive, dirigée vers le centre de la Terre, c'est-à-dire selon n (orienté vers la Terre sur le schéma) : réponse C.",
+  "erreurs": {
+   "A": "La force est dirigée vers le centre de la Terre, donc selon n, pas selon la tangente t ; et la distance est R_T + h, pas R_T.",
+   "B": "La distance utilisée est R_T : ce serait la force sur un objet posé au sol, pas sur un satellite à l'altitude h.",
+   "D": "La distance n'est pas au carré : la force gravitationnelle varie en 1/d²."
+  },
+  "reprendre": "Loi de la gravitation universelle : distance entre les centres (R_T + h pour un satellite à l'altitude h), dépendance en 1/d², direction vers le centre attracteur."
+ },
+ {
+  "id": "AVE-PC-33",
+  "n": 33,
+  "cle": "C",
+  "correction": "Le satellite n'est soumis qu'à la force de gravitation : m_s a = G m_s m_T / (R_T + h)² n. La masse m_s se simplifie : a = G m_T / (R_T + h)² : réponse C.",
+  "erreurs": {
+   "A": "G m_T / R_T² est l'intensité de la pesanteur au sol ; le satellite est à la distance R_T + h du centre.",
+   "B": "C'est la masse de la Terre qui reste, pas celle du satellite : m_s se simplifie entre la force et m_s a.",
+   "D": "Même à vitesse constante, un mouvement circulaire a une accélération normale non nulle, due à l'attraction de la Terre."
+  },
+  "reprendre": "Deuxième loi de Newton appliquée à un satellite : simplification de la masse du satellite, et accélération normale non nulle dans un mouvement circulaire uniforme."
+ },
+ {
+  "id": "AVE-PC-35",
+  "n": 34,
+  "cle": "C",
+  "correction": "En un tour, le satellite parcourt 2π(R_T + h) à la vitesse v = √(G m_T / (R_T + h)). Donc T = 2π(R_T + h) / v = 2π √((R_T + h)³ / (G m_T)) : réponse C.",
+  "erreurs": {
+   "A": "Le rayon est à la puissance 1 au lieu de 3 : √((R_T + h) / (G m_T)) n'a pas la dimension d'un temps.",
+   "B": "C'est la masse de la Terre (l'astre attracteur) qui intervient, pas celle du satellite.",
+   "D": "Le rayon de l'orbite est R_T + h, pas R_T : cette formule donnerait la période d'un satellite rasant le sol."
+  },
+  "reprendre": "Période d'un satellite en orbite circulaire T = 2πr / v avec r = R_T + h, et lien avec la 3ᵉ loi de Kepler (T² / r³ constant)."
+ },
+ {
+  "id": "AVE-PC-36",
+  "n": 35,
+  "cle": "B",
+  "correction": "Dans la maille, la tension du générateur se répartit entre la résistance et le condensateur : E = U_R + U_C, donc U_C = E − U_R : réponse B.",
+  "erreurs": {
+   "A": "Signe de U_R faux : pendant la charge U_R > 0, et cette relation donnerait U_C > E, ce qui est impossible.",
+   "C": "En fin de charge, U_R = 0 et on aurait U_C = −E, alors que le condensateur se charge sous la tension positive E.",
+   "D": "En fin de charge, cela donnerait U_C = −E : les signes de E et de U_R sont tous deux faux."
+  },
+  "reprendre": "Loi des mailles dans un circuit série, en lisant l'orientation des flèches de tension sur le schéma ; contrôle par la situation de fin de charge."
+ },
+ {
+  "id": "AVE-PC-37",
+  "n": 36,
+  "cle": "C",
+  "correction": "U_R = R i et i = C dU_C/dt, donc E = RC dU_C/dt + U_C. En divisant par RC : dU_C/dt + U_C / (RC) = E / (RC) : réponse C.",
+  "erreurs": {
+   "A": "Équation non homogène : RC dU_C/dt est en volts alors que U_C / (RC) est en V·s⁻¹ ; seul un des termes a été divisé par RC.",
+   "B": "Le signe moins donnerait une solution qui croît exponentiellement sans limite, au lieu de tendre vers E.",
+   "D": "Même défaut d'homogénéité qu'en A : chaque terme doit être divisé par RC."
+  },
+  "reprendre": "Établir l'équation différentielle de la charge (U_R = R i, i = C dU_C/dt) et vérifier l'homogénéité de chaque terme."
+ },
+ {
+  "id": "AVE-PC-38",
+  "n": 37,
+  "cle": "C",
+  "correction": "La solution de dU_C/dt + U_C / (RC) = E / (RC) avec U_C(0) = 0 (condensateur déchargé) est U_C(t) = E (1 − e^(−t/(RC))) : elle part de 0 et tend vers E. Réponse C.",
+  "erreurs": {
+   "A": "E e^(−t/(RC)) vaut E à t = 0 et décroît : c'est la décharge, pas la charge d'un condensateur initialement déchargé.",
+   "B": "L'exposant −RC t n'est pas sans dimension (il est en s²) : l'exposant doit être −t / (RC).",
+   "D": "E / R est une intensité (en ampères), pas une tension : U_C tendrait vers E / R au lieu de E."
+  },
+  "reprendre": "Solution de l'équation différentielle de charge, vérification par les conditions initiale (U_C(0) = 0) et finale (U_C → E), et exposant sans dimension t / τ."
+ },
+ {
+  "id": "AVE-PC-39",
+  "n": 38,
+  "cle": "A",
+  "correction": "τ = RC = 1 × 10³ Ω × 1 000 × 10⁻⁶ F = 10³ × 10⁻³ = 1,0 s : réponse A.",
+  "erreurs": {
+   "B": "Erreur de conversion : 1 000 µF = 10⁻³ F ; on obtient 1 ms si l'on prend C = 10⁻⁶ F.",
+   "C": "5,0 s est la constante de temps R′C de la décharge (R′ = 5 kΩ), pas celle de la charge avec R = 1 kΩ.",
+   "D": "5 ms mélange la résistance de décharge R′ = 5 kΩ et une conversion erronée de 1 000 µF en 10⁻⁶ F."
+  },
+  "reprendre": "Constante de temps τ = RC et conversions des préfixes (k = 10³, µ = 10⁻⁶)."
+ },
+ {
+  "id": "AVE-PC-40",
+  "n": 39,
+  "cle": "A",
+  "correction": "Lors de la décharge, l'équation devient R′C dU_C/dt + U_C = 0, avec U_C(0) = E. La solution est U_C(t′) = E e^(−t′/(R′C)) : elle part de E et tend vers 0. Réponse A.",
+  "erreurs": {
+   "B": "E / R′ est une intensité, pas une tension, et cette expression est négative alors que le condensateur chargé a une tension positive.",
+   "C": "C'est l'expression de la charge : elle vaut 0 à t′ = 0, alors que le condensateur est chargé à E.",
+   "D": "E / R′ est une intensité, et l'expression part de 0 au lieu de E."
+  },
+  "reprendre": "Équation différentielle et solution de la décharge d'un condensateur, vérifiée par U_C(0) = E et U_C → 0."
+ },
+ {
+  "id": "AVE-PC-41",
+  "n": 40,
+  "cle": "C",
+  "correction": "i = C dU_C/dt avec U_C = E e^(−t′/(R′C)) : i(t′) = C × E × (−1/(R′C)) e^(−t′/(R′C)) = −(E / R′) e^(−t′/(R′C)). Le signe moins traduit que le courant circule en sens inverse de celui de la charge : réponse C.",
+  "erreurs": {
+   "A": "E e^(−t′/(R′C)) est une tension (c'est U_C), pas une intensité : il manque la division par R′.",
+   "B": "La valeur absolue est juste, mais la dérivée d'une exponentielle décroissante est négative : en gardant l'orientation de la charge, le courant de décharge est négatif.",
+   "D": "Cette expression vaut 0 à t′ = 0, alors que le courant de décharge est maximal en valeur absolue (E / R′) au début."
+  },
+  "reprendre": "Relation i = C dU_C/dt, dérivée de e^(−t/τ), et signe du courant de décharge selon l'orientation choisie."
+ }
+]
