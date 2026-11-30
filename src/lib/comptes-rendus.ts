@@ -60,7 +60,7 @@ export type LigneCompteRendu = {
 export async function listerComptesRendus(cohortes: string[] | null, limite = 60): Promise<LigneCompteRendu[]> {
   let requete = createAdminClient()
     .from("comptes_rendus")
-    .select("id, cohorte_id, matiere, semaine, statut, maj_le, cohortes(nom), users(prenom, nom)")
+    .select("id, cohorte_id, matiere, semaine, statut, maj_le, cohortes(nom), users!comptes_rendus_auteur_id_fkey(prenom, nom)")
     .order("semaine", { ascending: false })
     .order("matiere")
     .limit(limite);
@@ -151,7 +151,7 @@ export async function chargerCompteRendu(cohorteId: string, matiere: string, sem
     admin.from("users").select("id, prenom, nom").eq("cohorte_id", cohorteId).eq("role", "eleve").order("nom").order("prenom"),
     admin
       .from("comptes_rendus")
-      .select("id, matiere, semaine, seances, chapitres, travail_donne, remarques, statut, publie_le, maj_le, users(prenom, nom)")
+      .select("id, matiere, semaine, seances, chapitres, travail_donne, remarques, statut, publie_le, maj_le, users!comptes_rendus_auteur_id_fkey(prenom, nom)")
       .eq("cohorte_id", cohorteId)
       .in("semaine", [semaine, semainePrecedente]),
   ]);
@@ -222,7 +222,7 @@ export async function chargerCompteRendu(cohorteId: string, matiere: string, sem
 export async function fichesDeLEleve(userId: string, depuis?: string, jusqua?: string) {
   const { data } = await createAdminClient()
     .from("compte_rendu_eleves")
-    .select("*, comptes_rendus!inner(matiere, semaine, statut, chapitres, users(prenom, nom))")
+    .select("*, comptes_rendus!inner(matiere, semaine, statut, chapitres, users!comptes_rendus_auteur_id_fkey(prenom, nom))")
     .eq("user_id", userId)
     .eq("comptes_rendus.statut", "publie");
   return (data ?? [])
