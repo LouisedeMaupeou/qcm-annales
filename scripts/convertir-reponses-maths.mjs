@@ -1,5 +1,6 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import * as XLSX from "xlsx";
 
 /**
@@ -33,8 +34,25 @@ const COLONNES = [
   "id_question", "epreuve_id", "ordre", "bloc_id", "type", "enonce_commun", "enonce",
   "proposition_a", "proposition_b", "proposition_c", "proposition_d", "proposition_e",
   "cle", "points", "chapitre", "sous_chapitre", "notions", "travail_a_realiser", "methode",
-  "auto_correction", "retroaction", "fichier_image", "statut_extraction", "commentaire",
+  "auto_correction", "retroaction",
+  "retroaction_a", "retroaction_b", "retroaction_c", "retroaction_d", "retroaction_e",
+  "fichier_image", "statut_extraction", "commentaire",
 ];
+
+/**
+ * Corrections rédigées question par question (scripts/corrections/, un JSON
+ * par épreuve), quand le classeur ne donne que la lettre juste (retour de la
+ * responsable, 30/11/2026 : « Bonne réponse : A. » n'explique rien). Pour
+ * chaque question : la correction, l'erreur que révèle chaque mauvaise
+ * réponse, la notion à reprendre. La clé, elle, vient toujours du classeur.
+ */
+const DOSSIER_CORRECTIONS = join(dirname(fileURLToPath(import.meta.url)), "corrections");
+const CORRECTIONS_REDIGEES = Object.fromEntries(
+  (existsSync(DOSSIER_CORRECTIONS) ? readdirSync(DOSSIER_CORRECTIONS) : [])
+    .filter((f) => f.endsWith(".json"))
+    .flatMap((f) => JSON.parse(readFileSync(join(DOSSIER_CORRECTIONS, f), "utf8")))
+    .map((e) => [e.id, e]),
+);
 
 const txt = (v) => String(v ?? "").replace(/\s+/g, " ").trim();
 const ROMAINS = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8 };
@@ -80,8 +98,14 @@ for (const [feuille, prefixe, propositions, type] of [
     const [numero, reponse, chapitre, notion] = cellules.slice(i, i + 4);
     const n = Number(numero);
     const cle = reponse.toUpperCase().split(/[\s,;/]+/).filter(Boolean).join(";");
+    const id = `${prefixe}-Q${String(n).padStart(2, "0")}`;
+    const ecrite = CORRECTIONS_REDIGEES[id];
+    if (ecrite && ecrite.cle !== cle) {
+      console.error(`${id} : la correction rédigée suppose la clé ${ecrite.cle}, le classeur donne ${cle}.`);
+      process.exit(1);
+    }
     ligne({
-      id_question: `${prefixe}-Q${String(n).padStart(2, "0")}`,
+      id_question: id,
       epreuve_id: prefixe,
       ordre: String(n),
       bloc_id: "",
@@ -90,7 +114,17 @@ for (const [feuille, prefixe, propositions, type] of [
       ...Object.fromEntries(propositions.map((x) => [`proposition_${x.toLowerCase()}`, x])),
       cle,
       ...pedagogie(chapitre, notion),
-      retroaction: `Bonne${cle.includes(";") ? "s" : ""} réponse${cle.includes(";") ? "s" : ""} : ${cle.replace(/;/g, ", ")}.`,
+      retroaction: ecrite
+        ? txt(ecrite.correction)
+        : `Bonne${cle.includes(";") ? "s" : ""} réponse${cle.includes(";") ? "s" : ""} : ${cle.replace(/;/g, ", ")}.`,
+      ...(ecrite
+        ? {
+            travail_a_realiser: txt(ecrite.reprendre) || txt(notion),
+            ...Object.fromEntries(
+              propositions.map((x) => [`retroaction_${x.toLowerCase()}`, txt(ecrite.erreurs?.[x])]),
+            ),
+          }
+        : {}),
       fichier_image: `${prefixe}-${String(n).padStart(2, "0")}.png`,
     });
   }
