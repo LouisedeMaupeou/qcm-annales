@@ -72,6 +72,16 @@ export function CopieCorrigee({
                     className="w-full rounded-[10px] border border-ligne bg-white"
                   />
                 )}
+                {d.url && (
+                  <a
+                    href={d.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-block text-[0.8rem] font-bold text-primaire underline"
+                  >
+                    Ouvrir en grand ↗
+                  </a>
+                )}
               </figure>
             ))}
           </div>
