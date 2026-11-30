@@ -1,6 +1,8 @@
 import localFont from "next/font/local";
 import { cleFaute, constatsEpreuve, LIBELLE_AVIS, type PointAnalyse } from "@/lib/bilan-cb";
 import type { BilanAssemble } from "@/lib/bilans-generation";
+import Link from "next/link";
+import { refaire } from "@/app/concours-blancs/reprise/actions";
 
 /**
  * Bilan de session, à l'écran (élève, parent, back-office).
@@ -34,7 +36,17 @@ const virgule = (n: number | null) => (n === null ? "—" : String(n).replace(".
 const couleurNote = (n: number | null) =>
   n === null ? "text-encre/50" : n >= 15 ? "text-positif" : n >= 8 ? "text-primaire" : "text-negatif";
 
-export function BilanV10({ bilan }: { bilan: BilanAssemble }) {
+export function BilanV10({
+  bilan,
+  liensEleve = false,
+}: {
+  bilan: BilanAssemble;
+  /**
+   * Bilan vu par l'élève : chaque épreuve mène à sa copie corrigée et à sa
+   * reprise (retour de la responsable). Pas dans le back-office.
+   */
+  liensEleve?: boolean;
+}) {
   return (
     <article className={`bilan-v10 space-y-8 ${rubik.className}`}>
       {/* Bleu nuit, plus sobre que le bleu de l'application : c'est un
@@ -76,7 +88,7 @@ export function BilanV10({ bilan }: { bilan: BilanAssemble }) {
 
       <section>
         <h2 className="mb-3 text-lg font-extrabold text-encre">Tes résultats</h2>
-        <TableauResultats colonnes={bilan.colonnes} />
+        <TableauResultats colonnes={bilan.colonnes} liens={liensEleve} />
         <p className="mt-2 text-[0.8rem] opacity-70">
           Note sur 20, en vert à partir de 15, en rouge sous 8. Place : ton rang parmi les élèves du
           groupe qui ont composé. Acquis : réussites sur questions posées. À reprendre : nombre de
@@ -85,7 +97,9 @@ export function BilanV10({ bilan }: { bilan: BilanAssemble }) {
         <CommentairesEpreuves colonnes={bilan.colonnes} />
       </section>
 
-      {bilan.plan.length > 0 && <PlanDeTravail plan={bilan.plan} />}
+      {bilan.plan.length > 0 && (
+        <PlanDeTravail plan={bilan.plan} colonnes={liensEleve ? bilan.colonnes : []} />
+      )}
 
       {/* Les oraux en fin de bilan, après le plan de travail des écrits. */}
       {bilan.oraux.oraux.length > 0 && <SectionOraux oraux={bilan.oraux} />}
@@ -101,7 +115,27 @@ type Colonne = BilanAssemble["colonnes"][number];
  * Sur un écran étroit, il défile horizontalement plutôt que de comprimer les
  * listes d'acquis et de points à reprendre jusqu'à l'illisible.
  */
-function TableauResultats({ colonnes }: { colonnes: Colonne[] }) {
+/** « Copie corrigée » et « Refaire » d'une épreuve, pour l'élève. */
+function LiensEpreuve({ colonne, libelle }: { colonne: Colonne; libelle?: string }) {
+  return (
+    <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8rem] font-bold">
+      {libelle && <span className="text-encre">{libelle} :</span>}
+      {!colonne.absent && (
+        <Link href={`/concours-blancs/${colonne.epreuveCbId}/corrige`} className="text-[#2B4A7A] underline">
+          Copie corrigée
+        </Link>
+      )}
+      <form action={refaire} className="inline">
+        <input type="hidden" name="epreuveId" value={colonne.epreuveCbId} />
+        <button type="submit" className="cursor-pointer text-[#2B4A7A] underline">
+          Refaire
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function TableauResultats({ colonnes, liens = false }: { colonnes: Colonne[]; liens?: boolean }) {
   const th = "px-2 py-2.5 text-[0.72rem] font-bold text-white";
   return (
     <div className="overflow-x-auto rounded-carte border border-ligne">
@@ -128,6 +162,11 @@ function TableauResultats({ colonnes }: { colonnes: Colonne[] }) {
                   {c.concours}
                 </span>
                 <span className="font-bold text-encre">{c.matiere}</span>
+                {liens && (
+                  <div className="mt-1">
+                    <LiensEpreuve colonne={c} />
+                  </div>
+                )}
               </td>
               {c.absent ? (
                 <td colSpan={7} className="px-2 text-center opacity-60">
@@ -343,7 +382,15 @@ function Retour({ titre, texte }: { titre: string; texte: string | null }) {
  * point déplie toutes les siennes, et les points suivants sont repliés en
  * dessous. Le PDF, lui, s'en tient aux exemples et renvoie ici.
  */
-function PlanDeTravail({ plan }: { plan: BilanAssemble["plan"] }) {
+function PlanDeTravail({
+  plan,
+  colonnes,
+}: {
+  plan: BilanAssemble["plan"];
+  /** Bilan de l'élève : de quoi relier chaque section à ses épreuves. Vide sinon. */
+  colonnes: Colonne[];
+}) {
+  const parIntitule = new Map(colonnes.map((c) => [`${c.concours} — ${c.matiere}`, c]));
   return (
     <section className="space-y-5">
       <div>
@@ -357,6 +404,20 @@ function PlanDeTravail({ plan }: { plan: BilanAssemble["plan"] }) {
       {plan.map((e) => (
         <div key={e.epreuve} className="space-y-3">
           <h3 className="rounded-[8px] bg-encre px-4 py-2 font-bold text-white">{e.epreuve}</h3>
+          {colonnes.length > 0 && (
+            <div className="flex flex-wrap gap-x-5 gap-y-1">
+              {(e.epreuvesSources ?? [e.epreuve])
+                .map((intitule) => parIntitule.get(intitule))
+                .filter((c): c is Colonne => Boolean(c))
+                .map((c) => (
+                  <LiensEpreuve
+                    key={c.epreuveCbId}
+                    colonne={c}
+                    libelle={(e.epreuvesSources?.length ?? 0) > 1 ? c.concours : undefined}
+                  />
+                ))}
+            </div>
+          )}
           {e.commentaire && (
             <p className="rounded-[8px] border-l-4 border-[#2B4A7A] bg-white px-4 py-2.5 text-[0.92rem] whitespace-pre-line text-encre">
               {e.commentaire}

@@ -62,7 +62,7 @@ export default async function BilanEleve({
           </>
         ) : (
           <>
-            <BilanV10 bilan={bilan} />
+            <BilanV10 bilan={bilan} liensEleve />
             <p className="mt-8">
               <a
                 href={`/concours-blancs/bilan/${id}/pdf`}

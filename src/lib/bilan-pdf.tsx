@@ -547,7 +547,8 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
               <Text style={s.intro}>
                 Pour chaque matière, tes points à reprendre en priorité (les plus fautifs, selon leur poids au
                 programme), avec des exemples tirés de tes copies : la notion, l&apos;erreur commise, et comment ne plus la refaire. Toutes tes fautes sont
-                détaillées dans ton bilan en ligne et tes copies corrigées.
+                détaillées dans ton bilan en ligne et tes copies corrigées. Sur ton espace en ligne, rubrique
+                « Concours blancs », chaque épreuve se relit corrigée et se refait autant de fois que tu veux.
               </Text>
               {bilan.plan.map((e) => (
                 <View key={e.epreuve} style={{ marginBottom: 6 }}>
