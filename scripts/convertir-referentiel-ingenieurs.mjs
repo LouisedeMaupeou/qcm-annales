@@ -274,6 +274,21 @@ const CORRECTIONS_REDIGEES = Object.fromEntries(
     .map((e) => [e.id, e]),
 );
 
+/**
+ * Méthodes rédigées question par question, pour les épreuves dont les
+ * corrections restent celles du référentiel (GEIPI, Puissance Alpha) : un
+ * fichier JSON par épreuve dans scripts/methodes/, { id: méthode }. Rangées à
+ * part pour qu'une méthode seule n'efface pas la correction et les erreurs
+ * qu'une entrée de scripts/corrections/ remplacerait.
+ */
+const DOSSIER_METHODES = join(dirname(fileURLToPath(import.meta.url)), "methodes");
+const METHODES_REDIGEES = Object.assign(
+  {},
+  ...(existsSync(DOSSIER_METHODES) ? readdirSync(DOSSIER_METHODES) : [])
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => JSON.parse(readFileSync(join(DOSSIER_METHODES, f), "utf8"))),
+);
+
 for (let i = lignes.length - 1; i >= 0; i--) {
   if (EXCLUES[txt(lignes[i]["ID question"])]) lignes.splice(i, 1);
 }
@@ -423,7 +438,11 @@ for (const l of lignes) {
     // Une méthode rédigée question par question remplace le « Point
     // méthode » du référentiel, souvent le même pour tout un exercice. Ses
     // étapes sont sur des lignes distinctes : on garde les retours à la ligne.
-    methode: ecrite?.methode ? String(ecrite.methode).trim() : txt(l["Point méthode"]),
+    methode: ecrite?.methode
+      ? String(ecrite.methode).trim()
+      : METHODES_REDIGEES[id]
+        ? String(METHODES_REDIGEES[id]).trim()
+        : txt(l["Point méthode"]),
     auto_correction: redigee ? "NON" : "OUI",
     // La réponse attendue d'un problème rédigé, sauf si la correction la
     // donne déjà.
