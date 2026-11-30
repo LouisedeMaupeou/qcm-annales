@@ -175,13 +175,22 @@ export function Composer({
   // dossier, une colonne large nuirait à la lecture de l'énoncé.
   const aDossier = Boolean(tete?.enonceCommun) || dossier.length > 0;
 
+  // Un exercice découpé en une image (GEIPI, maths Puissance Alpha) se lit à
+  // côté de ses questions, pas au-dessus : l'élève garde l'énoncé sous les
+  // yeux en répondant à la quatrième affirmation (retour de test). Sans
+  // dossier seulement — avec un dossier, la colonne de gauche est prise.
+  const aFigureDExercice = (g: QuestionPassage[]) =>
+    g.length > 1 && g.some((q) => q.figureUrl || q.figureManquante);
+  const coteACote = !aDossier && aFigureDExercice(groupe);
+  const largeur = aDossier || groupes.some(aFigureDExercice);
+
   return (
     <div
       className={`mx-auto flex min-h-dvh w-full flex-col px-4 sm:px-6 ${
         // Avec un dossier, deux colonnes et toute la largeur utile. Sans,
         // une colonne mesurée : un énoncé lu sur 1 600 px fait perdre la
         // ligne à chaque retour, et l'élève compose pendant deux heures.
-        aDossier ? "max-w-[1600px]" : "max-w-[900px]"
+        largeur ? "max-w-[1600px]" : "max-w-[900px]"
       }`}
     >
       {/* Bandeau : pas de lien de navigation, on ne quitte pas une épreuve par
@@ -309,7 +318,7 @@ export function Composer({
 
         <div
           className={
-            aDossier
+            aDossier || coteACote
               ? "lg:grid lg:grid-cols-[minmax(0,46%)_minmax(0,1fr)] lg:items-start lg:gap-9"
               : ""
           }
@@ -321,6 +330,8 @@ export function Composer({
             />
           )}
 
+          {coteACote && <FiguresDeLExercice questions={groupe} premiere={premiere} />}
+
           <ol className="space-y-7">
             {groupe.map((q, rang) => (
               <li key={q.id}>
@@ -330,6 +341,7 @@ export function Composer({
                   lettre={groupe.length > 1 ? "ABCDEFGH"[rang] : null}
                   reponse={reponses[q.id] ?? {}}
                   modifier={(valeur) => modifier(q.id, valeur)}
+                  sansFigure={coteACote}
                 />
               </li>
             ))}
@@ -599,18 +611,61 @@ function ContenuDossier({
  * voisines — l'élève peut très bien trancher la proposition A et s'abstenir
  * sur la B, et le barème compte chacune séparément avant de les regrouper.
  */
+/**
+ * L'énoncé d'un exercice découpé en image, dans la colonne de gauche : il
+ * reste à l'écran pendant que l'élève fait défiler les questions à droite.
+ */
+function FiguresDeLExercice({
+  questions,
+  premiere,
+}: {
+  questions: QuestionPassage[];
+  premiere: number;
+}) {
+  return (
+    <aside
+      aria-label="Énoncé de l'exercice"
+      className="mb-6 space-y-4 lg:sticky lg:top-[96px] lg:mb-0 lg:max-h-[calc(100dvh-13rem)] lg:overflow-y-auto"
+    >
+      {questions.map((q, rang) =>
+        q.figureUrl ? (
+          <figure key={q.id}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- URL signée temporaire */}
+            <img
+              src={q.figureUrl}
+              alt={`Énoncé de la question ${premiere + rang}`}
+              className="w-full rounded-carte border border-ligne bg-white"
+            />
+            <a
+              href={q.figureUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-block text-[0.8rem] font-bold text-primaire underline"
+            >
+              Ouvrir en grand ↗
+            </a>
+          </figure>
+        ) : null,
+      )}
+    </aside>
+  );
+}
+
 function SousQuestion({
   question,
   numero,
   lettre,
   reponse,
   modifier,
+  sansFigure = false,
 }: {
   question: QuestionPassage;
   numero: number;
   lettre: string | null;
   reponse: ReponseEleveCb;
   modifier: (valeur: ReponseEleveCb) => void;
+  /** La figure est déjà affichée à gauche, avec l'exercice. */
+  sansFigure?: boolean;
 }) {
   return (
     <div className={lettre ? "border-l-2 border-ligne pl-4" : ""}>
@@ -618,7 +673,7 @@ function SousQuestion({
           scientifiques n'ont pas de sens. Si elle manque, on le dit à l'élève
           plutôt que de le laisser chercher — mais sans lui montrer un chemin
           de stockage, qui ne lui apprendrait rien. */}
-      {question.figureUrl && (
+      {question.figureUrl && !sansFigure && (
         <figure className="mb-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- URL signée temporaire */}
           <img
