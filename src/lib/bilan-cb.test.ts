@@ -5,6 +5,7 @@ import {
   classerChapitre,
   classerChapitres,
   enQuelquesMots,
+  avisSuggere,
   moyenne,
   niveauEpreuve,
   prioriser,
@@ -216,12 +217,16 @@ test("en quelques mots : résultat, acquis, priorités maths et français d'abor
       ameliorations: [point("Aires et distances", 0, 4)],
     },
   ]);
-  assert.match(texte, /Camille obtient une moyenne de 11\/20 sur 2 épreuves, dont 1 au niveau/);
-  assert.match(texte, /meilleur résultat est en Mathématiques \(14\/20\)/);
-  assert.match(texte, /Points solides : Communication \(Anglais\)/);
+  assert.match(texte, /^Camille obtient 11\/20 de moyenne sur 2 épreuves\. Au niveau de la moyenne du groupe ou au-dessus : 1 épreuve sur 2\./);
+  assert.match(texte, /Meilleur résultat : Mathématiques, 14\/20\./);
+  // Des alinéas, et « x fautes sur y questions » pour chaque point.
+  assert.match(texte, /\n\nPoints solides\n• Communication, en Anglais : 0 faute sur 5 questions\./);
   // Les maths passent devant l'anglais, même avec moins de fautes.
-  assert.match(texte, /À reprendre en priorité : Aires et distances \(Mathématiques, 4 fautes\) et Grammaire/);
-  assert.doesNotMatch(texte, /sans réponse/);
+  assert.match(
+    texte,
+    /\n\nAxes d'amélioration\n• Aires et distances, en Mathématiques : 4 fautes sur 4 questions\.\n• Grammaire, en Anglais : 13 fautes sur 15 questions\./,
+  );
+  assert.doesNotMatch(texte, /sans réponse|\(/);
 });
 
 test("en quelques mots : signale les questions laissées sans réponse", () => {
@@ -469,3 +474,29 @@ test("les constats d'une épreuve : non traitée, sans faute, sans réponse", ()
   assert.match(espagnol[1], /28 questions sur 40 sont restées sans réponse/);
 });
 
+
+test("en quelques mots : même matière dans plusieurs concours, le concours est nommé", () => {
+  const texte = enQuelquesMots("Sacha", [
+    {
+      concours: "Puissance Alpha", matiere: "Mathématiques (générale)", noteSur20: 9.38, moyenneGroupe: 9.38,
+      rang: 1, participants: 1, nbQuestions: 64, nbAbstentions: 9,
+      forces: [point("Calcul", 4, 0)], ameliorations: [],
+    },
+    {
+      concours: "Avenir", matiere: "Mathématiques", noteSur20: 4, moyenneGroupe: 4, rang: 1, participants: 1,
+      nbQuestions: 60, nbAbstentions: 16, forces: [], ameliorations: [point("Suites", 2, 7)],
+    },
+  ]);
+  assert.match(texte, /Meilleur résultat : Mathématiques Puissance Alpha, 9,38\/20\./);
+  assert.match(texte, /• Calcul, en Mathématiques Puissance Alpha : 0 faute sur 4 questions\./);
+  assert.match(texte, /• Suites, en Mathématiques Avenir : 7 fautes sur 9 questions\./);
+  assert.doesNotMatch(texte, /générale|\(/);
+});
+
+test("avis suggéré : prêt dès 12 de moyenne, presque prêt dès 8", () => {
+  assert.equal(avisSuggere(14), "pret");
+  assert.equal(avisSuggere(12), "pret");
+  assert.equal(avisSuggere(9.5), "presque_pret");
+  assert.equal(avisSuggere(7.99), "pas_encore_pret");
+  assert.equal(avisSuggere(null), null);
+});

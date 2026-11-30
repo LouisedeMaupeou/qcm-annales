@@ -8,6 +8,8 @@ import {
   classerChapitres,
   planParMatiere,
   enQuelquesMots,
+  avisSuggere,
+  type AvisConcours,
   forcesEtAmeliorations,
   pointsDeLEpreuve,
   moyenne,
@@ -95,6 +97,14 @@ export type BilanAssemble = {
   /** §5.5 : section « Oraux blancs », après les résultats des écrits. */
   oraux: SectionOrauxBilan;
   enQuelquesMots: string;
+  /** Commentaire des professeurs, sous « En quelques mots ». */
+  commentaireProfs: string | null;
+  /** Avis global choisi par le professeur ; à défaut, la suggestion. */
+  avis: AvisConcours | null;
+  /** Avis suggéré d'après la moyenne des écrits. */
+  avisSuggere: AvisConcours | null;
+  /** Avis enregistré par le professeur, s'il en a choisi un. */
+  avisChoisi: AvisConcours | null;
   /** Vrai tant qu'une copie de la session n'est pas entièrement corrigée (§5.3). */
   bloqueParCorrection: boolean;
   valideLe: string | null;
@@ -165,7 +175,7 @@ export async function assemblerBilan(
     admin.from("sessions_cb").select("nom").eq("id", sessionCbId).maybeSingle(),
     admin
       .from("bilans")
-      .select("id, statut, en_quelques_mots, analyse_epreuves, priorites, valide_le, envoye_le")
+      .select("id, statut, en_quelques_mots, commentaire_profs, avis_concours, analyse_epreuves, priorites, valide_le, envoye_le")
       .eq("session_cb_id", sessionCbId)
       .eq("user_id", userId)
       .maybeSingle(),
@@ -312,6 +322,7 @@ export async function assemblerBilan(
     prioritesEditees.length > 0 ? prioritesEditees : prioritesCalculees;
 
   const composees = colonnes.filter((c) => !c.absent && c.noteSur20 !== null);
+  const suggestion = avisSuggere(moyenne(composees.map((c) => c.noteSur20!)));
 
   // §5.3 : pas de bilan tant qu'une copie n'est pas entièrement corrigée.
   const bloqueParCorrection = (passages ?? []).some(
@@ -352,6 +363,10 @@ export async function assemblerBilan(
           ameliorations: c.ameliorationsPoints,
         })),
       ),
+    commentaireProfs: (bilan?.commentaire_profs as string | null) ?? null,
+    avis: ((bilan?.avis_concours as AvisConcours | null) ?? null) || suggestion,
+    avisSuggere: suggestion,
+    avisChoisi: (bilan?.avis_concours as AvisConcours | null) ?? null,
     bloqueParCorrection,
     valideLe: (bilan?.valide_le as string | null) ?? null,
     envoyeLe: (bilan?.envoye_le as string | null) ?? null,

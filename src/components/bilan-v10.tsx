@@ -1,5 +1,5 @@
 import localFont from "next/font/local";
-import { cleFaute, constatsEpreuve, type PointAnalyse } from "@/lib/bilan-cb";
+import { cleFaute, constatsEpreuve, LIBELLE_AVIS, type PointAnalyse } from "@/lib/bilan-cb";
 import type { BilanAssemble } from "@/lib/bilans-generation";
 
 /**
@@ -53,10 +53,25 @@ export function BilanV10({ bilan }: { bilan: BilanAssemble }) {
       </header>
 
       <section className="rounded-[8px] border-l-4 border-[#2B4A7A] bg-fond-doux p-5">
-        <h2 className="mb-1.5 text-[0.75rem] font-bold tracking-[.1em] text-[#1F3A63] uppercase">
-          En quelques mots
-        </h2>
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[0.75rem] font-bold tracking-[.1em] text-[#1F3A63] uppercase">
+            En quelques mots
+          </h2>
+          {bilan.avis && (
+            <span className="rounded-[6px] bg-[#1F3A63] px-3 py-1 text-[0.8rem] font-bold text-white">
+              {LIBELLE_AVIS[bilan.avis]}
+            </span>
+          )}
+        </div>
         <p className="whitespace-pre-line text-encre">{bilan.enQuelquesMots}</p>
+        {bilan.commentaireProfs && (
+          <div className="mt-4 border-t border-ligne pt-3">
+            <p className="mb-1 text-[0.72rem] font-bold tracking-[.1em] text-[#1F3A63] uppercase">
+              Le mot des professeurs
+            </p>
+            <p className="whitespace-pre-line text-encre">{bilan.commentaireProfs}</p>
+          </div>
+        )}
       </section>
 
       <section>

@@ -219,72 +219,113 @@ export type ResumeEpreuve = {
 const MATIERE_PRIORITAIRE = /MATH|FRAN[CÇ]AIS/i;
 
 /**
+ * Avis global « prêt pour le concours », choisi par le professeur. La
+ * plateforme le suggère d'après la moyenne des écrits ; le choix du
+ * professeur, s'il existe, l'emporte (retour de la responsable, 30/11/2026).
+ */
+export type AvisConcours = "pret" | "presque_pret" | "pas_encore_pret";
+
+export const LIBELLE_AVIS: Record<AvisConcours, string> = {
+  pret: "Prêt pour le concours",
+  presque_pret: "Presque prêt",
+  pas_encore_pret: "Pas encore prêt",
+};
+
+/** Seuils de la suggestion, sur la moyenne des épreuves composées. */
+export const SEUIL_PRET = 12;
+export const SEUIL_PRESQUE_PRET = 8;
+
+export function avisSuggere(moyenneSur20: number | null): AvisConcours | null {
+  if (moyenneSur20 === null) return null;
+  if (moyenneSur20 >= SEUIL_PRET) return "pret";
+  if (moyenneSur20 >= SEUIL_PRESQUE_PRET) return "presque_pret";
+  return "pas_encore_pret";
+}
+
+/** « Mathématiques (générale) » → « Mathématiques » : la parenthèse ne dit rien aux familles. */
+const matiereLisible = (matiere: string) => matiere.replace(/\s*\([^)]*\)/g, "").trim();
+
+/**
  * Pré-remplit « En quelques mots » à partir du tableau du bilan.
  *
- * Trois ou quatre phrases, chiffrées, sans jugement : le résultat d'ensemble,
- * ce qui est solide, ce qu'il faut reprendre en priorité — maths et français
- * d'abord, comme la prépa l'a demandé —, et, s'il y a lieu, les questions
- * laissées sans réponse. Les mots sont ceux du tableau, pour que la famille
- * retrouve dans la suite du bilan ce que ce paragraphe annonce.
+ * Trois alinéas, chiffrés, sans jugement : le résultat d'ensemble, les points
+ * solides, les axes d'amélioration — maths et français d'abord —, puis, s'il y
+ * a lieu, les questions laissées sans réponse. Chaque point dit combien de
+ * fautes sur combien de questions (retour de la responsable : sans ce
+ * rapport, « 3 fautes » ne dit pas si c'est beaucoup). Pas de pronom : le
+ * prénom suffit, sans rien supposer de l'élève.
  *
- * Un point de départ pour la responsable, qui le réécrit si elle veut : le
- * texte qu'elle enregistre remplace celui-ci.
+ * Quand plusieurs épreuves portent la même matière (ingénieurs : les maths de
+ * quatre concours), le concours est nommé pour qu'on sache de laquelle on
+ * parle.
+ *
+ * Un point de départ pour la responsable : le texte qu'elle enregistre
+ * remplace celui-ci.
  */
 export function enQuelquesMots(prenom: string, epreuves: ResumeEpreuve[]): string {
   if (epreuves.length === 0) {
     return `${prenom} n'a composé aucune épreuve de cette session.`;
   }
   const v = (n: number) => n.toString().replace(".", ",");
-  const liste = (mots: string[]) =>
-    mots.length > 1 ? `${mots.slice(0, -1).join(", ")} et ${mots[mots.length - 1]}` : (mots[0] ?? "");
+  const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+
+  const occurrences = new Map<string, number>();
+  for (const e of epreuves) {
+    const m = matiereLisible(e.matiere);
+    occurrences.set(m, (occurrences.get(m) ?? 0) + 1);
+  }
+  const nommer = (e: ResumeEpreuve) => {
+    const m = matiereLisible(e.matiere);
+    return (occurrences.get(m) ?? 0) > 1 ? `${m} ${e.concours}` : m;
+  };
 
   const moyenneEleve = moyenne(epreuves.map((e) => e.noteSur20)) ?? 0;
   const meilleure = [...epreuves].sort((a, b) => b.noteSur20 - a.noteSur20)[0];
   const auDessus = epreuves.filter(
     (e) => e.moyenneGroupe !== null && e.noteSur20 >= e.moyenneGroupe,
   ).length;
-  const phrases = [
-    `${prenom} obtient une moyenne de ${v(moyenneEleve)}/20 sur ${epreuves.length} épreuve` +
-      `${epreuves.length > 1 ? "s" : ""}, dont ${auDessus} au niveau de la moyenne du groupe ou ` +
-      `au-dessus ; son meilleur résultat est en ${meilleure.matiere} (${v(meilleure.noteSur20)}/20).`,
+  const alineas = [
+    `${prenom} obtient ${v(moyenneEleve)}/20 de moyenne sur ${pluriel(epreuves.length, "épreuve")}. ` +
+      `Au niveau de la moyenne du groupe ou au-dessus : ${auDessus} épreuve${auDessus > 1 ? "s" : ""} ` +
+      `sur ${epreuves.length}. Meilleur résultat : ${nommer(meilleure)}, ${v(meilleure.noteSur20)}/20.`,
   ];
 
+  const ligne = (libelle: string, e: ResumeEpreuve, p: PointAnalyse) =>
+    `• ${libelle}, en ${nommer(e)} : ${pluriel(p.fausses, "faute")} sur ${pluriel(p.posees, "question")}.`;
+
   const forces = epreuves
-    .flatMap((e) => e.forces.map((p) => ({ p, matiere: e.matiere })))
+    .flatMap((e) => e.forces.map((p) => ({ p, e })))
     .sort((a, b) => b.p.justes - a.p.justes || a.p.fausses - b.p.fausses)
     .slice(0, 3);
   if (forces.length > 0) {
-    phrases.push(
-      `Points solides : ${liste(forces.map((f) => `${f.p.libelle} (${f.matiere})`))}.`,
-    );
+    alineas.push(["Points solides", ...forces.map(({ p, e }) => ligne(p.libelle, e, p))].join("\n"));
   }
 
   const aReprendre = epreuves
-    .flatMap((e) => e.ameliorations.map((p) => ({ p, matiere: e.matiere })))
+    .flatMap((e) => e.ameliorations.map((p) => ({ p, e })))
     .sort(
       (a, b) =>
-        Number(MATIERE_PRIORITAIRE.test(b.matiere)) - Number(MATIERE_PRIORITAIRE.test(a.matiere)) ||
+        Number(MATIERE_PRIORITAIRE.test(b.e.matiere)) - Number(MATIERE_PRIORITAIRE.test(a.e.matiere)) ||
         b.p.fausses - a.p.fausses,
     )
     .slice(0, 3);
-  phrases.push(
+  alineas.push(
     aReprendre.length > 0
-      ? `À reprendre en priorité : ${liste(
-          aReprendre.map((a) => `${a.p.libelle} (${a.matiere}, ${a.p.fausses} fautes)`),
-        )} — le plan de travail détaille chaque erreur.`
-      : "Aucun point n'est faux plus de deux fois : le travail peut porter sur la régularité et la méthode.",
+      ? ["Axes d'amélioration", ...aReprendre.map(({ p, e }) => ligne(p.libelle, e, p))].join("\n") +
+          "\nLe plan de travail détaille chacun."
+      : "Axes d'amélioration\nAucun point n'est faux plus de deux fois : le travail peut porter sur la régularité et la méthode.",
   );
 
   const attendues = epreuves.reduce((s, e) => s + e.nbQuestions, 0);
   const sansReponse = epreuves.reduce((s, e) => s + e.nbAbstentions, 0);
   if (attendues > 0 && sansReponse / attendues >= 0.25) {
-    phrases.push(
+    alineas.push(
       `${sansReponse} questions sur ${attendues} sont restées sans réponse : refaire les épreuves ` +
         `en entier, en ligne, permet de travailler le rythme.`,
     );
   }
 
-  return phrases.join(" ");
+  return alineas.join("\n\n");
 }
 
 /**

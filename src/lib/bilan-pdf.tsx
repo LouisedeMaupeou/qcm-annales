@@ -10,7 +10,7 @@ import {
   View,
   renderToBuffer,
 } from "@react-pdf/renderer";
-import { cleFaute, constatsEpreuve, type PointAnalyse } from "@/lib/bilan-cb";
+import { cleFaute, constatsEpreuve, LIBELLE_AVIS, type PointAnalyse } from "@/lib/bilan-cb";
 import type { BilanAssemble, ColonneBilan } from "@/lib/bilans-generation";
 
 /**
@@ -488,8 +488,31 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
 
         <View style={s.corps}>
           <View style={s.encadre} wrap={false}>
-            <Text style={s.encadreTitre}>En quelques mots</Text>
+            <View style={[s.ligne, { justifyContent: "space-between", alignItems: "center", marginBottom: 4 }]}>
+              <Text style={[s.encadreTitre, { marginBottom: 0 }]}>En quelques mots</Text>
+              {bilan.avis && (
+                <Text
+                  style={{
+                    backgroundColor: C.primaireFonce,
+                    color: "#FFFFFF",
+                    fontSize: 8,
+                    fontWeight: 700,
+                    paddingHorizontal: 6,
+                    paddingVertical: 2,
+                    borderRadius: 3,
+                  }}
+                >
+                  {LIBELLE_AVIS[bilan.avis]}
+                </Text>
+              )}
+            </View>
             <Text style={{ fontSize: 9.5, color: C.encre }}>{pourPdf(bilan.enQuelquesMots)}</Text>
+            {bilan.commentaireProfs && (
+              <View style={{ marginTop: 8, paddingTop: 6, borderTopWidth: 0.5, borderTopColor: C.gris }}>
+                <Text style={s.encadreTitre}>Le mot des professeurs</Text>
+                <Text style={{ fontSize: 9.5, color: C.encre }}>{pourPdf(bilan.commentaireProfs)}</Text>
+              </View>
+            )}
           </View>
 
           <Text style={s.titreSection}>Tes résultats</Text>

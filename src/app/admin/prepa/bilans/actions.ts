@@ -64,12 +64,16 @@ export async function enregistrerBilan(
 
   const { data: avant } = await admin
     .from("bilans")
-    .select("en_quelques_mots, analyse_epreuves, statut, session_cb_id")
+    .select("en_quelques_mots, commentaire_profs, avis_concours, analyse_epreuves, statut, session_cb_id")
     .eq("id", bilanId)
     .maybeSingle();
   if (!avant) return { message: "Bilan introuvable." };
 
   const enQuelquesMots = String(donnees.get("enQuelquesMots") ?? "").trim();
+  const commentaireProfs = String(donnees.get("commentaireProfs") ?? "").trim();
+  const avisBrut = String(donnees.get("avis") ?? "");
+  // Vide : la suggestion calculée s'affiche.
+  const avis = ["pret", "presque_pret", "pas_encore_pret"].includes(avisBrut) ? avisBrut : null;
 
   // Textes par épreuve : le formulaire envoie un champ par couple épreuve ×
   // rubrique, on les regroupe.
@@ -87,6 +91,8 @@ export async function enregistrerBilan(
     .from("bilans")
     .update({
       en_quelques_mots: enQuelquesMots || null,
+      commentaire_profs: commentaireProfs || null,
+      avis_concours: avis,
       analyse_epreuves: analyse,
       // Dès qu'un humain y touche, le bilan quitte l'état « généré ».
       statut: avant.statut === "genere" ? "en_relecture" : avant.statut,
@@ -100,6 +106,20 @@ export async function enregistrerBilan(
     "en_quelques_mots",
     (avant.en_quelques_mots as string | null) ?? null,
     enQuelquesMots || null,
+  );
+  await journaliser(
+    bilanId,
+    userId,
+    "commentaire_profs",
+    (avant.commentaire_profs as string | null) ?? null,
+    commentaireProfs || null,
+  );
+  await journaliser(
+    bilanId,
+    userId,
+    "avis_concours",
+    (avant.avis_concours as string | null) ?? null,
+    avis,
   );
   await journaliser(
     bilanId,

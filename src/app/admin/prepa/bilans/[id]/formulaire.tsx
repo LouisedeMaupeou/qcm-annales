@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { BilanAssemble } from "@/lib/bilans-generation";
+import { LIBELLE_AVIS } from "@/lib/bilan-cb";
 import {
   enregistrerBilan,
   envoyerBilan,
@@ -149,16 +150,51 @@ export function FormulaireBilan({
             En quelques mots
           </label>
           <p className="mb-2 text-sm opacity-75">
-            Deux phrases, pré-remplies à partir des chiffres. À reformuler : ce
-            texte est la première chose que lira la famille.
+            Pré-rempli à partir des chiffres, en alinéas. À reformuler : ce texte
+            est la première chose que lira la famille. Vider le champ revient au
+            texte calculé.
           </p>
           <textarea
             id="enQuelquesMots"
             name="enQuelquesMots"
             defaultValue={bilan.enQuelquesMots}
-            rows={4}
+            rows={12}
             className="w-full rounded-[14px] border border-ligne bg-white px-4 py-3"
           />
+        </section>
+
+        <section className="rounded-carte border border-ligne p-5">
+          <label htmlFor="commentaireProfs" className="mb-1.5 block font-extrabold text-encre">
+            Le mot des professeurs
+          </label>
+          <textarea
+            id="commentaireProfs"
+            name="commentaireProfs"
+            defaultValue={bilan.commentaireProfs ?? ""}
+            rows={4}
+            placeholder="Affiché sous « En quelques mots »."
+            className="w-full rounded-[14px] border border-ligne bg-white px-4 py-3"
+          />
+          <label htmlFor="avis" className="mt-4 mb-1.5 block font-extrabold text-encre">
+            Prêt pour le concours ?
+          </label>
+          <select
+            id="avis"
+            name="avis"
+            defaultValue={bilan.avisChoisi ?? ""}
+            className="w-full max-w-md rounded-[14px] border border-ligne bg-white px-4 py-3"
+          >
+            <option value="">
+              Suggestion : {bilan.avisSuggere ? LIBELLE_AVIS[bilan.avisSuggere] : "—"} (d&apos;après la moyenne)
+            </option>
+            <option value="pret">{LIBELLE_AVIS.pret}</option>
+            <option value="presque_pret">{LIBELLE_AVIS.presque_pret}</option>
+            <option value="pas_encore_pret">{LIBELLE_AVIS.pas_encore_pret}</option>
+          </select>
+          <p className="mt-1.5 text-[0.8rem] opacity-70">
+            Suggestion : prêt à partir de 12 de moyenne aux écrits, presque prêt à partir
+            de 8. Le choix du professeur l&apos;emporte.
+          </p>
         </section>
 
         {bilan.colonnes.map((c) => (
