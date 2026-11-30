@@ -73,6 +73,7 @@ test("barème Avenir maths (Noël 2026) : +1 / −1, 45 réponses sur 60", () =>
 test("barème GEIPI : plancher par exercice, que le triplet ne sait pas dire", () => {
   const b = baremeOfficiel("GEIPI Polytech", "Mathématiques");
   assert.equal(b?.regles.plancher_par_bloc, true);
+  assert.equal(b?.regles.chrono_partage, "GEIPI");
 });
 
 test("barème Puissance Alpha : bonification et exercices au choix", () => {

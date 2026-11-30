@@ -212,6 +212,29 @@ export function CarteEpreuve({
           </p>
         </div>
 
+        {/* GEIPI : trois heures pour les maths et la physique ensemble. Les
+            épreuves de la session qui portent le même code partagent leur
+            chronomètre. */}
+        <div className="grid gap-4 sm:grid-cols-4">
+          <Champ
+            id={`chrono-${epreuve.id}`}
+            nom="chronoPartage"
+            libelle="Chronomètre partagé (code)"
+            type="text"
+            valeur={
+              typeof epreuve.regles.chrono_partage === "string"
+                ? epreuve.regles.chrono_partage
+                : ""
+            }
+          />
+          <p className="self-end pb-2.5 text-[0.8rem] opacity-75 sm:col-span-3">
+            Vide : l&apos;épreuve a son propre chronomètre. Sinon, les épreuves de la
+            session qui portent le même code partagent leur temps : il court dès
+            l&apos;ouverture de la première, et toutes finissent ensemble (GEIPI maths et
+            physique : « GEIPI », 180 min).
+          </p>
+        </div>
+
         {epreuve.baremeSource && (
           <details className="rounded-[14px] bg-fond-doux p-4 text-sm">
             <summary className="cursor-pointer font-bold text-encre">

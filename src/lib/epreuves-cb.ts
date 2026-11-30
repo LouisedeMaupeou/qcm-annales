@@ -209,7 +209,9 @@ const BAREMES: Record<string, BaremeOfficiel> = {
     pointsBonne: 1,
     pointsMauvaise: -1,
     pointsAbstention: 0,
-    regles: { plancher_par_bloc: true },
+    // Trois heures pour les maths et la physique ensemble, réparties
+    // librement : les deux épreuves partagent leur chronomètre.
+    regles: { plancher_par_bloc: true, chrono_partage: "GEIPI" },
     source:
       "Une réponse fausse sera pénalisée par des points négatifs. Pour chaque " +
       "exercice, le total des points obtenu ne peut être strictement négatif. " +

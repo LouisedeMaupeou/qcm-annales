@@ -36,6 +36,18 @@ export default async function Passage({
 
   // §4.4 : à la remise, ni score ni corrigé. La copie est close, le bilan
   // viendra après validation par la responsable.
+  // Chronomètre partagé (GEIPI) : le temps commun s'est écoulé sur l'autre
+  // épreuve, et celle-ci a été ramassée sans que l'élève l'ait remise.
+  if (etat.ramassee && etat.tempsPartageAvec.length > 0) {
+    return (
+      <Message
+        titre="Temps écoulé"
+        texte={`Le temps de ${etat.concours} est commun à ${[etat.matiere, ...etat.tempsPartageAvec].join(" et ")} : il est écoulé, et ta copie de ${etat.matiere} a été ramassée avec ce que tu y avais répondu.`}
+        detail="Ni note ni corrigé ne s'affichent maintenant. Tu recevras un email dès que ton bilan de session sera disponible."
+      />
+    );
+  }
+
   if (etat.remis) {
     return (
       <Message
@@ -64,6 +76,7 @@ export default async function Passage({
       questions={etat.questions}
       reponsesMaximum={etat.reponsesMaximum}
       exercicesMaximum={etat.exercicesMaximum}
+      tempsPartageAvec={etat.tempsPartageAvec}
     />
   );
 }

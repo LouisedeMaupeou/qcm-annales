@@ -3,6 +3,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { urlsSigneesFigures } from "@/lib/images-questions";
 import { corrigerPassage } from "@/lib/correction-cb-execution";
+import { echeancePartagee, lireChronoPartage } from "@/lib/chrono-partage";
 
 /**
  * Passage d'une épreuve blanche (module concours blancs, §4.3 et §4.4).
@@ -70,10 +71,14 @@ export type EtatPassage = {
   /** Échéance effective : début + durée, ou fermeture de la fenêtre si plus tôt. */
   finLe: string;
   remis: boolean;
+  /** La copie a été ramassée à l'échéance, sans remise de l'élève. */
+  ramassee: boolean;
   /** Sciences Avenir : seules les N premières réponses comptent. */
   reponsesMaximum: number | null;
   /** Puissance Alpha : N exercices traités au plus. */
   exercicesMaximum: number | null;
+  /** Chronomètre partagé (GEIPI) : les autres épreuves qui courent sur le même temps. */
+  tempsPartageAvec: string[];
   questions: QuestionPassage[];
 };
 
@@ -87,6 +92,7 @@ export type RefusPassage =
 /** La ligne d'épreuve dont le passage a besoin, une fois l'accès autorisé. */
 type EpreuveAutorisee = {
   id: string;
+  session_cb_id: string;
   matiere: string;
   duree_minutes: number;
   fenetre_debut: string | null;
@@ -117,11 +123,96 @@ export function lireExercicesMaximum(
   return n > 0 ? n : null;
 }
 
-/** L'échéance : la durée officielle, sauf si la fenêtre se ferme avant. */
-function echeance(demarreLe: string, dureeMinutes: number, fenetreFin: string | null) {
-  const parDuree = new Date(demarreLe).getTime() + dureeMinutes * 60_000;
-  const parFenetre = fenetreFin ? new Date(fenetreFin).getTime() : null;
-  return new Date(parFenetre ? Math.min(parDuree, parFenetre) : parDuree).toISOString();
+/** Ce que le calcul de l'échéance demande de l'épreuve. */
+type CadreChrono = {
+  id: string;
+  session_cb_id: string;
+  matiere: string;
+  duree_minutes: number;
+  fenetre_fin: string | null;
+  regles: Record<string, unknown> | null;
+};
+
+/** Les épreuves de la même session qui partagent le chronomètre de celle-ci, elle comprise. */
+async function groupeChrono(cadre: CadreChrono): Promise<CadreChrono[]> {
+  const cle = lireChronoPartage(cadre.regles);
+  if (!cle) return [cadre];
+  const { data } = await createAdminClient()
+    .from("epreuves_cb")
+    .select("id, session_cb_id, matiere, duree_minutes, fenetre_fin, regles")
+    .eq("session_cb_id", cadre.session_cb_id)
+    .eq("statut", "publiee")
+    .eq("regles->>chrono_partage", cle);
+  const groupe = (data ?? []) as CadreChrono[];
+  return groupe.some((e) => e.id === cadre.id) ? groupe : [cadre, ...groupe];
+}
+
+/**
+ * L'échéance d'une copie : la durée officielle depuis son ouverture, sauf si
+ * la fenêtre se ferme avant. Avec un chronomètre partagé (GEIPI), la durée
+ * court depuis l'ouverture de la première copie du groupe.
+ */
+async function echeanceDeLaCopie(
+  userId: string,
+  cadre: CadreChrono,
+  demarreLe: string,
+): Promise<{ finLe: string; groupe: CadreChrono[]; debuts: Map<string, { started: string; statut: string }> }> {
+  const groupe = await groupeChrono(cadre);
+  const debuts = new Map<string, { started: string; statut: string }>();
+  if (groupe.length > 1) {
+    const { data } = await createAdminClient()
+      .from("passages")
+      .select("epreuve_cb_id, started_at, statut")
+      .eq("user_id", userId)
+      .in("epreuve_cb_id", groupe.map((e) => e.id));
+    for (const p of data ?? []) {
+      debuts.set(p.epreuve_cb_id as string, {
+        started: p.started_at as string,
+        statut: p.statut as string,
+      });
+    }
+  }
+  const tous = [demarreLe, ...[...debuts.values()].map((d) => d.started)];
+  return {
+    finLe: echeancePartagee(tous, cadre.duree_minutes, cadre.fenetre_fin),
+    groupe,
+    debuts,
+  };
+}
+
+async function cadreChrono(epreuveCbId: string): Promise<CadreChrono | null> {
+  const { data } = await createAdminClient()
+    .from("epreuves_cb")
+    .select("id, session_cb_id, matiere, duree_minutes, fenetre_fin, regles")
+    .eq("id", epreuveCbId)
+    .maybeSingle();
+  return (data as CadreChrono | null) ?? null;
+}
+
+/**
+ * Le temps commun écoulé, les autres copies du groupe encore ouvertes sont
+ * ramassées : l'élève composait peut-être sur l'une pendant que l'autre
+ * restait ouverte dans un onglet, ou fermée. Sans cela, ses réponses y
+ * resteraient en suspens et le bilan la compterait absente.
+ */
+async function ramasserLeGroupe(userId: string, cadre: CadreChrono) {
+  if (!lireChronoPartage(cadre.regles)) return;
+  const { groupe, debuts } = await echeanceDeLaCopie(
+    userId,
+    cadre,
+    new Date().toISOString(),
+  );
+  for (const autre of groupe) {
+    if (autre.id === cadre.id) continue;
+    const copie = debuts.get(autre.id);
+    if (!copie || copie.statut !== "en_cours") continue;
+    const fin = echeancePartagee(
+      [...debuts.values()].map((d) => d.started),
+      autre.duree_minutes,
+      autre.fenetre_fin,
+    );
+    if (Date.now() > new Date(fin).getTime()) await remettre(userId, autre.id);
+  }
 }
 
 /**
@@ -143,7 +234,7 @@ async function autoriser(userId: string, epreuveCbId: string): Promise<Autorisat
 
   const { data: epreuve } = await admin
     .from("epreuves_cb")
-    .select("id, matiere, duree_minutes, fenetre_debut, fenetre_fin, statut, regles, concours(nom)")
+    .select("id, session_cb_id, matiere, duree_minutes, fenetre_debut, fenetre_fin, statut, regles, concours(nom)")
     .eq("id", epreuveCbId)
     .maybeSingle();
   if (!epreuve) return { refus: "introuvable" as const };
@@ -247,11 +338,17 @@ export async function chargerPassage(
   // Figures et documents signés pour la durée restante de l'épreuve plus une
   // marge : une épreuve GEIPI dure trois heures, une URL d'une heure se
   // périmerait en pleine composition.
-  const finLe = echeance(
+  const { finLe, groupe } = await echeanceDeLaCopie(
+    userId,
+    epreuve,
     passage.started_at as string,
-    epreuve.duree_minutes,
-    epreuve.fenetre_fin,
   );
+
+  // Le temps est écoulé — chronomètre partagé consommé sur l'autre épreuve,
+  // ou copie laissée ouverte : on la ramasse au lieu de rouvrir l'écran.
+  const ramassee = passage.statut === "en_cours" && Date.now() > new Date(finLe).getTime();
+  if (ramassee) await remettre(userId, epreuveCbId);
+
   const resteSecondes = Math.max(
     600,
     Math.ceil((new Date(finLe).getTime() - Date.now()) / 1000) + 900,
@@ -272,9 +369,11 @@ export async function chargerPassage(
     matiere: epreuve.matiere,
     dureeMinutes: epreuve.duree_minutes,
     finLe,
-    remis: passage.statut !== "en_cours",
+    remis: ramassee || passage.statut !== "en_cours",
+    ramassee,
     reponsesMaximum: lireMaximum(epreuve.regles),
     exercicesMaximum: lireExercicesMaximum(epreuve.regles),
+    tempsPartageAvec: groupe.filter((e) => e.id !== epreuveCbId).map((e) => e.matiere),
     questions,
   };
 }
@@ -424,6 +523,17 @@ export async function remettre(userId: string, epreuveCbId: string) {
   } catch (e) {
     console.error(`Correction automatique du passage ${passage.id} échouée :`, e);
   }
+
+  // Chronomètre partagé : à l'échéance commune, les copies sœurs suivent.
+  // Une remise volontaire avant l'heure ne touche pas aux autres.
+  const cadre = await cadreChrono(epreuveCbId);
+  if (cadre) {
+    try {
+      await ramasserLeGroupe(userId, cadre);
+    } catch (e) {
+      console.error(`Ramassage des copies du groupe de ${epreuveCbId} échoué :`, e);
+    }
+  }
 }
 
 /**
@@ -460,10 +570,10 @@ export async function enregistrerReponse(
   if (!passage) return { refus: "interdit" };
   if (passage.statut !== "en_cours") return { refus: "deja_remis" };
 
-  const fin = echeance(
+  const { finLe: fin } = await echeanceDeLaCopie(
+    userId,
+    autorisation.epreuve,
     passage.started_at as string,
-    autorisation.epreuve.duree_minutes,
-    autorisation.epreuve.fenetre_fin,
   );
   if (Date.now() > new Date(fin).getTime()) {
     await remettre(userId, epreuveCbId);

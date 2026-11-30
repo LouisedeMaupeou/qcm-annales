@@ -42,6 +42,7 @@ export function Composer({
   reprise,
   reponsesMaximum = null,
   exercicesMaximum = null,
+  tempsPartageAvec = [],
 }: {
   epreuveId: string;
   concours: string;
@@ -55,6 +56,8 @@ export function Composer({
   reponsesMaximum?: number | null;
   /** Puissance Alpha : seuls les N premiers exercices traités comptent. */
   exercicesMaximum?: number | null;
+  /** Chronomètre partagé (GEIPI) : les épreuves qui courent sur le même temps. */
+  tempsPartageAvec?: string[];
 }) {
   const groupes = useMemo(() => grouperParExercice(questions), [questions]);
 
@@ -233,6 +236,14 @@ export function Composer({
       </header>
 
       <main className="flex-1 py-6">
+        {/* GEIPI : un seul temps pour deux épreuves. L'élève doit le savoir
+            avant d'en consommer la moitié sur la première. */}
+        {!reprise && tempsPartageAvec.length > 0 && (
+          <p className="mb-4 rounded-carte border-2 border-soleil bg-soleil/10 p-3 text-sm text-encre">
+            <strong>Temps commun.</strong>{" "}
+            {`Le chronomètre est partagé avec ${tempsPartageAvec.join(" et ")} : le temps affiché vaut pour les deux épreuves ensemble. Tu peux passer de l'une à l'autre quand tu veux, tes réponses sont enregistrées au fur et à mesure. Ne remets une copie que lorsque tu en as fini.`}
+          </p>
+        )}
         {reprise && auDelaDesExercices && (
           <p
             role="alert"

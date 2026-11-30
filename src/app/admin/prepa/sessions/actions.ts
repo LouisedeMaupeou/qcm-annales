@@ -237,6 +237,11 @@ export async function enregistrerEpreuve(
   if (maximum === null) delete regles.reponses_maximum;
   else regles.reponses_maximum = maximum;
 
+  // Chronomètre partagé : vide le retire, un code le pose (GEIPI).
+  const chrono = String(donnees.get("chronoPartage") ?? "").trim();
+  if (chrono) regles.chrono_partage = chrono;
+  else delete regles.chrono_partage;
+
   const statut = donnees.get("statut") === "publiee" ? "publiee" : "brouillon";
 
   // Une épreuve ne se publie pas avec des questions en relecture : l'élève
