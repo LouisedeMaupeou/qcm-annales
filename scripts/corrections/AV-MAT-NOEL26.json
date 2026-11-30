@@ -1,0 +1,722 @@
+[
+ {
+  "id": "AV-MAT-NOEL26-Q01",
+  "n": 1,
+  "cle": "B",
+  "correction": "Forme indéterminée ∞/∞ : on factorise par n³ en haut et en bas. uₙ = (1 + 1/n³)/(2 + 5/n³), et 1/n³ → 0 : uₙ → 1/2.",
+  "erreurs": {
+   "A": "0 serait la limite si le degré du dénominateur était plus grand ; ici les deux sont de degré 3.",
+   "C": "+∞ serait la limite si le numérateur était de plus haut degré ; ici les degrés sont égaux, on garde le rapport des coefficients 1/2.",
+   "D": "La suite est bien bornée, mais elle converge vers 1/2 : elle a une limite."
+  },
+  "reprendre": "Limite d'un quotient de polynômes : factoriser par la plus haute puissance ; à degrés égaux, la limite est le rapport des coefficients dominants."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q02",
+  "n": 2,
+  "cle": "D",
+  "correction": "f'(x) = 3x² + 6/x, puis f''(x) = 6x − 6/x² = 6(x³ − 1)/x². Sur ]0 ; +∞[, x² > 0 : f'' a le signe de x³ − 1, négatif sur ]0 ; 1[ et positif sur [1 ; +∞[. f est donc concave sur ]0 ; 1] et convexe sur [1 ; +∞[.",
+  "erreurs": {
+   "A": "f'' est négative sur ]0 ; 1[ : f n'est pas convexe sur tout l'intervalle.",
+   "B": "f'' est positive sur ]1 ; +∞[ : f n'est pas concave sur tout l'intervalle.",
+   "C": "Sur [1 ; +∞[, f'' ≥ 0 : f y est convexe, pas concave. Le signe de f'' a été inversé."
+  },
+  "reprendre": "Convexité par le signe de la dérivée seconde ; dériver ln x (1/x) puis 1/x (−1/x²) ; étudier le signe d'un quotient en factorisant."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q03",
+  "n": 3,
+  "cle": "C",
+  "correction": "f'(x) = 2(x − 1), donc f'(1) = 0 : la tangente au point d'abscisse 1 a un coefficient directeur nul, elle est horizontale (c'est le sommet de la parabole, f(1) = 1).",
+  "erreurs": {
+   "A": "f'(x) = 2(x − 1) est positive sur ]1 ; +∞[ : f décroît sur ]−∞ ; 1] puis croît sur [1 ; +∞[.",
+   "B": "f(x) tend vers +∞ en −∞ et en +∞ : il n'y a pas d'asymptote horizontale. 1 est la valeur du minimum de f, pas une limite.",
+   "D": "1 est la valeur de f(1), pas celle de f'(1) : f'(1) = 2(1 − 1) = 0."
+  },
+  "reprendre": "Lire une forme canonique a(x − α)² + β (sommet, variations) ; une tangente est horizontale là où le nombre dérivé est nul."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q04",
+  "n": 4,
+  "cle": "B",
+  "correction": "f' est négative sur ]−∞ ; −2[ et positive sur ]−2 ; −1[ : f décroît puis croît, donc f admet un minimum local en x = −2.",
+  "erreurs": {
+   "A": "Sur [0 ; 1] environ, la courbe de f' descend : f' décroît, donc f n'est pas convexe sur tout [0 ; +∞[.",
+   "C": "Sur [−2 ; −1], f' croît jusqu'à x ≈ −1,5 puis décroît : f n'est pas convexe sur tout l'intervalle.",
+   "D": "f' passe du signe − au signe + en −2 : f décroît puis croît, c'est un minimum, pas un maximum."
+  },
+  "reprendre": "Sur le graphe de f' : le signe de f' donne les variations de f (et ses extrema là où f' change de signe), les variations de f' donnent la convexité de f."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q05",
+  "n": 5,
+  "cle": "A",
+  "correction": "Le point fixe vérifie ℓ = ℓ/2 + 3, soit ℓ = 6. La suite vₙ = uₙ − 6 est géométrique de raison 1/2 et v₀ = −5, d'où uₙ = 6 − 5 × (1/2)ⁿ. Comme (1/2)ⁿ → 0, uₙ → 6.",
+  "erreurs": {
+   "B": "La suite est bien bornée (1 ≤ uₙ < 6), mais elle a une limite : 6.",
+   "C": "uₙ = 6 − 5 × (1/2)ⁿ reste inférieur à 6 : la suite est majorée, elle ne peut pas tendre vers +∞.",
+   "D": "u₁ = 1/2 + 3 = 3,5, donc u₁ − u₀ = 2,5 et non 3 : le facteur 1/2 devant uₙ empêche la suite d'être arithmétique."
+  },
+  "reprendre": "Suite arithmético-géométrique uₙ₊₁ = a uₙ + b : chercher le point fixe ℓ, montrer que uₙ − ℓ est géométrique de raison a, puis conclure avec la limite de aⁿ."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q06",
+  "n": 6,
+  "cle": "B",
+  "correction": "Quand x → 2, le numérateur tend vers 5 et le dénominateur vers 0 : f(x) tend vers ±∞, donc la droite d'équation x = 2 est asymptote verticale.",
+  "erreurs": {
+   "A": "Une droite verticale a une équation de la forme x = a ; y = 2 est une droite horizontale.",
+   "C": "En ±∞, f(x) se comporte comme x²/x = x et tend vers ±∞ : pas d'asymptote horizontale.",
+   "D": "x = 2 est l'équation d'une droite verticale, pas horizontale."
+  },
+  "reprendre": "Asymptote verticale x = a : limite infinie quand x → a ; asymptote horizontale y = b : limite finie b en ±∞."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q07",
+  "n": 7,
+  "cle": "A",
+  "correction": "Initialisation : 2⁶ = 64 et (6 + 2)² = 64, donc 𝒫(6) est vraie. Hérédité : si 2ⁿ ≥ (n + 2)², alors 2ⁿ⁺¹ ≥ 2(n + 2)², et 2(n + 2)² − (n + 3)² = n² + 2n − 1 > 0 pour n ≥ 6 ; donc 2ⁿ⁺¹ ≥ (n + 3)².",
+  "erreurs": {
+   "B": "L'hérédité est vraie : 2(n + 2)² dépasse (n + 3)² dès que n² + 2n − 1 > 0, ce qui est le cas pour n ≥ 6.",
+   "C": "𝒫(6) est vraie : 2⁶ = 64 = (6 + 2)², l'égalité suffit puisque l'inégalité est large.",
+   "D": "𝒫(6) est vraie : 64 ≥ 64. L'inégalité est large (≥), l'égalité compte."
+  },
+  "reprendre": "Raisonnement par récurrence : vérifier l'initialisation au premier rang donné (ici n = 6), puis passer de 𝒫(n) à 𝒫(n + 1) en comparant 2(n + 2)² et (n + 3)²."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q08",
+  "n": 8,
+  "cle": "B",
+  "correction": "f'(x) = e⁻ˣ − x e⁻ˣ = (1 − x) e⁻ˣ, du signe de 1 − x car e⁻ˣ > 0 : f croît sur ]−∞ ; 1] puis décroît sur [1 ; +∞[. Elle admet donc un unique maximum en x = 1, égal à f(1) = 1/e.",
+  "erreurs": {
+   "A": "f'(x) = (1 − x) e⁻ˣ est négative pour x > 1 : f décroît sur [1 ; +∞[.",
+   "C": "En −∞, x → −∞ et e⁻ˣ → +∞ : le produit tend vers −∞, pas vers 0.",
+   "D": "En +∞, x e⁻ˣ = x/eˣ tend vers 0 par croissances comparées : l'exponentielle l'emporte sur x."
+  },
+  "reprendre": "Dériver un produit u × v avec (e⁻ˣ)' = −e⁻ˣ ; croissance comparée x/eˣ → 0 en +∞."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q09",
+  "n": 9,
+  "cle": "A",
+  "correction": "P(A ∪ B) = P(A) + P(B) − P(A ∩ B), et l'indépendance donne P(A ∩ B) = P(A) × P(B) = 0,4p. Donc 0,5 = 0,4 + p − 0,4p = 0,4 + 0,6p, d'où p = 0,1/0,6 = 1/6.",
+  "erreurs": {
+   "B": "Avec p = 1/3, on aurait P(A ∪ B) = 0,4 + 1/3 − 0,4/3 = 0,6, pas 0,5.",
+   "C": "Avec p = 0,25, on aurait P(A ∪ B) = 0,4 + 0,25 − 0,1 = 0,55, pas 0,5.",
+   "D": "p = 0,5 − 0,4 suppose P(A ∩ B) = 0 : c'est le cas d'événements incompatibles, pas indépendants."
+  },
+  "reprendre": "Formule P(A ∪ B) = P(A) + P(B) − P(A ∩ B) et définition de l'indépendance P(A ∩ B) = P(A) × P(B) ; ne pas confondre indépendants et incompatibles."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q10",
+  "n": 10,
+  "cle": "D",
+  "correction": "La tangente en a a pour équation y = f'(a)(x − a) + f(a). Pour ln en 1 : ln 1 = 0 et ln'(1) = 1/1 = 1, d'où y = x − 1.",
+  "erreurs": {
+   "A": "Pour exp en 1 : e¹ = e et exp'(1) = e, donc y = e(x − 1) + e = ex, pas x − 1.",
+   "B": "Pour ln en e : ln e = 1 et ln'(e) = 1/e, donc y = (1/e)(x − e) + 1 = x/e, pas x − 1.",
+   "C": "Pour exp en 0 : e⁰ = 1 et exp'(0) = 1, donc y = x + 1 : le signe de la constante est faux."
+  },
+  "reprendre": "Équation de la tangente y = f'(a)(x − a) + f(a) ; valeurs à connaître : e⁰ = 1, ln 1 = 0, ln e = 1, (ln x)' = 1/x."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q11",
+  "n": 11,
+  "cle": "A",
+  "correction": "cos(nπ) vaut 1 ou −1, donc −1/n ≤ uₙ ≤ 1/n. Les deux bornes tendent vers 0 : par le théorème des gendarmes, uₙ → 0.",
+  "erreurs": {
+   "B": "|uₙ| ≤ 1/n : la suite est bornée et ne peut pas tendre vers +∞.",
+   "C": "|uₙ| ≤ 1/n < 1 dès n ≥ 2 : la suite ne peut pas tendre vers 1.",
+   "D": "C'est cos(nπ) = (−1)ⁿ qui n'a pas de limite ; divisé par n, il tend vers 0."
+  },
+  "reprendre": "Théorème des gendarmes : encadrer uₙ entre deux suites de même limite, ici à l'aide de −1 ≤ cos ≤ 1."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q12",
+  "n": 12,
+  "cle": "D",
+  "correction": "0 + 2 + 4 + … + 1 000 = 2 × (0 + 1 + 2 + … + 500) = 2 × (500 × 501)/2 = 500 × 501. On peut aussi y voir une suite arithmétique de 501 termes : 501 × (0 + 1 000)/2 = 500 × 501.",
+  "erreurs": {
+   "A": "C'est une somme de puissances de 2 (suite géométrique), pas une somme de nombres pairs (suite arithmétique).",
+   "B": "C'est la somme 1 + 2 + … + 500 : le facteur 2 des nombres pairs a été oublié.",
+   "C": "C'est la somme des nombres impairs 1 + 3 + … + 1 001, pas celle des nombres pairs."
+  },
+  "reprendre": "Somme des termes d'une suite arithmétique : nombre de termes × (premier + dernier)/2 ; compter les termes avec soin (de 0 à 1 000 de 2 en 2, il y en a 501)."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q13",
+  "n": 13,
+  "cle": "D",
+  "correction": "Une tangente horizontale correspond à f'(x) = 0. f'(x) = 3x² − 3 = 3(x − 1)(x + 1) s'annule en x = −1 et x = 1 : il y a donc 2 points.",
+  "erreurs": {
+   "A": "L'équation x² = 1 a deux solutions, 1 et −1 : la solution négative a été oubliée.",
+   "B": "f'(x) = 3x² − 3 s'annule bien, en x = 1 et x = −1.",
+   "C": "3 est le nombre de solutions de f(x) = 0 (0, √3 et −√3), pas de f'(x) = 0."
+  },
+  "reprendre": "Tangente horizontale ⇔ f'(a) = 0 ; résoudre x² = k (deux solutions si k > 0)."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q14",
+  "n": 14,
+  "cle": "C",
+  "correction": "Formule des probabilités totales : P(F) = 0,4 × 0,6 + 0,6 × 0,2 = 0,24 + 0,12 = 0,36. Puis P_F(C₁) = P(C₁ ∩ F)/P(F) = 0,24/0,36 = 2/3.",
+  "erreurs": {
+   "A": "1/2 ne correspond à aucun calcul cohérent : P(C₁ ∩ F) = 0,24 vaut les deux tiers de P(F) = 0,36, pas la moitié.",
+   "B": "3/4 = 0,6/(0,6 + 0,2) : les probabilités conditionnelles ont été additionnées sans les pondérer par P(C₁) = 0,4 et P(C₂) = 0,6.",
+   "D": "3/5 = 0,6 est P_C₁(F) ; on demande P_F(C₁), la probabilité conditionnelle dans l'autre sens."
+  },
+  "reprendre": "Inverser un conditionnement : P_F(C₁) = P(C₁ ∩ F)/P(F), avec P(F) obtenue par la formule des probabilités totales sur l'arbre."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q15",
+  "n": 15,
+  "cle": "B",
+  "correction": "Forme indéterminée ∞/∞ : on factorise par n². uₙ = (2/n² − 1)/((1 + 1/n)(1 + 2/n)), qui tend vers −1/1 = −1.",
+  "erreurs": {
+   "A": "Numérateur et dénominateur sont tous deux de degré 2 : la limite est finie, égale au rapport des coefficients dominants.",
+   "C": "Le coefficient dominant du numérateur est −1 (terme −n²), pas 1 : le signe a été perdu.",
+   "D": "2 est le terme constant du numérateur, négligeable devant n² ; seuls les termes de plus haut degré comptent."
+  },
+  "reprendre": "Limite d'un quotient de polynômes en n : factoriser par la plus haute puissance ; à degrés égaux, la limite est le rapport des coefficients dominants, signe compris."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q16",
+  "n": 16,
+  "cle": "D",
+  "correction": "Forme indéterminée ∞ − ∞ : on multiplie par l'expression conjuguée. uₙ = (n² + 4n − n²)/(√(n² + 4n) + n) = 4n/(n(√(1 + 4/n) + 1)) = 4/(√(1 + 4/n) + 1), qui tend vers 4/2 = 2.",
+  "erreurs": {
+   "A": "« ∞ − ∞ = 0 » n'est pas une règle : c'est une forme indéterminée qu'il faut lever par le conjugué.",
+   "B": "La suite a une limite : après multiplication par le conjugué, uₙ = 4/(√(1 + 4/n) + 1) → 2.",
+   "C": "√(n² + 4n) et n tendent vers +∞ au même rythme : leur différence reste finie et tend vers 2."
+  },
+  "reprendre": "Forme indéterminée ∞ − ∞ avec une racine : multiplier et diviser par l'expression conjuguée √A + B, puis factoriser par n."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q17",
+  "n": 17,
+  "cle": "B",
+  "correction": "uₙ − 1 = (n + 1 − n − 2)/(n + 2) = −1/(n + 2) : uₙ tend vers 1 par valeurs inférieures. Le numérateur uₙ + 6 tend vers 7 et le dénominateur uₙ − 1 vers 0 en restant négatif, donc vₙ → −∞.",
+  "erreurs": {
+   "A": "uₙ → 1 rend le dénominateur uₙ − 1 nul à la limite : vₙ ne peut pas tendre vers 1, sa limite est infinie.",
+   "C": "uₙ − 1 = −1/(n + 2) est négatif : 7 divisé par un nombre négatif proche de 0 donne −∞, pas +∞.",
+   "D": "−6 = (0 + 6)/(0 − 1) revient à remplacer uₙ par 0 ; or uₙ tend vers 1, pas vers 0."
+  },
+  "reprendre": "Limite d'un quotient de la forme « k/0 » : étudier le signe du dénominateur au voisinage de la limite (ici uₙ − 1 < 0) pour trancher entre +∞ et −∞."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q18",
+  "n": 18,
+  "cle": "A",
+  "correction": "e²ᵏ = (e²)ᵏ : c'est une suite géométrique de raison e², de premier terme e⁶, avec 11 − 3 + 1 = 9 termes. Somme = e⁶ × (1 − (e²)⁹)/(1 − e²) = (e⁶ − e²⁴)/(1 − e²) = (e²⁴ − e⁶)/(e² − 1).",
+  "erreurs": {
+   "B": "(1 − e¹⁸)/(1 − e) = 1 + e + … + e¹⁷ : la raison est e² et non e, et le premier terme est e⁶ et non 1.",
+   "C": "(1 − e²³)/(1 − e) = 1 + e + e² + … + e²² ajoute toutes les puissances, y compris impaires et inférieures à 6.",
+   "D": "e⁶ × (1 − (e²)⁸)/(1 − e²) ne compte que 8 termes (e⁶ à e²⁰) : de k = 3 à k = 11, il y en a 9."
+  },
+  "reprendre": "Somme de termes consécutifs d'une suite géométrique : premier terme × (1 − rᴺ)/(1 − r), où r est la raison et N le nombre de termes ; de k = p à k = q, il y a q − p + 1 termes."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q19",
+  "n": 19,
+  "cle": "D",
+  "correction": "En x = 1, le dénominateur s'annule et le numérateur vaut 3 ≠ 0 : f(x) → ±∞, d'où l'asymptote verticale x = 1. En ±∞, f(x) se comporte comme 2x/x = 2 : asymptote horizontale y = 2.",
+  "erreurs": {
+   "A": "Le dénominateur x − 1 s'annule en x = 1, pas en −1 ; et la limite en ±∞ est 2/1 = 2, pas 1.",
+   "B": "L'asymptote verticale est juste, mais la limite en ±∞ est le rapport des coefficients 2/1 = 2, pas 1.",
+   "C": "En x = 1 le dénominateur s'annule et pas le numérateur (2 × 1 + 1 = 3) : la droite x = 1 est aussi asymptote."
+  },
+  "reprendre": "Fonction rationnelle : asymptote verticale aux valeurs interdites où le numérateur ne s'annule pas ; asymptote horizontale par la limite en ±∞ (rapport des termes de plus haut degré)."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q20",
+  "n": 20,
+  "cle": "D",
+  "correction": "1/(k(k + 1)) = 1/k − 1/(k + 1). La somme est télescopique : sₙ = (1 − 1/2) + (1/2 − 1/3) + … + (1/n − 1/(n + 1)) = 1 − 1/(n + 1) = n/(n + 1).",
+  "erreurs": {
+   "A": "s₁ = 1/2 alors que ln 2 ≈ 0,69 ; de plus sₙ < 1 pour tout n alors que ln(n + 1) → +∞.",
+   "B": "1/(n + 1) n'est que le dernier terme retranché ; s₂ = 1/2 + 1/6 = 2/3, alors que 1/(2 + 1) = 1/3.",
+   "C": "s₁ = 1/2 alors que 1 − 1/1 = 0 : après télescopage il reste 1 − 1/(n + 1), et non 1 − 1/n."
+  },
+  "reprendre": "Somme télescopique : décomposer 1/(k(k + 1)) en 1/k − 1/(k + 1), écrire les premiers termes pour voir ce qui se simplifie, puis contrôler la formule avec n = 1."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q21",
+  "n": 21,
+  "cle": "D",
+  "correction": "L'ordre compte et les lettres sont distinctes : 5 choix pour la première, 4 pour la deuxième, 3 pour la troisième, soit 5 × 4 × 3 = 60 codes.",
+  "erreurs": {
+   "A": "20 = 5 × 4 ne compte que deux lettres : il manque le facteur 3 de la troisième position.",
+   "B": "10 est le nombre de combinaisons de 3 lettres parmi 5 : il ignore l'ordre, alors que ABC et BAC sont deux codes différents.",
+   "C": "125 = 5³ autorise les répétitions (AAA, ABA…), interdites ici."
+  },
+  "reprendre": "Arrangements : nombre de suites ordonnées de p éléments distincts parmi n, n × (n − 1) × … × (n − p + 1) ; à distinguer des combinaisons (ordre ignoré) et des p-uplets (répétitions permises)."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q22",
+  "n": 22,
+  "cle": "A",
+  "correction": "vₙ₊₁ = π/uₙ₊₁ = π(1 + uₙ)/uₙ = π/uₙ + π = vₙ + π. La suite (vₙ) est donc arithmétique de raison π (avec v₀ = π, d'où vₙ = π(n + 1)).",
+  "erreurs": {
+   "B": "vₙ = π(n + 1) tend vers +∞ : la suite n'est pas majorée, donc pas bornée.",
+   "C": "v₀ = π, v₁ = 2π, v₂ = 3π : les quotients v₁/v₀ = 2 et v₂/v₁ = 3/2 diffèrent, la suite n'est pas géométrique.",
+   "D": "vₙ = π(n + 1) tend vers +∞. C'est (uₙ) = 1/(n + 1) qui converge, vers 0."
+  },
+  "reprendre": "Montrer qu'une suite auxiliaire est arithmétique : exprimer vₙ₊₁ en fonction de vₙ et faire apparaître vₙ₊₁ − vₙ constant."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q23",
+  "n": 23,
+  "cle": "A",
+  "correction": "Augmenter de 300 % revient à multiplier par 1 + 300/100 = 4. Donc uₙ₊₁ = 4uₙ : la suite est géométrique de raison 4.",
+  "erreurs": {
+   "B": "3 = 300/100 est le taux d'évolution ; le coefficient multiplicateur est 1 + 3 = 4.",
+   "C": "1,3 correspond à une hausse de 30 %, pas de 300 %.",
+   "D": "2 correspond à une hausse de 100 % (doublement), pas de 300 %."
+  },
+  "reprendre": "Une évolution de t % se traduit par une multiplication par 1 + t/100 ; ce coefficient est la raison de la suite géométrique."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q24",
+  "n": 24,
+  "cle": "D",
+  "correction": "u₁ = 3/4 > u₀ = 0. g(x) = (2x + 3)/(x + 4) a pour dérivée 5/(x + 4)² > 0 et g(1) = 1, donc par récurrence 0 ≤ uₙ ≤ uₙ₊₁ ≤ 1 : la suite est croissante et majorée, donc convergente. Sa limite ℓ vérifie ℓ = (2ℓ + 3)/(ℓ + 4), soit ℓ² + 2ℓ − 3 = 0, d'où ℓ = 1 (ℓ = −3 est exclu car uₙ ≥ 0).",
+  "erreurs": {
+   "A": "La suite est majorée par 1 (g croissante et g(1) = 1) : elle ne peut pas diverger vers +∞.",
+   "B": "u₁ = 3/4 > u₀ = 0 : la suite croît, elle ne décroît pas.",
+   "C": "u₁ = 3/4 > u₀ = 0 : la suite croît ; et 0 n'est pas un point fixe, car g(0) = 3/4 ≠ 0."
+  },
+  "reprendre": "Suite uₙ₊₁ = g(uₙ) avec g croissante : comparer u₀ et u₁, encadrer par récurrence, appliquer le théorème de convergence monotone, puis chercher la limite parmi les solutions de ℓ = g(ℓ)."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q25",
+  "n": 25,
+  "cle": "C",
+  "correction": "Il y a 6 × 6 = 36 couples équiprobables. La somme vaut 7 pour (1 ; 6), (2 ; 5), (3 ; 4), (4 ; 3), (5 ; 2), (6 ; 1), soit 6 issues : P = 6/36 = 1/6.",
+  "erreurs": {
+   "A": "1/12 = 3/36 : seules les paires non ordonnées {1 ; 6}, {2 ; 5}, {3 ; 4} ont été comptées, alors que les 36 issues sont des couples ordonnés.",
+   "B": "1/9 = 4/36 correspond à 4 issues favorables ; il y en a 6 pour une somme de 7 (c'est 4 pour une somme de 5 ou de 9).",
+   "D": "5/36 correspond à 5 issues favorables (somme 6 ou 8) ; une somme de 7 en a 6, c'est la plus fréquente."
+  },
+  "reprendre": "Deux dés : univers de 36 couples ordonnés équiprobables ; dénombrer les couples favorables sans oublier les ordres inverses."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q26",
+  "n": 26,
+  "cle": "C",
+  "correction": "f'(x) = eˣ − 1, négatif pour x < 0 et positif pour x > 0 (car eˣ > 1 ⇔ x > 0). f décroît puis croît : elle admet un minimum en x = 0, égal à f(0) = 1.",
+  "erreurs": {
+   "A": "f'(x) = eˣ − 1 > 0 pour x > 0 : f croît sur [0 ; +∞[.",
+   "B": "f' passe du signe − au signe + en 0 : f décroît puis croît, c'est un minimum.",
+   "D": "f'(x) = eˣ − 1 < 0 pour x < 0 : f décroît sur ]−∞ ; 0]."
+  },
+  "reprendre": "Signe de eˣ − 1 (négatif sur ]−∞ ; 0[, positif sur ]0 ; +∞[) ; un extremum se lit là où f' change de signe, minimum si f' passe de − à +."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q27",
+  "n": 27,
+  "cle": "B",
+  "correction": "Forme canonique : f(x) = −(x² − 2x) + 3 = −(x − 1)² + 4. Comme −(x − 1)² ≤ 0, f(x) ≤ 4 avec égalité en x = 1 : le maximum vaut 4 et il est atteint en x = 1.",
+  "erreurs": {
+   "A": "3 est f(0), pas le maximum : f(1) = −1 + 2 + 3 = 4 > 3.",
+   "C": "Le coefficient de x² est −1 < 0 : la parabole est tournée vers le bas, x = 1 est un maximum.",
+   "D": "f n'a pas de minimum : f(x) → −∞ en ±∞ ; et 3 n'est que f(0)."
+  },
+  "reprendre": "Trinôme ax² + bx + c : sommet en x = −b/(2a), maximum si a < 0, minimum si a > 0 ; forme canonique a(x − α)² + β."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q28",
+  "n": 28,
+  "cle": "C",
+  "correction": "uₙ = u₀ + (1 + 3 + 5 + … + (2n − 1)) = 1 + n², car la somme des n premiers nombres impairs vaut n². Vérification : u₁ = 1 + 1 = 2 et u₂ = 2 + 3 = 5 = 2² + 1.",
+  "erreurs": {
+   "A": "u₁ = u₀ + 1 = 2, alors que 2 × 1 + 1 = 3 : 2n + 1 est l'incrément ajouté, pas le terme.",
+   "B": "u₁ = 2, alors que (1 + 1)² = 4 : la formule ne convient qu'au rang 0.",
+   "D": "u₀ = 1, alors que (0 + 1)(0 + 2) = 2 : la formule est fausse dès le rang 0."
+  },
+  "reprendre": "Suite définie par uₙ₊₁ = uₙ + f(n) : uₙ = u₀ + somme des f(k) pour k de 0 à n − 1 ; tester les formules proposées sur u₀, u₁, u₂."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q29",
+  "n": 29,
+  "cle": "A",
+  "correction": "f'(x) = 6x² − 12 = 6(x² − 2), qui s'annule en −√2 et √2, positif à l'extérieur. f croît, décroît puis croît, avec f(−√2) = −4√2 + 12√2 − 7 = 8√2 − 7 (maximum local) et f(√2) = −8√2 − 7 (minimum local).",
+  "erreurs": {
+   "B": "Les variations sont inversées : f'(x) = 6(x² − 2) est positive pour x < −√2, f y est croissante (coefficient de x³ positif).",
+   "C": "f'(0) = −12 ≠ 0 : f n'a pas d'extremum en 0 ; −7 est seulement f(0).",
+   "D": "f'(0) = −12 ≠ 0 : f n'a pas d'extremum en 0, et f n'est pas croissante sur [0 ; +∞[ (f' < 0 sur ]0 ; √2[)."
+  },
+  "reprendre": "Tableau de variations d'une fonction polynôme de degré 3 : dériver, résoudre f'(x) = 0, étudier le signe de f', puis calculer les extrema."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q30",
+  "n": 30,
+  "cle": "B",
+  "correction": "f'(x) = 4x³ − 4x, f''(x) = 12x² − 4 = 4(3x² − 1), qui s'annule en ±1/√3 et est positif à l'extérieur des racines. f est donc convexe sur ]−∞ ; −1/√3] et sur [1/√3 ; +∞[, concave sur [−1/√3 ; 1/√3].",
+  "erreurs": {
+   "A": "f''(0) = −4 < 0 : f est concave autour de 0.",
+   "C": "f''(1) = 8 > 0 : f est convexe autour de 1.",
+   "D": "Les intervalles sont inversés : entre les racines, 3x² − 1 < 0, donc f'' < 0 et f y est concave."
+  },
+  "reprendre": "Convexité par le signe de f'' ; signe d'un trinôme : du signe de a à l'extérieur des racines."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q31",
+  "n": 31,
+  "cle": "D",
+  "correction": "g(x) = 2/(e⁻ˣ + 1) est croissante et u₁ = 2/(e⁻⁵ + 1) ≈ 1,99 < u₀ = 5 ; par récurrence uₙ₊₁ ≤ uₙ, donc (uₙ) est décroissante. Elle est minorée par 0 (tous les termes sont positifs), donc elle converge.",
+  "erreurs": {
+   "A": "La suite est décroissante et minorée par 0 : elle converge (vers ℓ ≈ 1,69).",
+   "B": "u₁ ≈ 1,99 < u₀ = 5 et g est croissante : la suite décroît.",
+   "C": "2 n'est pas un point fixe : 2/(e⁻² + 1) ≈ 1,76 ≠ 2. La limite est la solution de ℓ = 2/(e⁻ℓ + 1), environ 1,69."
+  },
+  "reprendre": "Suite uₙ₊₁ = g(uₙ) avec g croissante : le sens de variation se déduit de la comparaison de u₀ et u₁ par récurrence ; une limite éventuelle est un point fixe de g."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q32",
+  "n": 32,
+  "cle": "A",
+  "correction": "Si g est convexe et f convexe croissante, f ∘ g est convexe : pour t ∈ [0 ; 1], g(tx + (1 − t)y) ≤ t g(x) + (1 − t) g(y) ; f croissante conserve l'inégalité, puis la convexité de f donne f(g(tx + (1 − t)y)) ≤ t f(g(x)) + (1 − t) f(g(y)).",
+  "erreurs": {
+   "B": "La convexité ne dit rien de la parité : exp est convexe sur ℝ et n'est pas paire.",
+   "C": "Contre-exemple : f(x) = e⁻ˣ (convexe, positive) et g(x) = x² donnent f ∘ g(x) = e⁻ˣ², qui n'est pas convexe autour de 0 (c'est un maximum en forme de cloche).",
+   "D": "On peut conclure dans le cas A : la croissance de f suffit à transmettre la convexité."
+  },
+  "reprendre": "Composée de fonctions convexes : f ∘ g est convexe si g est convexe et f convexe et croissante ; chercher un contre-exemple quand une hypothèse manque."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q33",
+  "n": 33,
+  "cle": "C",
+  "correction": "ln((k + 2)k/(k + 1)²) = [ln(k + 2) − ln(k + 1)] − [ln(k + 1) − ln k]. Les deux sommes sont télescopiques : sₙ = [ln(n + 2) − ln 2] − [ln(n + 1) − ln 1] = ln((n + 2)/(2(n + 1))). Vérification : s₁ = ln(3/4).",
+  "erreurs": {
+   "A": "Pour n = 1, cette formule donne ln 3 alors que s₁ = ln(3 × 1/2²) = ln(3/4).",
+   "B": "Pour n = 1, elle donne ln(3/2) au lieu de ln(3/4) : le terme −ln 2 laissé par le premier télescopage a été oublié.",
+   "D": "Pour n = 1, elle donne ln(2/2) = 0 au lieu de ln(3/4)."
+  },
+  "reprendre": "Somme télescopique de logarithmes : séparer avec ln(ab) = ln a + ln b et ln(a/b) = ln a − ln b, regrouper les termes qui s'annulent, contrôler avec n = 1."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q34",
+  "n": 34,
+  "cle": "C",
+  "correction": "Un point d'inflexion correspond à un changement de signe de f''. f'' passe de + à − en −2 et de − à + en 3. En 0, f'' s'annule mais reste négative de part et d'autre : pas de changement de signe, donc pas d'inflexion.",
+  "erreurs": {
+   "A": "f'' change de signe en −2 et en 3 : la courbe de f y change de convexité.",
+   "B": "En 0, f'' s'annule sans changer de signe (négative avant et après) : ce n'est pas un point d'inflexion.",
+   "D": "0 est en trop : f'' y touche l'axe sans le traverser, la convexité ne change pas."
+  },
+  "reprendre": "Point d'inflexion : f'' change de signe, et pas seulement s'annule ; sur un graphe, la courbe de f'' doit traverser l'axe des abscisses."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q35",
+  "n": 35,
+  "cle": "A",
+  "correction": "f(x) = ln x × e⁻ˣ, donc f'(x) = (1/x) e⁻ˣ − ln x × e⁻ˣ = (1/x − ln x)/eˣ. En 1 : f(1) = 0 et f'(1) = 1/e. Tangente : y = (1/e)(x − 1) = (1/e)x − 1/e.",
+  "erreurs": {
+   "B": "Le coefficient directeur 1/e est juste, mais cette droite passe par (1 ; 1/e) alors que f(1) = 0 : le terme −1/e a été oublié.",
+   "C": "Le coefficient directeur est f'(1) = 1/e, pas e : le quotient a été inversé.",
+   "D": "y = x − 1 est la tangente à ln en 1 : la division par eˣ a été oubliée."
+  },
+  "reprendre": "Dériver un quotient (u/v)' = (u'v − uv')/v² ou un produit ln x × e⁻ˣ ; puis tangente y = f'(a)(x − a) + f(a)."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q36",
+  "n": 36,
+  "cle": "A",
+  "correction": "u₁ = 1/2 + 1 = 3/2, u₂ = 3/4 + 2/3 = 17/12 ≈ 1,417. Une limite ℓ > 0 vérifie ℓ = ℓ/2 + 1/ℓ, soit ℓ² = 2, donc ℓ = √2 ; la suite (méthode de Héron) converge effectivement vers √2.",
+  "erreurs": {
+   "B": "Si uₙ tendait vers 0, le terme 1/uₙ tendrait vers +∞ : impossible. On a même uₙ ≥ √2 pour n ≥ 1.",
+   "C": "La suite est minorée par √2 et décroissante à partir du rang 1 : elle converge, elle ne diverge pas.",
+   "D": "u₁/u₀ = 3/2 et non 1/2 : le terme 1/uₙ empêche la suite d'être géométrique."
+  },
+  "reprendre": "Suite récurrente uₙ₊₁ = g(uₙ) : calculer les premiers termes, puis chercher la limite parmi les points fixes ℓ = g(ℓ) compatibles avec le signe des termes."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q37",
+  "n": 37,
+  "cle": "B",
+  "correction": "f'' vaut −4 en 0 et tend vers +∞ en +∞ : par le théorème des valeurs intermédiaires, elle s'annule en un réel a > 0, négative sur [0 ; a[ et positive après. f' décroît donc sur [0 ; a] puis croît : elle admet un minimum sur [0 ; +∞[, atteint en a.",
+  "erreurs": {
+   "A": "f''(0) = −4 < 0 : f est concave au voisinage de 0, pas convexe sur tout [0 ; +∞[.",
+   "C": "f'' change de signe deux fois : en −1 (de + à −) et en un réel a > 0 (de − à +). Il y a deux points d'inflexion.",
+   "D": "Le tableau ne donne aucune valeur de f'' pour x > 0 en dehors des limites : rien ne permet d'affirmer f''(−x) = f''(x)."
+  },
+  "reprendre": "Du tableau de variations de f'' au signe de f'' (théorème des valeurs intermédiaires), puis aux variations de f' et à la convexité de f."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q38",
+  "n": 38,
+  "cle": "C",
+  "correction": "f'(x) = (2x + 1)/(x² + x + 1), puis f''(x) = [2(x² + x + 1) − (2x + 1)²]/(x² + x + 1)² = (−2x² − 2x + 1)/(x² + x + 1)². Le numérateur s'annule en (−1 ± √3)/2 et est positif entre les racines (coefficient −2) : f est convexe entre (−1 − √3)/2 et (−1 + √3)/2, concave ailleurs.",
+  "erreurs": {
+   "A": "Les intervalles sont inversés : entre les racines, −2x² − 2x + 1 > 0 (par exemple 1 en x = 0), donc f'' > 0 et f y est convexe.",
+   "B": "f''(0) = 1 > 0 : f est convexe autour de 0, donc pas concave sur ℝ.",
+   "D": "f''(1) = (−2 − 2 + 1)/9 = −1/3 < 0 : f est concave autour de 1, donc pas convexe sur ℝ."
+  },
+  "reprendre": "Dérivée de ln(u) = u'/u, puis dérivée d'un quotient pour f'' ; signe d'un trinôme (signe de a à l'extérieur des racines)."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q39",
+  "n": 39,
+  "cle": "C",
+  "correction": "Probabilités totales : P(S) = 0,5 × 0,2 + 0,5 × 0,1 = 0,15. Puis P_S(H) = P(H ∩ S)/P(S) = 0,1/0,15 = 2/3.",
+  "erreurs": {
+   "A": "3/5 = 0,6 ne correspond pas : P(H ∩ S) = 0,1 représente les deux tiers de P(S) = 0,15, pas 60 %.",
+   "B": "1/3 = 0,05/0,15 est P_S(H̄), la probabilité de l'événement contraire de H sachant S.",
+   "D": "1/2 est P(H) ; savoir que S est réalisé modifie la probabilité de H, car S est deux fois plus fréquent sous H."
+  },
+  "reprendre": "Inverser un conditionnement : P_S(H) = P(H ∩ S)/P(S), avec P(S) par la formule des probabilités totales."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q40",
+  "n": 40,
+  "cle": "A",
+  "correction": "On part de n = 0 et u = u₀ = 100. Tant que u ≥ 1, on passe au rang suivant : n augmente de 1 et u est multiplié par 0,8, ce qui garde u = uₙ. La boucle s'arrête au premier n tel que uₙ < 1, et c'est ce n qui est renvoyé (n = 21).",
+  "erreurs": {
+   "B": "Le retour n − 1 donne le dernier rang où uₙ ≥ 1, soit une unité de moins que le seuil cherché.",
+   "C": "La condition while u < 1 est fausse dès le départ (u = 100) : la boucle ne s'exécute pas et la fonction renvoie 0.",
+   "D": "n commence à 1 alors que u vaut u₀ : n est en avance d'une unité sur l'indice du terme, le résultat est décalé de 1."
+  },
+  "reprendre": "Algorithme de seuil : la condition du while est la négation de la condition d'arrêt (ici u ≥ 1 pour chercher u < 1), et n doit rester l'indice du terme u stocké."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q41",
+  "n": 41,
+  "cle": "B",
+  "correction": "e⁻ⁿ → 0 et n + 1 → +∞, donc le quotient tend vers 0 (pas de forme indéterminée : « 0/∞ » = 0).",
+  "erreurs": {
+   "A": "Le numérateur est e⁻ⁿ, qui tend vers 0, et non eⁿ.",
+   "C": "uₙ est le quotient de deux nombres positifs : il ne peut pas tendre vers −∞.",
+   "D": "1 est u₀ = e⁰/1, le premier terme, pas la limite."
+  },
+  "reprendre": "Limite de e⁻ⁿ (vers 0) et opérations sur les limites : un quotient dont le numérateur tend vers 0 et le dénominateur vers +∞ tend vers 0."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q42",
+  "n": 42,
+  "cle": "B",
+  "correction": "Il y a 3! = 6 ordres équiprobables. E (A avant B) en contient 3, F (B avant C) aussi : P(E) = P(F) = 1/2. E ∩ F, c'est l'ordre ABC seul : P(E ∩ F) = 1/6 ≠ P(E) × P(F) = 1/4, donc E et F ne sont pas indépendants.",
+  "erreurs": {
+   "A": "La non-indépendance est juste, mais 1/4 est P(E) × P(F) ; P(E ∩ F) ne compte que l'ordre ABC, soit 1/6.",
+   "C": "P(E ∩ F) = 1/6 est juste, mais il diffère de P(E) × P(F) = 1/4 : les événements ne sont pas indépendants.",
+   "D": "1/4 = P(E) × P(F) suppose l'indépendance ; le dénombrement donne P(E ∩ F) = 1/6."
+  },
+  "reprendre": "Indépendance : comparer P(E ∩ F), obtenu par dénombrement, et P(E) × P(F) ; ne pas calculer P(E ∩ F) par le produit avant d'avoir établi l'indépendance."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q43",
+  "n": 43,
+  "cle": "C",
+  "correction": "f(−1) = (−1)³ − 2 × (−1) = −1 + 2 = 1 ; f'(x) = 3x² − 2, donc f'(−1) = 1. Tangente : y = 1 × (x + 1) + 1 = x + 2.",
+  "erreurs": {
+   "A": "y = x + 1 correspond à y = f'(−1)(x + 1) sans ajouter f(−1) = 1 : en x = −1, elle donne 0 au lieu de 1.",
+   "B": "y = x − 2 correspond à f(−1) = −3, soit une erreur de signe sur −2 × (−1) = +2.",
+   "D": "Le coefficient directeur est f'(−1) = 3 − 2 = 1, pas 3 ; en x = −1, cette droite donne −1 au lieu de f(−1) = 1."
+  },
+  "reprendre": "Équation de la tangente y = f'(a)(x − a) + f(a), avec a = −1 : attention aux signes dans (−1)³ et −2 × (−1), et x − a = x + 1."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q44",
+  "n": 44,
+  "cle": "B",
+  "correction": "S est paire si les deux cartes ont la même parité. Il y a 5 cartes paires et 5 impaires : P = (5/10 × 4/9) + (5/10 × 4/9) = 40/90 = 4/9.",
+  "erreurs": {
+   "A": "1/2 serait la probabilité avec remise ; sans remise, après une carte paire il ne reste que 4 paires sur 9 cartes.",
+   "C": "5/9 est la probabilité que S soit impaire (cartes de parités différentes), l'événement contraire.",
+   "D": "1/3 ne correspond pas : il y a 40 tirages ordonnés favorables (20 pair-pair, 20 impair-impair) sur 90, soit 4/9."
+  },
+  "reprendre": "Tirages sans remise : la composition de l'urne change après le premier tirage ; somme paire ⇔ deux nombres de même parité."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q45",
+  "n": 45,
+  "cle": "C",
+  "correction": "M = 10 signifie que la carte 10 fait partie des deux cartes tirées. Événement contraire : ne jamais tirer le 10, de probabilité 9/10 × 8/9 = 8/10. Donc P(M = 10) = 1 − 8/10 = 1/5.",
+  "erreurs": {
+   "A": "1/10 est la probabilité de tirer le 10 au premier tirage seulement ; il peut aussi sortir au second.",
+   "B": "2/9 = 20/90 ne correspond pas : 18 tirages ordonnés sur 90 contiennent le 10 (9 avec le 10 en premier, 9 en second), soit 1/5.",
+   "D": "11/90 ne correspond pas : 18 tirages ordonnés sur 90 contiennent le 10, soit 18/90 = 1/5."
+  },
+  "reprendre": "Passer par l'événement contraire « le 10 n'est pas tiré » ; un maximum égal à 10 signifie simplement que le 10 est parmi les cartes tirées."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q46",
+  "n": 46,
+  "cle": "D",
+  "correction": "Trois numéros distincts peuvent sortir dans 3! = 6 ordres, tous équiprobables, et un seul est croissant. Donc P(A) = 1/6 (ou : 120 ensembles de 3 cartes × 1 ordre / 720 tirages ordonnés).",
+  "erreurs": {
+   "A": "1/10 ne correspond pas : quels que soient les trois numéros tirés, un seul de leurs 6 ordres est croissant, soit 1/6.",
+   "B": "1/3 supposerait 2 ordres favorables sur 6 ; un seul ordre de trois nombres distincts est strictement croissant.",
+   "C": "3/10 ne correspond pas : il y a 120 tirages croissants sur 10 × 9 × 8 = 720, soit 1/6."
+  },
+  "reprendre": "Tirages sans remise ordonnés : pour un même ensemble de cartes, les p! ordres sont équiprobables ; dénombrer 120 ensembles × 1 ordre sur 720 tirages ordonnés."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q47",
+  "n": 47,
+  "cle": "B",
+  "correction": "f(x) = e⁻ˣ/ln(x + 1). En +∞ : e⁻ˣ → 0 et ln(x + 1) → +∞, donc f(x) → 0. En 0⁺ : e⁻ˣ → 1 et ln(x + 1) → 0 par valeurs positives, donc f(x) → +∞.",
+  "erreurs": {
+   "A": "En 0⁺, 1 + ln x → −∞ et x → 0⁺ : f(x) → −∞, pas +∞.",
+   "C": "En +∞, ln(1/x) = −ln x → −∞, pas 0.",
+   "D": "En +∞, 1/x → 0 donc −exp(1/x) → −1, et en 0⁺ elle tend vers −∞."
+  },
+  "reprendre": "Limites usuelles de ln et exp (ln x → −∞ en 0⁺, ln(1 + x) → 0⁺ en 0⁺, e⁻ˣ → 0 en +∞) ; tester chaque proposition sur les deux limites."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q48",
+  "n": 48,
+  "cle": "A",
+  "correction": "f' est positive sur ]−∞ ; −2[, négative sur ]−2 ; 0[, positive sur ]0 ; 2[ et négative sur ]2 ; +∞[. f croît, décroît, croît puis décroît : maxima locaux en −2 et 2, minimum local en 0.",
+  "erreurs": {
+   "B": "Les extrema sont inversés : en −2, f' passe de + à −, f croît puis décroît, c'est un maximum.",
+   "C": "Sur ]−∞ ; −2[, la courbe de f' est au-dessus de l'axe : f' > 0, f est croissante.",
+   "D": "Sur ]0 ; 2[, la courbe de f' est au-dessus de l'axe : f' > 0, f est croissante."
+  },
+  "reprendre": "Lire le signe de f' sur sa courbe (au-dessus ou au-dessous de l'axe) et en déduire les variations de f ; maximum quand f' passe de + à −."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q49",
+  "n": 49,
+  "cle": "A",
+  "correction": "f(x) = (1 + ln x)/(1 − x). En +∞ : (1 + ln x)/(1 − x) se comporte comme −ln x/x → 0 par croissances comparées. En 1⁻ : le numérateur tend vers 1 et 1 − x → 0⁺, donc f(x) → +∞.",
+  "erreurs": {
+   "B": "En 1⁻, x − 1 < 0 : le dénominateur tend vers 0 par valeurs négatives et le numérateur vers 6, donc f(x) → −∞.",
+   "C": "En 1⁻, ln x → 0 par valeurs négatives : f(x) = e⁻ˣ/ln x → −∞.",
+   "D": "En 1⁻, 1/(x − 1) → −∞ donc exp(1/(x − 1)) → 0 ; et en +∞ elle tend vers e⁰ = 1, pas 0."
+  },
+  "reprendre": "Limite d'un quotient de la forme « k/0 » : étudier le signe du dénominateur à gauche de 1 ; croissances comparées ln x/x → 0 en +∞."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q50",
+  "n": 50,
+  "cle": "B",
+  "correction": "range(1, 4) fait 3 tours. u part de 2 : 3 × 2 − 1 = 5, puis 3 × 5 − 1 = 14, puis 3 × 14 − 1 = 41. La fonction renvoie 41.",
+  "erreurs": {
+   "A": "20 n'apparaît pas : les valeurs successives de u sont 2, 5, 14, 41 (et 122 avec un tour de plus).",
+   "C": "17 n'apparaît pas : les valeurs successives de u sont 2, 5, 14, 41.",
+   "D": "53 n'apparaît pas : les valeurs successives de u sont 2, 5, 14, 41."
+  },
+  "reprendre": "Boucle for k in range(1, N + 1) : elle fait N tours ; dérouler l'algorithme en notant la valeur de u après chaque tour."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q51",
+  "n": 51,
+  "cle": "A",
+  "correction": "On pose X = x − 1 → 0⁺. f(x) = eˣ sin X/ln X : eˣ → e, sin X → 0⁺ et ln X → −∞, donc f(x) → 0 par valeurs négatives. Par conséquent 1/f(x) → −∞.",
+  "erreurs": {
+   "B": "C'est f(x) qui tend vers 0 ; son inverse tend vers l'infini.",
+   "C": "Pour X proche de 0⁺, sin X > 0 et ln X < 0 : f(x) est négative, donc 1/f(x) → −∞.",
+   "D": "eˣ → e, mais le facteur sin X/ln X tend vers 0 : f ne tend pas vers e, et 1/f ne tend pas vers 1/e."
+  },
+  "reprendre": "Changement de variable X = x − 1 ; limites de sin X (→ 0) et ln X (→ −∞) en 0⁺ ; inverse d'une fonction qui tend vers 0 en gardant un signe."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q52",
+  "n": 52,
+  "cle": "D",
+  "correction": "Il y a 8! alignements en tout. Ceux où A et B sont voisins : on colle A et B en un bloc (7 objets, 7! ordres) et le bloc peut être AB ou BA, soit 2 × 7!. Donc 8! − 2 × 7! alignements où ils ne sont pas voisins.",
+  "erreurs": {
+   "A": "8! − 2 × 8! est négatif : le nombre de cas où A et B sont voisins est 2 × 7!, pas 2 × 8!.",
+   "B": "7! ne compte que les cas où A est juste à gauche de B ; il faut aussi retirer ceux où B est juste à gauche de A.",
+   "C": "7! est le nombre d'alignements avec le bloc AB dans cet ordre, c'est-à-dire des cas où A et B sont voisins, pas l'inverse."
+  },
+  "reprendre": "Dénombrer par le complémentaire : total moins cas « voisins », ceux-ci comptés en collant les deux personnes en un bloc et en multipliant par les 2 ordres internes."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q53",
+  "n": 53,
+  "cle": "D",
+  "correction": "f est paire et f(0) = 0. f'(x) = 2x/(1 + x²) − x = x(1 − x²)/(1 + x²) : sur [0 ; +∞[, f croît sur [0 ; 1] puis décroît, avec f(1) = ln 2 − 1/2 > 0 et f(x) → −∞. f s'annule donc en 0 et en un unique α > 1, puis en −α par parité : 3 solutions.",
+  "erreurs": {
+   "A": "f(0) = ln 1 − 0 = 0 : 0 est déjà une solution.",
+   "B": "0 n'est pas la seule solution : f(1) = ln 2 − 1/2 > 0 et f → −∞ en +∞, donc f s'annule encore sur ]1 ; +∞[, et en l'opposé par parité.",
+   "C": "Deux solutions oublient soit x = 0, soit la solution symétrique : f est paire, une solution α > 1 en donne une autre, −α."
+  },
+  "reprendre": "Nombre de solutions de f(x) = 0 : tableau de variations, théorème des valeurs intermédiaires sur chaque intervalle de stricte monotonie, et parité pour l'autre moitié de ℝ."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q54",
+  "n": 54,
+  "cle": "C",
+  "correction": "Le point fixe vérifie ℓ = 3ℓ/5 + 2, soit ℓ = 5. vₙ = uₙ − 5 est géométrique de raison 3/5 avec v₀ = 5, donc uₙ = 5 + 5 × 0,6ⁿ. Comme 0,6ⁿ → 0, uₙ → 5.",
+  "erreurs": {
+   "A": "uₙ = 5 + 5 × 0,6ⁿ converge vers 5, car 0 < 0,6 < 1.",
+   "B": "u₁ = 3 × 10/5 + 2 = 8 < u₀ = 10 : la suite décroît.",
+   "D": "La formule donne bien u₁ = 8, mais u₂ = 10 × 0,36 + 4 = 7,6 alors que u₂ = 3 × 8/5 + 2 = 6,8."
+  },
+  "reprendre": "Suite arithmético-géométrique : point fixe ℓ, suite géométrique uₙ − ℓ, forme explicite ℓ + (u₀ − ℓ)qⁿ ; vérifier une formule sur au moins deux rangs."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q55",
+  "n": 55,
+  "cle": "C",
+  "correction": "On compte des mains non ordonnées de 5 cartes : (5 parmi 32) au total. Une main favorable contient 2 As parmi 4 et 3 autres cartes parmi les 28 qui ne sont pas des As : (2 parmi 4) × (3 parmi 28). D'où P = (2 parmi 4) × (3 parmi 28)/(5 parmi 32).",
+  "erreurs": {
+   "A": "(1 parmi 4) × (4 parmi 28) compte les mains avec exactement 1 As, pas 2.",
+   "B": "Le dénominateur 32⁵ compte des tirages ordonnés avec remise ; il n'est pas cohérent avec un numérateur en combinaisons.",
+   "D": "(2 parmi 4) × (2 parmi 28) compte des mains de 4 cartes : il faut 3 cartes non-As pour compléter la main de 5."
+  },
+  "reprendre": "Tirage simultané (ou sans remise, ordre ignoré) : combinaisons au numérateur et au dénominateur, et les nombres de cartes choisies doivent totaliser la taille de la main."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q56",
+  "n": 56,
+  "cle": "C",
+  "correction": "C'est l'algorithme d'Euclide, qui renvoie le PGCD. 91 = 6 × 14 + 7, donc c = 7 ; puis a = 14, b = 7 et 14 = 2 × 7 + 0, la boucle s'arrête et renvoie b = 7.",
+  "erreurs": {
+   "A": "91 = 7 × 13 et 14 = 7 × 2 ne sont pas premiers entre eux : leur PGCD est 7, pas 1.",
+   "B": "6 est le quotient de 91 par 14, pas un reste ; le programme renvoie le dernier reste non nul.",
+   "D": "14 serait renvoyé si 14 divisait 91 ; or le reste de 91 par 14 vaut 7."
+  },
+  "reprendre": "Algorithme d'Euclide : remplacer (a, b) par (b, a % b) jusqu'à un reste nul ; le dernier reste non nul est le PGCD."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q57",
+  "n": 57,
+  "cle": "D",
+  "correction": "f est continue en 0 pour tout a (les deux expressions valent 0). Taux à gauche : x²/x = x → 0. Taux à droite : (ax + sin x)/x = a + sin x/x → a + 1. f est dérivable en 0 si et seulement si a + 1 = 0, soit a = −1.",
+  "erreurs": {
+   "A": "Avec a = 2, le taux à droite tend vers 2 + 1 = 3, différent du nombre dérivé à gauche, 0.",
+   "B": "a = 0 oublie que sin x/x → 1 : le taux à droite vaut alors 1, pas 0.",
+   "C": "Avec a = 1, le taux à droite tend vers 1 + 1 = 2, différent du nombre dérivé à gauche, 0."
+  },
+  "reprendre": "Dérivabilité d'une fonction définie par morceaux : égalité des limites des taux d'accroissement à gauche et à droite ; limite usuelle sin x/x → 1 en 0."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q58",
+  "n": 58,
+  "cle": "A",
+  "correction": "uₙ = (1 − (1/2)ⁿ⁺¹)/(1 − 1/2) = 2 − (1/2)ⁿ. On ajoute à chaque rang un terme positif, donc (uₙ) est croissante, et uₙ < 2 : elle est majorée par 2.",
+  "erreurs": {
+   "B": "uₙ₊₁ − uₙ = (1/2)ⁿ⁺¹ > 0 : la suite croît.",
+   "C": "uₙ = 2 − (1/2)ⁿ reste entre 1 et 2 : la suite est bornée.",
+   "D": "La division par 1 − q = 1/2 a été oubliée : la formule donne u₀ = 1/2, alors que u₀ = (1/2)⁰ = 1."
+  },
+  "reprendre": "Somme 1 + q + … + qⁿ = (1 − qⁿ⁺¹)/(1 − q) ; sens de variation d'une somme de termes positifs."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q59",
+  "n": 59,
+  "cle": "C",
+  "correction": "f est convexe là où f' est croissante et concave là où f' est décroissante. f' croît sur [−5 ; 0] (de −7 à 4) : f est convexe sur [−5 ; 0], puis concave sur [0 ; 5].",
+  "erreurs": {
+   "A": "f' décroît sur [0 ; 5] (de 4 à 1) : f y est concave.",
+   "B": "Sur [−5 ; −2], f' est négative mais croissante : f est décroissante et convexe. Le signe de f' a été confondu avec son sens de variation.",
+   "D": "f' croît sur [−2 ; 0] (de 0 à 4) : f y est convexe, donc pas concave sur tout [−2 ; 5]."
+  },
+  "reprendre": "Convexité par les variations de f' (croissante : convexe ; décroissante : concave) ; le signe de f' donne seulement les variations de f."
+ },
+ {
+  "id": "AV-MAT-NOEL26-Q60",
+  "n": 60,
+  "cle": "D",
+  "correction": "Mains non ordonnées : (5 parmi 32) au total. Une main favorable se construit en choisissant 5 rangs distincts parmi 8, (5 parmi 8), puis la famille de chacune des 5 cartes, 4⁵. P = (5 parmi 8) × 4⁵/(5 parmi 32).",
+  "erreurs": {
+   "A": "Le facteur 4⁵ manque : pour chaque rang choisi, il faut encore choisir l'une des 4 familles.",
+   "B": "32⁵ compte des tirages ordonnés avec remise ; ce dénominateur ne correspond ni au tirage sans remise ni au numérateur non ordonné.",
+   "C": "Le numérateur ordonné 8 × 7 × 6 × 5 × 4 × 4⁵ est juste, mais le dénominateur ordonné sans remise est 32 × 31 × 30 × 29 × 28, pas 32⁵."
+  },
+  "reprendre": "Probabilité par dénombrement : numérateur et dénominateur dans le même modèle (ordonné ou non, avec ou sans remise) ; décomposer le choix d'une carte en rang puis famille."
+ }
+]
