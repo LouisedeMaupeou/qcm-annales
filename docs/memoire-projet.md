@@ -211,6 +211,36 @@ concours à `PROGRAMME`**. Le tableau de synthèse reste par épreuve.
 dans la copie corrigée) ; image d'exercice à gauche des affirmations sur grand
 écran quand il n'y a pas de dossier (GEIPI et maths Puissance Alpha).
 
+**Fiches de chapitre** (`src/lib/fiches-chapitre.ts`, 30/11/2026) : une fiche
+« marche à suivre » par chapitre de `PROGRAMME` — à savoir, méthode, piège,
+plan, test pour savoir si c'est acquis (pas de « pourquoi d'abord » : refusé
+par la responsable). Décision : elles vivent **dans le code** (seul le
+développement les modifie) et se **consultent au back-office** en lecture
+seule (Prépa › Fiches de chapitre). Brouillons rédigés par l'assistant, **à
+faire relire par un enseignant**. Un test vérifie que chaque chapitre a sa
+fiche.
+
+**Forme du plan de travail : décision en attente.** Maquettes comparées le
+30/11 sur les copies de Beatriz : (A + C) marche à suivre calculée et
+stratégie de réponse — jugée « trop style IA, vague » ; (B) fiche par
+chapitre — retenue sur le fond ; puis trois formes : 1. tableau « Tes
+priorités » + fiches en annexe, 2. **deux documents — le bilan PDF pour la
+famille (priorités en une ligne) et un carnet de travail en ligne pour
+l'élève (fiches, fautes, boutons « Refaire »)**, 3. fiche raccourcie
+(méthode + test). Préférence provisoire de la responsable : **option 2**,
+à confirmer après des tests sur de vraies copies (celles de Beatriz sont
+répondues au hasard). Le branchement des fiches dans le bilan (fiche complète
+sous chaque chapitre prioritaire, fautes repliées, une faute en exemple dans
+le PDF) est prêt sur la branche **`bilan-fiches`**, **non publié** : point de
+départ si l'option 2 est retenue. En production, le plan reste « par
+matière, liste de fautes ».
+
+**Envoi d'un bilan à l'élève seulement** : bouton « Envoyer à l'élève
+seulement » (contour bleu) sur la fiche du bilan, pour les tests et les
+renvois ; il lève l'embargo comme l'envoi normal. Le bouton plein envoie
+aussi au parent — le 30/11, le bilan de test de Beatriz est parti aussi à
+son adresse parent.
+
 **Copie corrigée et reprises** : pour les ingénieurs comme pour les commerces,
 elles n'apparaissent qu'**une fois le bilan de la session envoyé** à l'élève.
 
@@ -477,6 +507,9 @@ Note technique : la table `epreuves` utilise **`ordre_affichage`**, pas `ordre`.
   l'échéance et ne revient jamais laisse une copie « en cours », que le bilan
   compte absente alors qu'elle porte des réponses. À ramasser à la génération
   des bilans (proposé, non fait).
+- **Forme du plan de travail** : décision en attente de tests sur de vraies
+  copies (préférence provisoire : bilan famille + carnet élève en ligne). Fiches
+  de chapitre à faire relire par un enseignant. Voir § 2.
 - **Colonne « À reprendre » du tableau du bilan** : libellés propres à chaque
   concours ; passer aux chapitres du programme si la responsable le souhaite.
 - **Bilan de Beatriz (Noël)** : son « En quelques mots » enregistré suit
