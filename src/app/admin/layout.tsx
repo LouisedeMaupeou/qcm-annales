@@ -35,6 +35,11 @@ export default async function AdminLayout({
                   Relecture
                 </Link>
               )}
+              {role !== "professeur" && (
+                <Link href="/admin/sujets" className="hover:text-primaire">
+                  Sujets
+                </Link>
+              )}
               <Link href="/admin/oraux" className="hover:text-primaire">
                 Oraux
               </Link>

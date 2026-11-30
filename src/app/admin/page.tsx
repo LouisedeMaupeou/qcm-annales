@@ -53,6 +53,11 @@ export default async function AdminAccueil() {
           texte="Questions sous le seuil de confiance et questions signalées par les élèves."
         />
         <Carte
+          href="/admin/sujets"
+          titre="Sujets"
+          texte="Toutes les questions des concours blancs : lire, modifier, vue élève et vue corrigé."
+        />
+        <Carte
           href="/admin/epreuves-importees"
           titre="Épreuves importées"
           texte="Les questions de concours blancs entrées en banque : relire, modifier, prévisualiser."

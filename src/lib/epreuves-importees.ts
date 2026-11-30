@@ -50,7 +50,12 @@ export type QuestionImportee = {
   importeeLe: string;
   figureUrl: string | null;
   documents: { titre: string | null; url: string | null }[];
-  propositions: { id: string; texte: string; correcte: boolean }[];
+  propositions: { id: string; texte: string; correcte: boolean; retroaction: string | null }[];
+  /** Pour la vue corrigé de l'espace Sujets. */
+  sousChapitre: string | null;
+  correction: string | null;
+  aReprendre: string | null;
+  methode: string | null;
 };
 
 type LigneBloc = {
@@ -181,13 +186,24 @@ export async function chargerEpreuveImportee(epreuveIdExterne: string): Promise<
     ordre_epreuve: number | null;
     image_url: string | null;
     created_at: string;
-    reponses_possibles: { id: string; texte: string; est_correcte: boolean; ordre: number }[];
+    sous_chapitre: string | null;
+    retroaction_ciblee: string | null;
+    explication: string | null;
+    travail_a_realiser: string | null;
+    methode: string | null;
+    reponses_possibles: {
+      id: string;
+      texte: string;
+      est_correcte: boolean;
+      ordre: number;
+      retroaction: string | null;
+    }[];
   }[] = [];
   for (let de = 0; ; de += PAGE) {
     const { data } = await admin
       .from("questions")
       .select(
-        "id, bloc_id, type, enonce, chapitre, statut, statut_extraction, commentaire_extraction, ordre_epreuve, image_url, created_at, reponses_possibles(id, texte, est_correcte, ordre)",
+        "id, bloc_id, type, enonce, chapitre, statut, statut_extraction, commentaire_extraction, ordre_epreuve, image_url, created_at, sous_chapitre, retroaction_ciblee, explication, travail_a_realiser, methode, reponses_possibles(id, texte, est_correcte, ordre, retroaction)",
       )
       .eq("epreuve_id_externe", epreuveIdExterne)
       .range(de, de + PAGE - 1);
@@ -238,7 +254,17 @@ export async function chargerEpreuveImportee(epreuveIdExterne: string): Promise<
         documents: documentsDuBloc.get(q.bloc_id) ?? [],
         propositions: [...(q.reponses_possibles ?? [])]
           .sort((a, b) => a.ordre - b.ordre)
-          .map((p) => ({ id: p.id, texte: p.texte, correcte: p.est_correcte })),
+          .map((p) => ({
+            id: p.id,
+            texte: p.texte,
+            correcte: p.est_correcte,
+            retroaction: p.retroaction ?? null,
+          })),
+        sousChapitre: q.sous_chapitre,
+        // Même règle que la copie corrigée de l'élève (reprise-cb.ts).
+        correction: q.retroaction_ciblee ?? q.explication,
+        aReprendre: q.travail_a_realiser,
+        methode: q.methode,
       };
     })
     .sort(

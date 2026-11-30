@@ -82,3 +82,17 @@ export async function exigerPrepa() {
   if (role !== "admin" && role !== "responsable_prepa") redirect("/admin");
   return { role, userId };
 }
+
+/**
+ * Espace Sujets (module concours blancs) : relire et corriger les questions.
+ * Admin, responsable des prépas et contributeur — celui-ci relit déjà le
+ * contenu. Les professeurs y entreront pour leur seule matière avec les
+ * comptes et rôles.
+ */
+export async function exigerSujets() {
+  const { role, userId } = await exigerStaff();
+  if (role !== "admin" && role !== "responsable_prepa" && role !== "contributeur") {
+    redirect("/admin");
+  }
+  return { role, userId };
+}
