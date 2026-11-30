@@ -23,7 +23,7 @@ export default async function FicheBilan({
   const admin = createAdminClient();
   const { data: ligne } = await admin
     .from("bilans")
-    .select("id, session_cb_id, user_id")
+    .select("id, session_cb_id, user_id, log_envoi")
     .eq("id", id)
     .maybeSingle();
   if (!ligne) notFound();
@@ -73,6 +73,30 @@ export default async function FicheBilan({
           <BilanV10 bilan={bilan} />
         </div>
       </section>
+
+      {Array.isArray(ligne.log_envoi) && ligne.log_envoi.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-3 text-sm font-extrabold tracking-[.08em] text-primaire-fonce uppercase">
+            Envois
+          </h2>
+          <ul className="space-y-1 text-sm">
+            {(ligne.log_envoi as { destinataire: string; le: string; ok: boolean; erreur?: string }[])
+              .slice()
+              .reverse()
+              .map((e, i) => (
+                <li key={i}>
+                  <span className="font-mono opacity-60">
+                    {new Date(e.le).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" })}
+                  </span>
+                  {` — ${e.destinataire} : `}
+                  <span className={e.ok ? "font-bold text-positif" : "font-bold text-negatif"}>
+                    {e.ok ? "envoyé" : `échec${e.erreur ? ` (${e.erreur})` : ""}`}
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
 
       {journal && journal.length > 0 && (
         <section className="mt-10">

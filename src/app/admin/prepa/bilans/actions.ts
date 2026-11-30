@@ -231,7 +231,8 @@ export async function validerBilan(formulaire: FormData) {
 }
 
 /**
- * Envoie le bilan au parent et à l'élève, et le publie dans l'espace élève.
+ * Envoie le bilan à l'élève (et au parent si la case a été cochée), et le
+ * publie dans l'espace élève.
  *
  * L'envoi est ce qui lève l'embargo : la RLS ne laisse l'élève lire son bilan
  * qu'à l'état « envoyé » (§4.4). Un échec d'email est consigné sans bloquer
@@ -242,8 +243,9 @@ export async function envoyerBilan(formulaire: FormData) {
   const { userId } = portee;
   const bilanId = String(formulaire.get("bilanId") ?? "");
   if (!(await bilanDansLaPortee(portee, bilanId))) return;
-  // Test, ou renvoi après correction : l'élève seul, sans le parent.
-  const eleveSeulement = formulaire.get("eleveSeulement") === "oui";
+  // Le parent ne reçoit le bilan que si la case a été cochée et l'envoi
+  // confirmé : un oubli n'envoie qu'à l'élève, jamais l'inverse.
+  const avecParent = formulaire.get("avecParent") === "oui";
 
   const admin = createAdminClient();
   const { data: bilan } = await admin
@@ -280,7 +282,7 @@ export async function envoyerBilan(formulaire: FormData) {
 
   const destinataires = [
     { email: assemble.eleve.email, prenom: assemble.eleve.prenom },
-    ...(assemble.eleve.emailParent && !eleveSeulement
+    ...(assemble.eleve.emailParent && avecParent
       ? [{ email: assemble.eleve.emailParent, prenom: "" }]
       : []),
   ];

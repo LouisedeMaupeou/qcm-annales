@@ -9,7 +9,6 @@ import {
   COLONNES_LISTE_FACULTATIVES,
   type BilanDeCohorte,
 } from "@/lib/cohortes";
-import { envoyerBilan } from "../bilans/actions";
 import { detacherEleve, relancerInvitation } from "../actions";
 import { FormulaireListe } from "./formulaire-liste";
 
@@ -282,7 +281,9 @@ function EnvoiEleve({ bilans }: { bilans: BilanDeCohorte[] }) {
       {bilans.map((b) => (
         <li key={b.id}>
           {b.statut === "valide" || b.statut === "envoye" ? (
-            <form action={envoyerBilan} className="space-y-1">
+            // L'envoi se fait depuis la fiche du bilan, avec la case parent
+            // et la confirmation des destinataires : plus d'envoi en un clic.
+            <div className="space-y-1">
               {b.statut === "envoye" && (
                 <span className="block opacity-75">
                   envoyé
@@ -294,18 +295,17 @@ function EnvoiEleve({ bilans }: { bilans: BilanDeCohorte[] }) {
                     ` · ${b.destinataires} destinataire${b.destinataires > 1 ? "s" : ""}`}
                 </span>
               )}
-              <input type="hidden" name="bilanId" value={b.id} />
-              <button
-                type="submit"
-                className={`cursor-pointer rounded-full px-4 py-1.5 font-bold transition ${
+              <Link
+                href={`/admin/prepa/bilans/${b.id}`}
+                className={`inline-block rounded-full px-4 py-1.5 font-bold no-underline transition ${
                   b.statut === "envoye"
                     ? "border-2 border-primaire text-primaire hover:bg-fond-doux"
                     : "bg-primaire text-white hover:bg-primaire-fonce"
                 }`}
               >
-                {b.statut === "envoye" ? "Renvoyer" : "Envoyer aux familles"}
-              </button>
-            </form>
+                {b.statut === "envoye" ? "Renvoyer…" : "Envoyer…"}
+              </Link>
+            </div>
           ) : (
             <span className="opacity-60">à valider d&apos;abord</span>
           )}

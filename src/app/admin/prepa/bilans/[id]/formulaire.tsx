@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { EnvoiBilan } from "./envoi";
 import type { BilanAssemble } from "@/lib/bilans-generation";
 import {
   CHAMPS_COLONNE,
@@ -12,7 +13,6 @@ import {
 } from "@/lib/bilan-cb";
 import {
   enregistrerBilan,
-  envoyerBilan,
   validerBilan,
   type EtatBilan,
 } from "../actions";
@@ -79,31 +79,6 @@ export function FormulaireBilan({
               </button>
             </form>
           )}
-          {valide && !envoye && (
-            <form action={envoyerBilan}>
-              <input type="hidden" name="bilanId" value={bilanId} />
-              <button
-                type="submit"
-                className="cursor-pointer rounded-full bg-primaire px-7 py-3 font-extrabold text-white transition hover:bg-primaire-fonce"
-              >
-                Envoyer à l&apos;élève et au parent
-              </button>
-            </form>
-          )}
-          {/* Test, ou renvoi après une correction : l'élève seul. L'envoi lève
-              l'embargo de la même façon (copie corrigée, reprises, bilan en ligne). */}
-          {valide && (
-            <form action={envoyerBilan}>
-              <input type="hidden" name="bilanId" value={bilanId} />
-              <input type="hidden" name="eleveSeulement" value="oui" />
-              <button
-                type="submit"
-                className="cursor-pointer rounded-full border-2 border-primaire px-6 py-2.5 font-extrabold text-primaire transition hover:bg-fond-doux"
-              >
-                {envoye ? "Renvoyer à l'élève seulement" : "Envoyer à l'élève seulement"}
-              </button>
-            </form>
-          )}
           {envoye && (
             <span className="rounded-full bg-primaire/10 px-4 py-2 text-sm font-bold text-primaire-fonce">
               Envoyé le{" "}
@@ -115,6 +90,17 @@ export function FormulaireBilan({
           )}
         </div>
       </div>
+
+      {valide && (
+        <div className="mb-6">
+          <EnvoiBilan
+            bilanId={bilanId}
+            emailEleve={bilan.eleve.email}
+            emailParent={bilan.eleve.emailParent}
+            dejaEnvoye={envoye}
+          />
+        </div>
+      )}
 
       {bilan.bloqueParCorrection && (
         <p
