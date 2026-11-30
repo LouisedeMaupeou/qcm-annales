@@ -77,6 +77,7 @@ export default async function Passage({
       reponsesMaximum={etat.reponsesMaximum}
       exercicesMaximum={etat.exercicesMaximum}
       tempsPartageAvec={etat.tempsPartageAvec}
+      copieManuscrite={etat.copieManuscrite}
     />
   );
 }

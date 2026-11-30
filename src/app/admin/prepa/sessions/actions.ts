@@ -242,6 +242,11 @@ export async function enregistrerEpreuve(
   if (chrono) regles.chrono_partage = chrono;
   else delete regles.chrono_partage;
 
+  // Copie manuscrite : la case pose ou retire la règle. Le document-réponse
+  // éventuel (regles.document_reponse) est gardé.
+  if (donnees.get("copieManuscrite") === "on") regles.copie_manuscrite = true;
+  else delete regles.copie_manuscrite;
+
   const statut = donnees.get("statut") === "publiee" ? "publiee" : "brouillon";
 
   // Une épreuve ne se publie pas avec des questions en relecture : l'élève

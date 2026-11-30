@@ -235,6 +235,25 @@ export function CarteEpreuve({
           </p>
         </div>
 
+        {/* GEIPI : problèmes rédigés sur papier, photographiés par l'élève. */}
+        <label className="flex items-start gap-2.5 text-sm">
+          <input
+            type="checkbox"
+            name="copieManuscrite"
+            defaultChecked={epreuve.regles.copie_manuscrite === true}
+            className="mt-0.5 size-4.5 accent-primaire"
+          />
+          <span>
+            <strong className="text-encre">Copie manuscrite</strong> — l&apos;élève compose
+            sur papier et dépose les photos de ses feuilles avant la remise ; la
+            correctrice les voit dans la file de correction.
+            {epreuve.regles.copie_manuscrite === true &&
+              (typeof epreuve.regles.document_reponse === "string"
+                ? " Document-réponse à imprimer : en place."
+                : " Aucun document-réponse à télécharger : papier libre.")}
+          </span>
+        </label>
+
         {epreuve.baremeSource && (
           <details className="rounded-[14px] bg-fond-doux p-4 text-sm">
             <summary className="cursor-pointer font-bold text-encre">

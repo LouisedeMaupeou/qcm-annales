@@ -9,6 +9,8 @@ import { remettreCopie, sauvegarder } from "./actions";
 import { sauvegarderReprise, terminer } from "../reprise/actions";
 import type { PieceDossier } from "@/lib/dossier-passage";
 import type { QuestionPassage, ReponseEleveCb } from "@/lib/passage-cb";
+import type { PhotoCopie } from "@/lib/copie-manuscrite";
+import { CopieManuscrite } from "./copie-manuscrite";
 
 /**
  * Composition d'une épreuve blanche (§4.3).
@@ -43,6 +45,7 @@ export function Composer({
   reponsesMaximum = null,
   exercicesMaximum = null,
   tempsPartageAvec = [],
+  copieManuscrite = null,
 }: {
   epreuveId: string;
   concours: string;
@@ -58,6 +61,8 @@ export function Composer({
   exercicesMaximum?: number | null;
   /** Chronomètre partagé (GEIPI) : les épreuves qui courent sur le même temps. */
   tempsPartageAvec?: string[];
+  /** Copie sur papier, photographiée (GEIPI) : jamais en reprise. */
+  copieManuscrite?: { documentReponseUrl: string | null; photos: PhotoCopie[] } | null;
 }) {
   const groupes = useMemo(() => grouperParExercice(questions), [questions]);
 
@@ -83,6 +88,7 @@ export function Composer({
   const [restant, setRestant] = useState(mesurer);
   const [etatSauvegarde, setEtatSauvegarde] = useState<"ok" | "en_cours" | "echec">("ok");
   const [confirmeRemise, setConfirmeRemise] = useState(false);
+  const [nbPhotos, setNbPhotos] = useState(copieManuscrite?.photos.length ?? 0);
   const [, demarrerTransition] = useTransition();
   const formRemise = useRef<HTMLFormElement>(null);
   const remiseLancee = useRef(false);
@@ -245,6 +251,14 @@ export function Composer({
       </header>
 
       <main className="flex-1 py-6">
+        {!reprise && copieManuscrite && (
+          <CopieManuscrite
+            epreuveId={epreuveId}
+            documentReponseUrl={copieManuscrite.documentReponseUrl}
+            photosInitiales={copieManuscrite.photos}
+            onPhotos={setNbPhotos}
+          />
+        )}
         {/* GEIPI : un seul temps pour deux épreuves. L'élève doit le savoir
             avant d'en consommer la moitié sur la première. */}
         {!reprise && tempsPartageAvec.length > 0 && (
@@ -397,6 +411,14 @@ export function Composer({
                 <strong className="text-encre">La remise est définitive.</strong>{" "}
                 Tu ne pourras plus revenir sur tes réponses, et ni score ni corrigé
                 ne s&apos;afficheront : ton bilan arrive après la correction.
+                {copieManuscrite && nbPhotos === 0 && (
+                  <>
+                    {" "}
+                    <strong className="text-negatif">
+                      {"Tu n'as déposé aucune photo de ta copie sur papier : seules tes réponses tapées seront corrigées."}
+                    </strong>
+                  </>
+                )}
                 {auDelaDuMaximum && (
                   <>
                     {" "}

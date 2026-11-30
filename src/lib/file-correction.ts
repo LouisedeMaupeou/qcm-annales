@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { photosDeLaCopie, type PhotoCopie } from "@/lib/copie-manuscrite";
 
 /**
  * File de correction manuelle (module concours blancs, §5.3).
@@ -34,6 +35,8 @@ export type CopieEnCorrection = {
   eleve: string;
   epreuve: string;
   remisLe: string | null;
+  /** Feuilles manuscrites photographiées par l'élève (GEIPI). */
+  photos: PhotoCopie[];
   reponses: ReponseACorriger[];
 };
 
@@ -102,6 +105,7 @@ export async function chargerFileCorrection(): Promise<CopieEnCorrection[]> {
         eleve,
         epreuve,
         remisLe: passage.remis_at as string | null,
+        photos: [],
         reponses: [],
       });
     }
@@ -131,6 +135,14 @@ export async function chargerFileCorrection(): Promise<CopieEnCorrection[]> {
   for (const copie of copies.values()) {
     copie.reponses.sort((a, b) => a.ordre - b.ordre);
   }
+
+  // Les feuilles manuscrites : la correctrice note d'après elles. URL signées
+  // pour la durée d'une séance de correction.
+  await Promise.all(
+    [...copies.values()].map(async (copie) => {
+      copie.photos = await photosDeLaCopie(copie.passageId, 4 * 3600);
+    }),
+  );
 
   // Les copies les plus anciennement remises d'abord : on ne fait pas attendre
   // un élève plus longtemps qu'un autre.

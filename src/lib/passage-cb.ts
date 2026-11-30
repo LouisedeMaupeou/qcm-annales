@@ -4,6 +4,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { urlsSigneesFigures } from "@/lib/images-questions";
 import { corrigerPassage } from "@/lib/correction-cb-execution";
 import { echeancePartagee, lireChronoPartage } from "@/lib/chrono-partage";
+import {
+  lireCopieManuscrite,
+  photosDeLaCopie,
+  urlDocumentReponse,
+  type PhotoCopie,
+} from "@/lib/copie-manuscrite";
 
 /**
  * Passage d'une épreuve blanche (module concours blancs, §4.3 et §4.4).
@@ -79,6 +85,8 @@ export type EtatPassage = {
   exercicesMaximum: number | null;
   /** Chronomètre partagé (GEIPI) : les autres épreuves qui courent sur le même temps. */
   tempsPartageAvec: string[];
+  /** Copie sur papier, photographiée (GEIPI) : document à imprimer et photos déposées. */
+  copieManuscrite: { documentReponseUrl: string | null; photos: PhotoCopie[] } | null;
   questions: QuestionPassage[];
 };
 
@@ -362,6 +370,14 @@ export async function chargerPassage(
     resteSecondes,
   );
 
+  const manuscrite = lireCopieManuscrite(epreuve.regles);
+  const copieManuscrite = manuscrite
+    ? {
+        documentReponseUrl: await urlDocumentReponse(manuscrite.documentReponse, resteSecondes),
+        photos: await photosDeLaCopie(passage.id as string, resteSecondes),
+      }
+    : null;
+
   return {
     passageId: passage.id as string,
     epreuveCbId,
@@ -374,6 +390,7 @@ export async function chargerPassage(
     reponsesMaximum: lireMaximum(epreuve.regles),
     exercicesMaximum: lireExercicesMaximum(epreuve.regles),
     tempsPartageAvec: groupe.filter((e) => e.id !== epreuveCbId).map((e) => e.matiere),
+    copieManuscrite,
     questions,
   };
 }
@@ -534,6 +551,41 @@ export async function remettre(userId: string, epreuveCbId: string) {
       console.error(`Ramassage des copies du groupe de ${epreuveCbId} échoué :`, e);
     }
   }
+}
+
+/**
+ * La copie officielle de l'élève, si elle est encore ouverte : épreuve
+ * autorisée, copie en cours, échéance (partagée ou non) non dépassée. Sert les
+ * gestes qui écrivent dans la copie sans être une réponse — le dépôt d'une
+ * photo de feuille manuscrite.
+ */
+export async function copieOuverte(
+  userId: string,
+  epreuveCbId: string,
+): Promise<
+  | { passageId: string; regles: Record<string, unknown> | null }
+  | { refus: "expire" | "deja_remis" | "interdit" }
+> {
+  const autorisation = await autoriser(userId, epreuveCbId);
+  if (autorisation.refus) return { refus: autorisation.refus === "fermee" ? "expire" : "interdit" };
+
+  const { data: passage } = await createAdminClient()
+    .from("passages")
+    .select("id, started_at, statut")
+    .eq("epreuve_cb_id", epreuveCbId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!passage) return { refus: "interdit" };
+  if (passage.statut !== "en_cours") return { refus: "deja_remis" };
+
+  const { finLe } = await echeanceDeLaCopie(
+    userId,
+    autorisation.epreuve,
+    passage.started_at as string,
+  );
+  if (Date.now() > new Date(finLe).getTime()) return { refus: "expire" };
+
+  return { passageId: passage.id as string, regles: autorisation.epreuve.regles };
 }
 
 /**
