@@ -134,8 +134,9 @@ ont la même structure ; le calcul est dans `src/lib/bilan-cb.ts`, testé.
   Compréhension, Civilisation…) et non par chapitre, pour que « Grammaire »
   apparaisse dès 3 fautes toutes notions confondues. Décision « à tester »
   de la responsable.
-- **Plan de travail** : une section **par épreuve composée**, dans l'ordre du
-  tableau ; les **3 points** les plus fautifs, **2 exemples** chacun (notion,
+- **Plan de travail** : une section **par matière** (voir « Retours du test de
+  Noël » ci-dessous) — une matière d'une seule épreuve (commerce) garde sa
+  section d'épreuve, dans l'ordre du tableau ; les **3 points** les plus fautifs, **2 exemples** chacun (notion,
   erreur, à reprendre, méthode). Sans point faux plus de 2 fois : les fautes
   en « points à surveiller » (ambre). Constats calculés une fois
   (`constatsEpreuve`) : épreuve non traitée, aucune faute, > 25 % sans
@@ -151,6 +152,68 @@ ont la même structure ; le calcul est dans `src/lib/bilan-cb.ts`, testé.
 - **Back-office** : bouton « Bilans » sur chaque fiche cohorte →
   `/admin/prepa/<cohorte>/bilans` (Voir / modifier, PDF).
 
+### Concours blancs ingénieurs de Noël, et retours du test (27–30/11/2026)
+
+Session « Noel Test Ingéneiur », cohorte « Noël test cohorte 1 », dix épreuves
+publiées jusqu'au 27/12/2026 : maths Avenir 60, Advance 50, Puissance Alpha 64,
+GEIPI 32 ; physique-chimie Avenir 40, Puissance Alpha 28, GEIPI 24 ; anglais
+Advance 60, Avenir 45, Puissance Alpha 25. Détail des imports au §3.
+
+**Règles de notation** (`baremeOfficiel`, `src/lib/epreuves-cb.ts`, testées) :
+- Avenir : +3 / −1 ; sciences : `reponses_maximum: 30` (30 premières réponses,
+  dans l'ordre du sujet) ; maths : +1 / −1 et `reponses_maximum: 45`.
+- Puissance Alpha (+1 / −0,5) : physique, `blocs_au_choix` 0 + 6 « premiers » ;
+  maths, 4 fondamentaux toujours comptés + 4 « premiers » ; anglais : aucune
+  règle d'exercice.
+- GEIPI : `plancher_par_bloc`, `chrono_partage: "GEIPI"`, copie manuscrite.
+- Pendant l'épreuve officielle, **aucun compteur** : un rappel seulement à la
+  remise. Les compteurs restent en reprise. « Non comptée » dans la copie
+  corrigée.
+
+**Chronomètre partagé** (`regles.chrono_partage`, `src/lib/chrono-partage.ts`) :
+les épreuves d'une même session qui portent le même code partagent leur temps
+— GEIPI maths + physique = 3 h à répartir librement. Il court dès l'ouverture
+de la première copie du groupe ; à l'échéance, les copies sœurs encore
+ouvertes sont ramassées avec leurs réponses. Champ « Chronomètre partagé
+(code) » sur la carte d'épreuve.
+
+**Copie manuscrite** (`regles.copie_manuscrite`, `regles.document_reponse`,
+`src/lib/copie-manuscrite.ts`, table `passage_photos`, compartiment privé
+`copies-manuscrites`) : l'élève télécharge le document-réponse (rangé dans
+`concours-blancs/<ÉPREUVE>/document-reponse.pdf`), compose sur papier, dépose
+les photos (réduites à 2 200 px dans le navigateur, puis envoyées directement
+au stockage par URL signée : Vercel limite le corps d'une requête à 4,5 Mo).
+La correctrice les voit dans la file de correction manuelle. Activé sur GEIPI
+maths (grille QCM + spécialité) et physique (pages 7 à 9 du sujet).
+
+**Dérogations par élève** (table `derogations_cb`, `src/lib/derogation-cb.ts`,
+page « Dérogations » de chaque session) : tiers-temps (durée × 4/3, épreuve par
+épreuve), durée libre, fenêtre propre, réponses comptées réduites, nouvelle
+tentative (efface la copie, réponses et photos comprises). Une colonne vide =
+règle de l'épreuve. La dérogation est appliquée à la ligne d'épreuve dès sa
+lecture côté serveur (accès, échéance, chrono partagé, liste élève,
+correction).
+
+**Plan de travail par matière** (`planParMatiere`, `src/lib/bilan-cb.ts`) :
+une matière composée sur plusieurs concours a une seule section ; chaque
+libellé de concours est rattaché à un chapitre du programme de terminale
+(table `PROGRAMME`), classé par fautes × gravité. Gravité **validée par la
+responsable le 30/11/2026** : socle ×3 (calcul et équations, grammaire
+anglaise), cœur de terminale ×2 (suites, limites, dérivation et convexité,
+exp et ln, probabilités ; mécanique, acide-base, ondes ; compréhension
+écrite), complément ×1 (complexes, logique et algorithmique, équations
+différentielles ; radioactivité, circuit RC ; vocabulaire). Un libellé inconnu
+reste un chapitre à part, compté « cœur » : **ajouter tout nouveau libellé de
+concours à `PROGRAMME`**. Le tableau de synthèse reste par épreuve.
+
+**Écran d'épreuve** : titre « Exercice N » à chaque exercice ; dossier
+« Agrandir » (plein écran) et pièces ouvrables dans un nouvel onglet (aussi
+dans la copie corrigée) ; image d'exercice à gauche des affirmations sur grand
+écran quand il n'y a pas de dossier (GEIPI et maths Puissance Alpha).
+
+**Copie corrigée et reprises** : pour les ingénieurs comme pour les commerces,
+elles n'apparaissent qu'**une fois le bilan de la session envoyé** à l'élève.
+
 ---
 
 ## 3. État des imports, concours par concours
@@ -160,6 +223,42 @@ Règle commune : une question issue d'une source dégradée entre en statut
 **invisible à l'entraînement** tant qu'un humain ne l'a pas validée.
 
 Les PDF sources sont hors dépôt, dans `C:\Users\paul\OneDrive\Bureau\Annales\`.
+
+### Concours blancs ingénieurs de Noël 2026 (27–30/11/2026)
+
+Sources : le référentiel `REFERENTIEL_CONCOURS_INGENIEURS_NOEL.csv` (clés,
+chapitres, retours) et les sujets PDF, convertis par
+`scripts/convertir-referentiel-ingenieurs.mjs` (physique, anglais),
+`scripts/convertir-reponses-maths.mjs` (maths, depuis le classeur réponses et
+chapitres) ; images des questions découpées dans les PDF par
+`scripts/decouper-questions-pdf.py` (modes `qcm`, `affirmations`, `titres`,
+`exercices`). Les textes d'anglais protégés (articles de presse) ne sont
+**pas** dans le dépôt : ils ont été posés depuis le dossier temporaire de
+session.
+
+- **Physique Avenir** : clés vérifiées sur le sujet, 4 clés du référentiel
+  corrigées (AVE-PC-14 à 16, 19 : axe y vers le bas sur la figure du pendule).
+  Le sujet numérote deux questions « 33 » : la seconde (AVE-PC-34) est
+  **retirée** (`EXCLUES`, dépubliée), la suite garde le numéro du sujet. Textes
+  abîmés par la transcription (dernière proposition collée à l'exercice
+  suivant, symboles v₀, α, h perdus, I₁ = 10⁻¹⁰ USI perdu) rétablis par
+  `TEXTES_CORRIGES`. 40 questions.
+- **Physique GEIPI** : 24 questions rédigées, correction manuelle ; II-7 en
+  relecture au départ.
+- **Maths Puissance Alpha** : clés des exercices 13 à 16 **établies faute de
+  corrigé** (13 FVVF, 14 VFFV, 15 FVVV, 16 VVFV) — **à valider**. GEIPI
+  spécialité : réponses attendues et points **à valider**.
+- **Anglais Advance** : le **corrigé officiel se trompe à partir de la
+  question 45** (la grille ne correspond plus aux questions) — les clés du
+  référentiel sont retenues ; les copies notées avec l'ancien corrigé
+  seraient à recorriger. La proposition E « No correct answer » a été
+  rétablie aux questions 45 à 55 et 58 ; aux questions 56, 57, 59 et 60, le
+  sujet lui-même la place en d) (à trancher).
+- **Anglais Avenir** : pas de corrigé transmis ; les 45 clés confrontées une à
+  une au sujet. Article en paragraphes numérotés (questions 41, 43, 44).
+- **Anglais Puissance Alpha** : sujet sans corrigé, **clés établies le
+  27/11/2026, à valider**. Textes en paragraphes numérotés ; la question 22
+  renvoie au « paragraph 3 » (le sujet disait « line 6 »).
 
 ### Méthode de transcription (valable pour tous les concours)
 
@@ -343,6 +442,24 @@ Note technique : la table `epreuves` utilise **`ordre_affichage`**, pas `ordre`.
   les déploie pas.
 - **Un CSV sans BOM UTF-8 est lu en Latin-1 par SheetJS** : accents abîmés à
   l'import (« RÃ©soudre »). Les XLSX ne sont pas touchés. Non corrigé.
+- **JSX : l'espace en bord de ligne disparaît.** « seuls les{" "}↵{n} premiers »
+  s'affichait « 8premiers » ; un texte qui suit une expression à la ligne perd
+  aussi son espace (« ensemble.Tu »). Écrire une phrase qui mêle texte et
+  valeurs dans **une seule chaîne** (gabarit `` `…${n}…` ``) et la vérifier à
+  l'écran.
+- **Turbopack garde en cache les routes d'aperçu supprimées** (`.next/dev`) :
+  `next dev` plante ensuite (« Failed to write app endpoint /auth/zz-… »).
+  Supprimer `.next/dev` avant de relancer.
+- **En session cloud, `next build` échoue parfois sur `next/font/google`**
+  (« queries have exactly one entry ») : c'est le téléchargement de la police ;
+  relancer le build.
+- **Modules purs de `src/lib`** : un import de valeur entre deux modules avec
+  l'extension `.ts` casse `tsc`, sans extension il casse `node --test`. Mettre
+  la logique pure partagée dans le même module (ex. `PROGRAMME` dans
+  `bilan-cb.ts`), ou ne s'importer qu'en `import type`.
+- **Fichiers volumineux venant du navigateur** (photos) : jamais par une Server
+  Action (4,5 Mo maximum sur Vercel) — URL de dépôt signée à usage unique,
+  vérifiée côté serveur avant et après.
 
 ---
 
@@ -351,9 +468,17 @@ Note technique : la table `epreuves` utilise **`ordre_affichage`**, pas `ordre`.
 - **Documenter par écrit les droits de reproduction** obtenus auprès des
   concours (Puissance Alpha et Avenir au minimum) **avant toute publication
   publique** de leurs questions — §8.9 des specs du socle.
-- **Copie corrigée en ligne** : afficher l'erreur commise propre à la réponse
-  cochée (`reponses_possibles.retroaction`), comme le plan du bilan ; elle ne
-  montre aujourd'hui que la correction générale.
+- **Concours blancs ingénieurs de Noël — à valider par la responsable** : clés
+  d'anglais Puissance Alpha et de maths Puissance Alpha (ex. 13 à 16), réponses
+  attendues de la spécialité GEIPI, recorrection éventuelle de l'anglais
+  Advance, « No correct answer » en d) aux questions 56, 57, 59, 60 d'Advance ;
+  test de la photo depuis un vrai téléphone (GEIPI).
+- **Copies restées « en cours »** : un élève qui ferme l'onglet avant
+  l'échéance et ne revient jamais laisse une copie « en cours », que le bilan
+  compte absente alors qu'elle porte des réponses. À ramasser à la génération
+  des bilans (proposé, non fait).
+- **Colonne « À reprendre » du tableau du bilan** : libellés propres à chaque
+  concours ; passer aux chapitres du programme si la responsable le souhaite.
 - **Bilan de Beatriz (Noël)** : son « En quelques mots » enregistré suit
   l'ancienne logique ; le vider pour qu'il se régénère.
 - **Vérifier en relecture** toutes les réponses déterminées automatiquement, en
