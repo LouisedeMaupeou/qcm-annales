@@ -6,7 +6,7 @@ import { orauxDuBilan, type SectionOrauxBilan } from "@/lib/oraux-donnees";
 import {
   grouperChapitresParEpreuve,
   classerChapitres,
-  planDeTravail,
+  planParMatiere,
   enQuelquesMots,
   forcesEtAmeliorations,
   pointsDeLEpreuve,
@@ -292,13 +292,18 @@ export async function assemblerBilan(
     colonne.forcesPoints = forces;
     colonne.ameliorationsPoints = ameliorations;
   }
-  // Le plan suit le tableau : mêmes intitulés, même ordre, une section par
-  // épreuve composée.
+  // Le plan suit le tableau : mêmes intitulés, même ordre. Une section par
+  // matière ; une matière composée sur plusieurs concours (ingénieurs) est
+  // regroupée par chapitre du programme, une matière d'une seule épreuve
+  // (commerce) garde sa section d'épreuve.
   const intitule = new Map(colonnes.map((c) => [c.epreuveCbId, `${c.concours} — ${c.matiere}`]));
   const rangColonne = new Map(colonnes.map((c, i) => [intitule.get(c.epreuveCbId)!, i]));
-  const plan = planDeTravail(
+  const rangSection = (e: PlanEpreuve) =>
+    Math.min(...(e.epreuvesSources ?? [e.epreuve]).map((x) => rangColonne.get(x) ?? 99));
+  const plan = planParMatiere(
     analysees.map((r) => ({ ...r, epreuve: intitule.get(r.epreuveCbId) ?? r.epreuve })),
-  ).sort((a, b) => (rangColonne.get(a.epreuve) ?? 99) - (rangColonne.get(b.epreuve) ?? 99));
+    (e) => rangColonne.get(e) ?? 99,
+  ).sort((a, b) => rangSection(a) - rangSection(b));
 
   const prioritesCalculees = prioriser(classes);
 

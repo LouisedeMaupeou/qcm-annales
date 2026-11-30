@@ -461,6 +461,11 @@ export function erreurCommise(retour: string | null): string | null {
 
 export type FauteDetaillee = {
   numero: number;
+  /**
+   * Concours de la faute, quand le plan regroupe plusieurs épreuves d'une
+   * matière : « Avenir, question 12 ». Nul dans un plan d'une seule épreuve.
+   */
+  source?: string | null;
   /** Chapitre de la faute, quand le point regroupe tout un domaine (langues). */
   chapitre: string | null;
   notion: string | null;
@@ -474,6 +479,8 @@ export type PointDuPlan = {
   libelle: string;
   domaine: string;
   fautes: number;
+  /** Plan par matière : gravité du chapitre et concours où sont les fautes. */
+  precision?: string | null;
   /** Au plus `FAUTES_DETAILLEES_MAX`, de chapitres et de notions différents d'abord. */
   detail: FauteDetaillee[];
   /** Fautes non détaillées ici, à retrouver dans la copie corrigée. */
@@ -488,6 +495,8 @@ export type PointDuPlan = {
 
 export type PlanEpreuve = {
   epreuve: string;
+  /** Plan par matière : les épreuves regroupées, pour ranger la section. */
+  epreuvesSources?: string[];
   /**
    * `a_reprendre` : les points faux plus de deux fois. `a_surveiller` : aucun
    * ne l'est, mais l'épreuve a des fautes — ses thèmes fautifs les plus
@@ -643,4 +652,219 @@ export function constatsEpreuve(e: PlanEpreuve): string[] {
   }
   if (beaucoupSansReponse) constats.push(sansReponse.charAt(0).toUpperCase() + sansReponse.slice(1));
   return constats;
+}
+
+// ---------------------------------------------------------------------------
+// Plan de travail par matière (retour de test de Noël 2026, ingénieurs)
+// ---------------------------------------------------------------------------
+
+/**
+ * Les chapitres du programme de terminale, et leur gravité, pour le plan de
+ * travail par matière du bilan (retour de test de Noël 2026, ingénieurs).
+ *
+ * Chaque concours nomme ses chapitres à sa façon : « Mouvement circulaire »
+ * (Avenir), « Dynamique » ou « Chute de bouée » (Puissance Alpha),
+ * « Mouvement parabolique » (GEIPI) sont un seul chapitre de terminale, la
+ * mécanique de Newton. Le plan les regroupe, tous concours confondus, pour
+ * montrer à l'élève où il perd vraiment des points.
+ *
+ * Gravité, validée avec la responsable le 30/11/2026 :
+ * - socle (×3) : ce qui sert partout — une faute de calcul ou de grammaire se
+ *   paie dans tous les chapitres ;
+ * - cœur (×2) : les chapitres qui font l'essentiel des sujets ;
+ * - complément (×1) : moins présent, ou réservé à une option.
+ * Un libellé inconnu reste un chapitre à part, compté « cœur ».
+
+ */
+
+export type Gravite = "socle" | "coeur" | "complement";
+
+export const POIDS_GRAVITE: Record<Gravite, number> = { socle: 3, coeur: 2, complement: 1 };
+
+export const LIBELLE_GRAVITE: Record<Gravite, string> = {
+  socle: "Socle",
+  coeur: "Cœur de terminale",
+  complement: "Complément",
+};
+
+/** Code matière de l'identifiant d'épreuve → nom de la matière. */
+const MATIERES: Record<string, string> = {
+  MAT: "Mathématiques",
+  PHY: "Physique-Chimie",
+  ANG: "Anglais",
+};
+
+export function nomMatiere(code: string): string {
+  return MATIERES[code.trim().toUpperCase()] ?? code;
+}
+
+type Chapitre = { libelle: string; gravite: Gravite; alias: string[] };
+
+const PROGRAMME: Record<string, Chapitre[]> = {
+  MAT: [
+    { libelle: "Calcul et équations", gravite: "socle", alias: ["Calcul", "Calcul algébrique", "Équations", "Puissances", "Valeur absolue et racines", "Systèmes"] },
+    { libelle: "Suites", gravite: "coeur", alias: ["Suites"] },
+    { libelle: "Limites", gravite: "coeur", alias: ["Limites"] },
+    { libelle: "Dérivation et convexité", gravite: "coeur", alias: ["Dérivation", "Convexité", "Lecture graphique"] },
+    { libelle: "Fonctions exp et ln", gravite: "coeur", alias: ["Fonctions", "Exponentielle", "Logarithme", "Exponentielle et inéquations"] },
+    { libelle: "Probabilités et dénombrement", gravite: "coeur", alias: ["Probabilités", "Dénombrement"] },
+    { libelle: "Complexes (maths expertes)", gravite: "complement", alias: ["Complexes", "Géométrie complexe"] },
+    { libelle: "Logique et algorithmique", gravite: "complement", alias: ["Logique", "Logique et équations", "Algorithme"] },
+    { libelle: "Équations différentielles", gravite: "complement", alias: ["Équations différentielles"] },
+  ],
+  PHY: [
+    { libelle: "Mécanique : mouvement et lois de Newton", gravite: "coeur", alias: ["Mouvement circulaire", "Mouvement balistique", "Mouvement parabolique", "Satellites et mécanique", "Dynamique", "Chute de bouée"] },
+    { libelle: "Acide-base et titrages", gravite: "coeur", alias: ["Titrage acide-base", "Dosage acide faible", "Acide fort"] },
+    { libelle: "Ondes", gravite: "coeur", alias: ["Ondes sonores", "Niveau sonore", "Ondes de surface", "Diffraction laser", "Interférences acoustiques"] },
+    { libelle: "Radioactivité", gravite: "complement", alias: ["Radioactivité"] },
+    { libelle: "Circuit RC", gravite: "complement", alias: ["Circuit RC"] },
+  ],
+  ANG: [
+    { libelle: "Grammaire", gravite: "socle", alias: ["Grammar & usage", "Grammaire"] },
+    { libelle: "Compréhension écrite", gravite: "coeur", alias: ["Reading comprehension", "Compréhension écrite"] },
+    { libelle: "Vocabulaire", gravite: "complement", alias: ["Vocabulary & collocations", "Vocabulaire"] },
+  ],
+};
+
+const cle = (texte: string) =>
+  texte
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
+const INDEX = new Map<string, Map<string, Chapitre>>(
+  Object.entries(PROGRAMME).map(([code, chapitres]) => [
+    code,
+    new Map(chapitres.flatMap((c) => [c.libelle, ...c.alias].map((a) => [cle(a), c] as const))),
+  ]),
+);
+
+/** Le chapitre du programme d'un libellé de concours, et sa gravité. */
+export function chapitreDuProgramme(
+  codeMatiere: string,
+  libelleConcours: string,
+): { libelle: string; gravite: Gravite } {
+  const trouve = INDEX.get(codeMatiere.trim().toUpperCase())?.get(cle(libelleConcours));
+  return trouve
+    ? { libelle: trouve.libelle, gravite: trouve.gravite }
+    : { libelle: libelleConcours, gravite: "coeur" };
+}
+
+
+/** Clé d'une faute dans un plan : une même question numérotée existe dans chaque épreuve. */
+export const cleFaute = (f: FauteDetaillee) => `${f.source ?? ""}#${f.numero}`;
+
+const concoursDe = (epreuve: string) => epreuve.split(" — ")[0].trim();
+
+/**
+ * Le plan de travail, une section par matière.
+ *
+ * Une matière composée sur une seule épreuve (commerce : SÉSAME) garde le plan
+ * par épreuve, inchangé. Composée sur plusieurs concours (ingénieurs : maths
+ * Avenir, Advance, Puissance Alpha, GEIPI), elle est regroupée par chapitre du
+ * programme de terminale — « Mouvement circulaire », « Dynamique » et
+ * « Chute de bouée » sont un seul chapitre — et classée par fautes × gravité :
+ * une faute de calcul ou de grammaire (socle) pèse plus qu'une faute sur une
+ * option. Les trois premiers chapitres sont illustrés, les autres nommés.
+ */
+export function planParMatiere(
+  reponses: ReponseAnalysee[],
+  /** Rang d'une épreuve dans le tableau : les concours d'une section suivent cet ordre. */
+  rangEpreuve: (epreuve: string) => number = () => 0,
+): PlanEpreuve[] {
+  const parMatiere = new Map<string, ReponseAnalysee[]>();
+  for (const r of reponses) {
+    const code = r.matiere.trim().toUpperCase();
+    parMatiere.set(code, [...(parMatiere.get(code) ?? []), r]);
+  }
+
+  const plans: PlanEpreuve[] = [];
+  for (const [code, siennes] of parMatiere) {
+    const epreuves = [...new Set(siennes.map((r) => r.epreuve))].sort(
+      (a, b) => rangEpreuve(a) - rangEpreuve(b),
+    );
+    if (epreuves.length < 2) {
+      plans.push(...planDeTravail(siennes));
+      continue;
+    }
+
+    const parChapitre = new Map<string, { gravite: Gravite; fautes: ReponseAnalysee[] }>();
+    for (const r of siennes) {
+      if (r.statut !== "incorrecte") continue;
+      const { libelle, gravite } = chapitreDuProgramme(code, r.domaine);
+      const c = parChapitre.get(libelle) ?? { gravite, fautes: [] };
+      c.fautes.push(r);
+      parChapitre.set(libelle, c);
+    }
+
+    const points: PointDuPlan[] = [...parChapitre.entries()]
+      .map(([libelle, { gravite, fautes }]) => ({ libelle, gravite, fautes }))
+      .sort(
+        (a, b) =>
+          b.fautes.length * POIDS_GRAVITE[b.gravite] - a.fautes.length * POIDS_GRAVITE[a.gravite] ||
+          b.fautes.length - a.fautes.length ||
+          a.libelle.localeCompare(b.libelle, "fr"),
+      )
+      .map(({ libelle, gravite, fautes }) => {
+        const triees = [...fautes].sort(
+          (a, b) => a.epreuve.localeCompare(b.epreuve, "fr") || a.numero - b.numero,
+        );
+        // Varier les exemples : un concours, puis une notion, pas encore vus.
+        const retenues: ReponseAnalysee[] = [];
+        const concoursVus = new Set<string>();
+        const notionsVues = new Set<string>();
+        const notion = (f: ReponseAnalysee) => f.chapitre ?? f.notion ?? `#${f.epreuve}#${f.numero}`;
+        for (const accepte of [
+          (f: ReponseAnalysee) => !concoursVus.has(f.epreuve) && !notionsVues.has(notion(f)),
+          (f: ReponseAnalysee) => !notionsVues.has(notion(f)),
+          () => true,
+        ]) {
+          for (const f of triees) {
+            if (retenues.length >= FAUTES_DETAILLEES_MAX) break;
+            if (retenues.includes(f) || !accepte(f)) continue;
+            retenues.push(f);
+            concoursVus.add(f.epreuve);
+            notionsVues.add(notion(f));
+          }
+        }
+        const detailler = (f: ReponseAnalysee): FauteDetaillee => ({
+          numero: f.numero,
+          source: concoursDe(f.epreuve),
+          chapitre: f.chapitre,
+          notion: f.notion,
+          erreur: erreurCommise(f.retourReponse),
+          amelioration: f.travail,
+          methode: f.methode,
+        });
+        const concours = epreuves
+          .filter((e) => triees.some((f) => f.epreuve === e))
+          .map(concoursDe);
+        return {
+          libelle,
+          domaine: libelle,
+          fautes: fautes.length,
+          precision: `${LIBELLE_GRAVITE[gravite]} · ${concours.join(", ")}`,
+          detail: triees.filter((f) => retenues.includes(f)).map(detailler),
+          autres: fautes.length - retenues.length,
+          toutes: triees.map(detailler),
+        };
+      });
+
+    const compte = (statut: ReponseAnalysee["statut"]) =>
+      siennes.filter((r) => r.statut === statut).length;
+    plans.push({
+      epreuve: `${nomMatiere(code)} — ${epreuves.map(concoursDe).join(", ")}`,
+      epreuvesSources: epreuves,
+      nature: points.some((p) => p.fautes > SEUIL_AMELIORATION) ? "a_reprendre" : "a_surveiller",
+      points: points.slice(0, POINTS_DU_PLAN_MAX),
+      autresPoints: points.slice(POINTS_DU_PLAN_MAX),
+      posees: siennes.length,
+      justes: compte("correcte"),
+      fausses: compte("incorrecte"),
+      abstentions: compte("abstention"),
+    });
+  }
+  return plans;
 }

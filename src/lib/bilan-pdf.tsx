@@ -10,7 +10,7 @@ import {
   View,
   renderToBuffer,
 } from "@react-pdf/renderer";
-import { constatsEpreuve, type PointAnalyse } from "@/lib/bilan-cb";
+import { cleFaute, constatsEpreuve, type PointAnalyse } from "@/lib/bilan-cb";
 import type { BilanAssemble, ColonneBilan } from "@/lib/bilans-generation";
 
 /**
@@ -429,8 +429,11 @@ function PointDuPlanPdf({
             {p.fautes} faute{p.fautes > 1 ? "s" : ""}
           </Text>
         </View>
+        {p.precision && (
+          <Text style={[s.petit, { marginLeft: 22, marginBottom: 1 }]}>{pourPdf(p.precision)}</Text>
+        )}
         {p.detail.map((f) => (
-          <Exemple key={f.numero} f={f} />
+          <Exemple key={cleFaute(f)} f={f} />
         ))}
         {p.autres > 0 && (
           <Text style={[s.petit, { marginTop: 4 }]}>
@@ -449,7 +452,9 @@ function Exemple({ f }: { f: Point["detail"][number] }) {
   return (
     <View style={{ marginTop: 5, paddingTop: 5, borderTopWidth: 0.5, borderTopColor: C.ligne }}>
       <Text style={{ fontSize: 8, color: C.pale, marginBottom: 1 }}>
-        <Text style={{ color: C.encre, fontWeight: 700 }}>Question {f.numero}</Text>
+        <Text style={{ color: C.encre, fontWeight: 700 }}>
+          {f.source ? `${pourPdf(f.source)}, question ${f.numero}` : `Question ${f.numero}`}
+        </Text>
         {f.chapitre ? ` · ${pourPdf(f.chapitre)}` : ""}
         {f.notion ? ` · ${pourPdf(f.notion)}` : ""}
       </Text>
@@ -496,8 +501,8 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
             <View break>
               <Text style={[s.titreSection, { fontSize: 14, marginTop: 24 }]}>Ton plan de travail</Text>
               <Text style={s.intro}>
-                Pour chaque épreuve, tes points à reprendre les plus fréquents, avec des exemples tirés de tes
-                copies : la notion, l&apos;erreur commise, et comment ne plus la refaire. Toutes tes fautes sont
+                Pour chaque matière, tes points à reprendre en priorité (les plus fautifs, selon leur poids au
+                programme), avec des exemples tirés de tes copies : la notion, l&apos;erreur commise, et comment ne plus la refaire. Toutes tes fautes sont
                 détaillées dans ton bilan en ligne et tes copies corrigées.
               </Text>
               {bilan.plan.map((e) => (

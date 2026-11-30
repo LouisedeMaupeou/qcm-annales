@@ -1,5 +1,5 @@
 import localFont from "next/font/local";
-import { constatsEpreuve, type PointAnalyse } from "@/lib/bilan-cb";
+import { cleFaute, constatsEpreuve, type PointAnalyse } from "@/lib/bilan-cb";
 import type { BilanAssemble } from "@/lib/bilans-generation";
 
 /**
@@ -329,8 +329,8 @@ function PlanDeTravail({ plan }: { plan: BilanAssemble["plan"] }) {
       <div>
         <h2 className="text-lg font-extrabold text-encre">Ton plan de travail</h2>
         <p className="text-[0.9rem] opacity-75">
-          Pour chaque épreuve, tes points à reprendre les plus fréquents, avec des exemples tirés
-          de tes copies : la notion, l&apos;erreur commise, et comment ne plus la refaire. Déplie
+          Pour chaque matière, tes points à reprendre en priorité (les plus fautifs, selon leur
+          poids au programme), avec des exemples tirés de tes copies : la notion, l&apos;erreur commise, et comment ne plus la refaire. Déplie
           un point pour voir toutes tes fautes.
         </p>
       </div>
@@ -394,8 +394,8 @@ function PointDuPlanVue({
   surveiller?: boolean;
 }) {
   const exemples = tout ? p.toutes : p.detail;
-  const montres = new Set(exemples.map((f) => f.numero));
-  const reste = p.toutes.filter((f) => !montres.has(f.numero));
+  const montres = new Set(exemples.map(cleFaute));
+  const reste = p.toutes.filter((f) => !montres.has(cleFaute(f)));
   return (
     <div className="rounded-carte border border-ligne bg-white p-4">
       <div className="flex items-center gap-2.5">
@@ -420,6 +420,7 @@ function PointDuPlanVue({
           {p.fautes} faute{p.fautes > 1 ? "s" : ""}
         </span>
       </div>
+      {p.precision && <p className="mt-1 ml-8 text-[0.8rem] opacity-70">{p.precision}</p>}
       <ListeFautes fautes={exemples} />
       {reste.length > 0 && (
         <details className="mt-3">
@@ -440,9 +441,11 @@ function ListeFautes({ fautes }: { fautes: PointPlan["toutes"] }) {
   return (
     <ul className="text-[0.88rem]">
       {fautes.map((f) => (
-        <li key={f.numero} className="mt-3 border-t border-ligne pt-3">
+        <li key={cleFaute(f)} className="mt-3 border-t border-ligne pt-3">
           <p className="mb-1 text-[0.8rem] opacity-70">
-            <span className="font-bold text-encre opacity-100">Question {f.numero}</span>
+            <span className="font-bold text-encre opacity-100">
+              {f.source ? `${f.source}, question ${f.numero}` : `Question ${f.numero}`}
+            </span>
             {f.chapitre && <> · {f.chapitre}</>}
             {f.notion && <> · {f.notion}</>}
           </p>
