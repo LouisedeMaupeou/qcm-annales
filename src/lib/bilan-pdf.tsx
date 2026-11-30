@@ -58,8 +58,11 @@ const C = {
   pale: "#8592A3",
   ligne: "#E2E8F3",
   doux: "#F1F5FD",
-  primaire: "#2563EB",
-  primaireFonce: "#1B4FC4",
+  // Bleu nuit, plus sobre que le bleu de l'application (retour de la
+  // responsable : « moins électrique, moins enfantin ») — c'est un document
+  // envoyé aux familles.
+  primaire: "#2B4A7A",
+  primaireFonce: "#1F3A63",
   positif: "#15713C",
   positifDoux: "#E6F2EA",
   negatif: "#C43D2F",
@@ -80,15 +83,15 @@ const s = StyleSheet.create({
   },
   corps: { paddingHorizontal: 32 },
   bandeau: {
-    backgroundColor: C.primaire,
+    backgroundColor: C.primaireFonce,
     paddingHorizontal: 32,
     paddingTop: 26,
     paddingBottom: 20,
     marginBottom: 18,
   },
-  bandeauSur: { color: "#C7D7FB", fontSize: 8, fontWeight: 500, letterSpacing: 1.2, textTransform: "uppercase" },
-  bandeauNom: { color: "#FFFFFF", fontSize: 22, fontWeight: 800, marginTop: 4, lineHeight: 1.2 },
-  bandeauSous: { color: "#E3EBFD", fontSize: 10, marginTop: 4 },
+  bandeauSur: { color: "#B9C6DA", fontSize: 8, fontWeight: 500, letterSpacing: 1.2, textTransform: "uppercase" },
+  bandeauNom: { color: "#FFFFFF", fontSize: 20, fontWeight: 700, marginTop: 4, lineHeight: 1.2 },
+  bandeauSous: { color: "#DCE4EF", fontSize: 10, marginTop: 4 },
   titreSection: { fontSize: 11, fontWeight: 800, color: C.encre, marginBottom: 8, marginTop: 6 },
   intro: { fontSize: 8.5, color: C.pale, marginBottom: 10 },
   encadre: {
@@ -107,7 +110,7 @@ const s = StyleSheet.create({
     textTransform: "uppercase",
     marginBottom: 4,
   },
-  carte: { borderWidth: 1, borderColor: C.ligne, borderRadius: 8, padding: 10, marginBottom: 8 },
+  carte: { borderWidth: 1, borderColor: C.ligne, borderRadius: 4, padding: 10, marginBottom: 8 },
   ligne: { flexDirection: "row" },
   pastille: { borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2, fontSize: 8, fontWeight: 700 },
   gras: { fontWeight: 700, color: C.encre },
@@ -544,8 +547,10 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
                   ? ` — note globale ${virgule(bilan.oraux.noteGlobale, "/20")}`
                   : ""}
               </Text>
+              {/* Damier : les oraux deux par deux (retour de la responsable). */}
+              <View style={[s.ligne, { flexWrap: "wrap", justifyContent: "space-between" }]}>
               {bilan.oraux.oraux.map((o) => (
-                <View key={o.nom} style={s.carte} wrap={false}>
+                <View key={o.nom} style={[s.carte, { width: "49%" }]} wrap={false}>
                   <View style={[s.ligne, { justifyContent: "space-between", alignItems: "flex-end" }]}>
                     <Text style={{ fontSize: 10, fontWeight: 700, color: C.encre, flex: 1 }}>
                       {o.nom}
@@ -568,7 +573,7 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
                         {o.criteres.map((critere) => (
                           <View
                             key={critere.libelle}
-                            style={[s.ligne, { width: "50%", paddingRight: 10, marginBottom: 2, alignItems: "center" }]}
+                            style={[s.ligne, { width: "100%", marginBottom: 2, alignItems: "center" }]}
                           >
                             <Text style={{ flex: 1, fontSize: 8 }}>{critere.libelle}</Text>
                             <View style={{ width: 40, height: 4, backgroundColor: C.doux, borderRadius: 2, marginRight: 4 }}>
@@ -598,6 +603,7 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
                   )}
                 </View>
               ))}
+              </View>
             </View>
           )}
 

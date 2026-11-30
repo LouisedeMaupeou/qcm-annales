@@ -37,11 +37,13 @@ const couleurNote = (n: number | null) =>
 export function BilanV10({ bilan }: { bilan: BilanAssemble }) {
   return (
     <article className={`bilan-v10 space-y-8 ${rubik.className}`}>
-      <header className="rounded-carte bg-primaire px-6 py-6 text-white">
+      {/* Bleu nuit, plus sobre que le bleu de l'application : c'est un
+          document envoyé aux familles (retour de la responsable). */}
+      <header className="rounded-[8px] bg-[#1F3A63] px-6 py-6 text-white">
         <p className="text-[0.72rem] font-medium tracking-[.14em] uppercase opacity-75">
           Bilan des concours blancs
         </p>
-        <h1 className="text-[clamp(1.6rem,4vw,2.2rem)] font-extrabold text-white">
+        <h1 className="text-[clamp(1.5rem,4vw,2rem)] font-bold text-white">
           {bilan.eleve.prenom} {bilan.eleve.nom}
         </h1>
         <p className="opacity-90">
@@ -50,8 +52,8 @@ export function BilanV10({ bilan }: { bilan: BilanAssemble }) {
         </p>
       </header>
 
-      <section className="rounded-carte border-l-4 border-primaire bg-fond-doux p-5">
-        <h2 className="mb-1.5 text-[0.75rem] font-bold tracking-[.1em] text-primaire-fonce uppercase">
+      <section className="rounded-[8px] border-l-4 border-[#2B4A7A] bg-fond-doux p-5">
+        <h2 className="mb-1.5 text-[0.75rem] font-bold tracking-[.1em] text-[#1F3A63] uppercase">
           En quelques mots
         </h2>
         <p className="whitespace-pre-line text-encre">{bilan.enQuelquesMots}</p>
@@ -225,7 +227,7 @@ function SectionOraux({ oraux }: { oraux: BilanAssemble["oraux"] }) {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-sm font-extrabold tracking-[.08em] text-primaire-fonce uppercase">
+        <h2 className="text-sm font-extrabold tracking-[.08em] text-[#1F3A63] uppercase">
           Oraux blancs
         </h2>
         {oraux.noteGlobale !== null && oraux.complet && (
@@ -243,8 +245,10 @@ function SectionOraux({ oraux }: { oraux: BilanAssemble["oraux"] }) {
         )}
       </div>
 
+      {/* Damier : les oraux deux par deux (retour de la responsable). */}
+      <div className="grid gap-4 md:grid-cols-2">
       {oraux.oraux.map((o) => (
-        <article key={o.nom} className="rounded-carte border border-ligne p-5">
+        <article key={o.nom} className="rounded-[8px] border border-ligne p-5">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
             <h3 className="font-extrabold text-encre">
               {o.nom}
@@ -298,6 +302,7 @@ function SectionOraux({ oraux }: { oraux: BilanAssemble["oraux"] }) {
           )}
         </article>
       ))}
+      </div>
     </section>
   );
 }
