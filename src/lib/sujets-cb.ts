@@ -1,7 +1,8 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { libelleEpreuveImportee } from "@/lib/epreuves-cb";
+import { decoderEpreuveId, libelleEpreuveImportee } from "@/lib/epreuves-cb";
+import { matiereAutorisee, type Portee } from "@/lib/equipe";
 import { listerEpreuvesImportees, type EpreuveImportee } from "@/lib/epreuves-importees";
 import { urlSigneeFigure, urlsSigneesFigures } from "@/lib/images-questions";
 import type { QuestionEditable } from "@/lib/modifications-question";
@@ -133,6 +134,20 @@ export type QuestionDuSujet = QuestionEditable & {
     copiesRecorrigees: number | null;
   }[];
 };
+
+/**
+ * Un professeur ne touche qu'aux questions de sa matière. La matière se lit
+ * sur les épreuves qui utilisent la question, à défaut sur son identifiant
+ * d'épreuve.
+ */
+export function questionAutorisee(portee: Portee, q: QuestionDuSujet): boolean {
+  if (portee.matieres === null) return true;
+  const matieres = [
+    ...q.epreuves.map((e) => e.matiere),
+    ...(q.epreuveIdExterne ? [decoderEpreuveId(q.epreuveIdExterne)?.matiere ?? ""] : []),
+  ].filter(Boolean);
+  return matieres.some((m) => matiereAutorisee(portee, m));
+}
 
 export async function chargerQuestionSujet(id: string): Promise<QuestionDuSujet | null> {
   const admin = createAdminClient();

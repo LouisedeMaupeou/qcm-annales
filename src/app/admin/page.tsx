@@ -1,9 +1,17 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { exigerStaff } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminAccueil() {
+  // Les rôles à cohortes n'ont rien à faire des compteurs de la banque
+  // d'annales : on les envoie là où ils travaillent.
+  const { role } = await exigerStaff();
+  if (role === "jury_oral") redirect("/admin/oraux");
+  if (role === "professeur" || role === "coordinateur") redirect("/admin/prepa");
+
   const supabase = await createClient();
 
   const [annales, questions, relecture, signalements] = await Promise.all([
@@ -52,6 +60,13 @@ export default async function AdminAccueil() {
           titre="Relecture"
           texte="Questions sous le seuil de confiance et questions signalées par les élèves."
         />
+        {role !== "contributeur" && (
+          <Carte
+            href="/admin/comptes"
+            titre="Comptes"
+            texte="L'équipe : inviter une personne, lui donner un rôle, ses cohortes et sa matière."
+          />
+        )}
         <Carte
           href="/admin/sujets"
           titre="Sujets"

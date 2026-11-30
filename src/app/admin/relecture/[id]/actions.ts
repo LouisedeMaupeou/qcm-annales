@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { exigerStaff } from "@/lib/admin";
+import { exigerContenu } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type EtatRelecture = { message?: string };
@@ -38,7 +38,7 @@ export async function deciderRelecture(
   _precedent: EtatRelecture,
   donnees: FormData,
 ): Promise<EtatRelecture> {
-  const { userId } = await exigerStaff();
+  const { userId } = await exigerContenu();
 
   const ids = donnees.getAll("propositionId").map(String);
   const analyse = schema.safeParse({

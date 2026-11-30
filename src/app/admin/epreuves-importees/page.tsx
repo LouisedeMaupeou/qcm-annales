@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { exigerStaff } from "@/lib/admin";
+import { exigerContenu } from "@/lib/admin";
 import { libelleEpreuveImportee } from "@/lib/epreuves-cb";
 import { listerEpreuvesImportees } from "@/lib/epreuves-importees";
 
@@ -26,7 +26,7 @@ const jour = (iso: string) =>
     : "—";
 
 export default async function EpreuvesImportees() {
-  await exigerStaff();
+  await exigerContenu();
   const epreuves = await listerEpreuvesImportees();
 
   const total = epreuves.reduce((s, e) => s + e.total, 0);

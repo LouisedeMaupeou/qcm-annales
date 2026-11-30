@@ -1,3 +1,4 @@
+import { filtrerEleves } from "@/lib/portee-eleves";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigerOraux } from "@/lib/admin";
@@ -22,13 +23,13 @@ export default async function ElevesDesOraux({
 }: {
   params: Promise<{ sessionId: string }>;
 }) {
-  await exigerOraux();
+  const portee = await exigerOraux();
   const { sessionId } = await params;
 
   const session = (await listerSessionsOrales()).find((s) => s.id === sessionId);
   if (!session) notFound();
 
-  const eleves = await elevesDeLaSession(sessionId);
+  const eleves = await filtrerEleves(portee, await elevesDeLaSession(sessionId), (e) => e.id);
 
   return (
     <>

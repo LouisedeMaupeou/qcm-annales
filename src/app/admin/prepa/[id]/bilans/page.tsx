@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { exigerPrepa } from "@/lib/admin";
+import { exigerLectureBilans } from "@/lib/admin";
+import { cohorteAutorisee } from "@/lib/equipe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { bilansDeLaCohorte, chargerMembres } from "@/lib/cohortes";
 
@@ -28,8 +29,9 @@ export default async function BilansDeLaCohorte({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await exigerPrepa();
+  const portee = await exigerLectureBilans();
   const { id } = await params;
+  if (!cohorteAutorisee(portee, id)) notFound();
 
   const [{ data: cohorte }, membres, bilans] = await Promise.all([
     createAdminClient().from("cohortes").select("id, nom").eq("id", id).maybeSingle(),
@@ -47,7 +49,7 @@ export default async function BilansDeLaCohorte({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href={`/admin/prepa/${id}`} className="hover:underline">
+        <Link href={portee.cohortes === null ? `/admin/prepa/${id}` : "/admin/prepa"} className="hover:underline">
           ← {cohorte.nom}
         </Link>
       </p>
@@ -67,12 +69,14 @@ export default async function BilansDeLaCohorte({
           <section key={sessionId} className="mb-10">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
               <h2 className="text-xl font-extrabold text-encre">{nom}</h2>
-              <Link
-                href={`/admin/prepa/sessions/${sessionId}/bilans`}
-                className="text-sm font-bold text-primaire"
-              >
-                Tous les bilans de la session →
-              </Link>
+              {portee.cohortes === null && (
+                <Link
+                  href={`/admin/prepa/sessions/${sessionId}/bilans`}
+                  className="text-sm font-bold text-primaire"
+                >
+                  Tous les bilans de la session →
+                </Link>
+              )}
             </div>
             <div className="overflow-x-auto rounded-carte border border-ligne">
               <table className="w-full border-collapse text-[0.9rem]">
@@ -120,7 +124,7 @@ export default async function BilansDeLaCohorte({
                                 href={`/admin/prepa/bilans/${b.id}`}
                                 className="rounded-full bg-primaire px-4 py-1.5 text-[0.85rem] font-bold text-white no-underline transition hover:bg-primaire-fonce"
                               >
-                                Voir / modifier
+                                {portee.role === "professeur" ? "Lire" : "Voir / modifier"}
                               </Link>
                               <a
                                 href={`/admin/prepa/bilans/${b.id}/pdf`}

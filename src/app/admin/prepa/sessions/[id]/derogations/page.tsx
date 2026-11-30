@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { exigerPrepa } from "@/lib/admin";
+import { exigerSuivi } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { accorderNouvelleTentative, retirerDerogation } from "./actions";
 import { BoutonConfirme, FormulaireDerogation } from "./formulaire";
@@ -17,7 +17,7 @@ const date = (iso: string | null) =>
  * fenêtre propre, réponses comptées, nouvelle tentative — élève par élève.
  */
 export default async function Derogations({ params }: { params: Promise<{ id: string }> }) {
-  await exigerPrepa();
+  const portee = await exigerSuivi();
   const { id } = await params;
   const admin = createAdminClient();
 
@@ -41,7 +41,10 @@ export default async function Derogations({ params }: { params: Promise<{ id: st
     cohortes: ((e.epreuve_cb_cohortes ?? []) as { cohorte_id: string }[]).map((c) => c.cohorte_id),
   }));
   const parEpreuve = new Map(epreuves.map((e) => [e.id, e]));
-  const cohorteIds = [...new Set(epreuves.flatMap((e) => e.cohortes))];
+  // Le coordinateur ne voit que ses cohortes.
+  const cohorteIds = [...new Set(epreuves.flatMap((e) => e.cohortes))].filter(
+    (c) => portee.cohortes === null || portee.cohortes.includes(c),
+  );
   const ids = epreuves.map((e) => e.id);
 
   const [{ data: eleves }, { data: derogations }, { data: copies }] = await Promise.all([
@@ -58,12 +61,15 @@ export default async function Derogations({ params }: { params: Promise<{ id: st
   const nomEleve = new Map(
     (eleves ?? []).map((u) => [u.id as string, `${u.prenom as string} ${u.nom as string}`]),
   );
-  const copiesRemises = (copies ?? []).filter((c) => c.statut !== "en_cours");
+  const derogationsVisibles = (derogations ?? []).filter((d) => nomEleve.has(d.user_id as string));
+  const copiesRemises = (copies ?? []).filter(
+    (c) => c.statut !== "en_cours" && nomEleve.has(c.user_id as string),
+  );
 
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href={`/admin/prepa/sessions/${id}`} className="hover:underline">
+        <Link href={portee.cohortes === null ? `/admin/prepa/sessions/${id}` : "/admin/prepa"} className="hover:underline">
           ← {session.nom as string}
         </Link>
       </p>
@@ -86,7 +92,7 @@ export default async function Derogations({ params }: { params: Promise<{ id: st
 
       <section className="mb-10">
         <h2 className="mb-3 text-lg font-extrabold text-encre">Dérogations accordées</h2>
-        {(derogations ?? []).length === 0 ? (
+        {derogationsVisibles.length === 0 ? (
           <p className="rounded-carte border border-dashed border-ligne p-6 text-center text-sm">
             Aucune dérogation dans cette session.
           </p>
@@ -106,7 +112,7 @@ export default async function Derogations({ params }: { params: Promise<{ id: st
                 </tr>
               </thead>
               <tbody>
-                {(derogations ?? []).map((d) => {
+                {derogationsVisibles.map((d) => {
                   const e = parEpreuve.get(d.epreuve_cb_id as string);
                   return (
                     <tr key={d.id as string} className="border-t border-ligne align-top">

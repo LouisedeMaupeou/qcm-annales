@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigerSujets } from "@/lib/admin";
+import { matiereAutorisee } from "@/lib/equipe";
 import { libelleEpreuveImportee } from "@/lib/epreuves-cb";
 import { chargerEpreuveImportee } from "@/lib/epreuves-importees";
 import { Apercu, Liste } from "./vues";
@@ -33,7 +34,7 @@ export default async function EpreuveDuSujet({
   params: Promise<{ epreuveId: string }>;
   searchParams: Promise<{ vue?: string }>;
 }) {
-  await exigerSujets();
+  const portee = await exigerSujets();
 
   const { epreuveId } = await params;
   const { vue: vueBrute } = await searchParams;
@@ -42,6 +43,7 @@ export default async function EpreuveDuSujet({
   const epreuve = await chargerEpreuveImportee(decodeURIComponent(epreuveId));
   if (!epreuve) notFound();
   const { entete, questions } = epreuve;
+  if (!matiereAutorisee(portee, entete.matiere)) notFound();
   const base = `/admin/sujets/${encodeURIComponent(entete.epreuveIdExterne)}`;
 
   return (

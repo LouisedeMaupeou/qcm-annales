@@ -1,3 +1,4 @@
+import { exigerEleve } from "@/lib/portee-eleves";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigerOraux } from "@/lib/admin";
@@ -12,8 +13,9 @@ export default async function Grille({
 }: {
   params: Promise<{ epreuveOraleId: string; userId: string }>;
 }) {
-  await exigerOraux();
+  const portee = await exigerOraux();
   const { epreuveOraleId, userId } = await params;
+  await exigerEleve(portee, userId);
 
   const evaluation = await chargerEvaluation(epreuveOraleId, userId);
   if (!evaluation) notFound();

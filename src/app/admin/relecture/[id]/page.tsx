@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { exigerStaff } from "@/lib/admin";
+import { exigerContenu } from "@/lib/admin";
 import { libelleEpreuveImportee } from "@/lib/epreuves-cb";
 import { formaterMath } from "@/lib/notation-math";
 import { urlSigneeFigure } from "@/lib/images-questions";
@@ -17,7 +17,7 @@ export default async function Relire({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  await exigerStaff();
+  await exigerContenu();
   const supabase = await createClient();
 
   const { data: question } = await supabase

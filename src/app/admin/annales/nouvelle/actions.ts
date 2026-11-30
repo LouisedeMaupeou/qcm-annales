@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { exigerStaff } from "@/lib/admin";
+import { exigerContenu } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type EtatNouvelleAnnale = { message?: string };
@@ -24,7 +24,7 @@ export async function creerAnnale(
   _precedent: EtatNouvelleAnnale,
   donnees: FormData,
 ): Promise<EtatNouvelleAnnale> {
-  await exigerStaff();
+  await exigerContenu();
 
   const analyse = schema.safeParse({
     concoursId: donnees.get("concoursId"),

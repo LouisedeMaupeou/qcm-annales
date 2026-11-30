@@ -32,6 +32,8 @@ export type ReponseACorriger = {
 
 export type CopieEnCorrection = {
   passageId: string;
+  /** L'élève : sert à n'afficher au coordinateur que ses cohortes. */
+  userId: string;
   eleve: string;
   epreuve: string;
   remisLe: string | null;
@@ -57,7 +59,7 @@ export async function chargerFileCorrection(): Promise<CopieEnCorrection[]> {
   const [{ data: passages }, { data: questions }] = await Promise.all([
     admin
       .from("passages")
-      .select("id, remis_at, epreuve_cb_id, users(nom, prenom), epreuves_cb(matiere, points_bonne, concours(nom))")
+      .select("id, user_id, remis_at, epreuve_cb_id, users(nom, prenom), epreuves_cb(matiere, points_bonne, concours(nom))")
       .in("id", passageIds),
     admin
       .from("questions")
@@ -102,6 +104,7 @@ export async function chargerFileCorrection(): Promise<CopieEnCorrection[]> {
     if (!copies.has(passage.id as string)) {
       copies.set(passage.id as string, {
         passageId: passage.id as string,
+        userId: passage.user_id as string,
         eleve,
         epreuve,
         remisLe: passage.remis_at as string | null,

@@ -1,3 +1,5 @@
+import { porteeDe, type RoleStaff } from "@/lib/admin";
+import { eleveAutorise } from "@/lib/portee-eleves";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -27,9 +29,11 @@ export async function GET(
     .select("role")
     .eq("id", user.id)
     .single();
-  if (profil?.role !== "admin" && profil?.role !== "responsable_prepa") {
+  const role = profil?.role as RoleStaff | undefined;
+  if (!role || !["admin", "responsable_prepa", "coordinateur", "professeur"].includes(role)) {
     return new NextResponse("Accès refusé", { status: 403 });
   }
+  const portee = await porteeDe(role, user.id);
 
   const admin = createAdminClient();
   const { data: ligne } = await admin
@@ -38,6 +42,10 @@ export async function GET(
     .eq("id", id)
     .maybeSingle();
   if (!ligne) return new NextResponse("Bilan introuvable", { status: 404 });
+  // Coordinateur et professeur : les élèves de leurs cohortes seulement.
+  if (!(await eleveAutorise(portee, ligne.user_id as string))) {
+    return new NextResponse("Bilan introuvable", { status: 404 });
+  }
 
   const bilan = await assemblerBilan(
     ligne.session_cb_id as string,

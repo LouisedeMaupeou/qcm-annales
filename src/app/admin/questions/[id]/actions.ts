@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { exigerStaff } from "@/lib/admin";
+import { exigerContenu } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type EtatQuestion = { message?: string; enregistre?: boolean };
@@ -31,7 +31,7 @@ export async function enregistrerQuestion(
   _precedent: EtatQuestion,
   donnees: FormData,
 ): Promise<EtatQuestion> {
-  await exigerStaff();
+  await exigerContenu();
 
   const ids = donnees.getAll("propositionId").map(String);
   const brut = {

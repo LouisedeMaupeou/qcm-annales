@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { exigerPrepa } from "@/lib/admin";
+import { exigerSuivi } from "@/lib/admin";
+import { eleveAutorise } from "@/lib/portee-eleves";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { corrigerPassage } from "@/lib/correction-cb-execution";
 import { instantDepuisHeureParis } from "@/lib/heure-paris";
@@ -32,9 +33,10 @@ export async function enregistrerDerogation(
   _precedent: EtatDerogation,
   donnees: FormData,
 ): Promise<EtatDerogation> {
-  await exigerPrepa();
+  const portee = await exigerSuivi();
   const sessionId = String(donnees.get("sessionId") ?? "");
   const userId = String(donnees.get("userId") ?? "");
+  if (userId && !(await eleveAutorise(portee, userId))) return { message: "Élève hors de tes cohortes." };
   const cible = String(donnees.get("epreuveId") ?? "");
   if (!userId) return { message: "Choisis un élève." };
   if (!cible) return { message: "Choisis une épreuve, ou toutes." };
@@ -94,7 +96,7 @@ export async function enregistrerDerogation(
 }
 
 export async function retirerDerogation(formulaire: FormData) {
-  await exigerPrepa();
+  const portee = await exigerSuivi();
   const sessionId = String(formulaire.get("sessionId") ?? "");
   const id = String(formulaire.get("derogationId") ?? "");
   const admin = createAdminClient();
@@ -103,7 +105,7 @@ export async function retirerDerogation(formulaire: FormData) {
     .select("user_id, epreuve_cb_id")
     .eq("id", id)
     .maybeSingle();
-  if (!ligne) return;
+  if (!ligne || !(await eleveAutorise(portee, ligne.user_id as string))) return;
   await admin.from("derogations_cb").delete().eq("id", id);
   await recorriger(ligne.user_id as string, [ligne.epreuve_cb_id as string]);
   revalidatePath(`/admin/prepa/sessions/${sessionId}/derogations`);
@@ -115,9 +117,10 @@ export async function retirerDerogation(formulaire: FormData) {
  * nombre de tentatives accordées.
  */
 export async function accorderNouvelleTentative(formulaire: FormData) {
-  await exigerPrepa();
+  const portee = await exigerSuivi();
   const sessionId = String(formulaire.get("sessionId") ?? "");
   const userId = String(formulaire.get("userId") ?? "");
+  if (!(await eleveAutorise(portee, userId))) return;
   const epreuveId = String(formulaire.get("epreuveId") ?? "");
   const admin = createAdminClient();
 

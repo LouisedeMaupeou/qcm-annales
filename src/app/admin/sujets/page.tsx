@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { exigerSujets } from "@/lib/admin";
+import { matiereAutorisee } from "@/lib/equipe";
 import { listerSujets, type EpreuveDuSujet } from "@/lib/sujets-cb";
 
 export const dynamic = "force-dynamic";
@@ -21,8 +22,13 @@ const STATUT_SESSION: Record<string, string> = {
 };
 
 export default async function Sujets() {
-  await exigerSujets();
-  const { sessions, horsSession } = await listerSujets();
+  const portee = await exigerSujets();
+  const tout = await listerSujets();
+  // Un professeur ne voit que sa matière.
+  const sessions = tout.sessions
+    .map((s) => ({ ...s, epreuves: s.epreuves.filter((e) => matiereAutorisee(portee, e.matiere)) }))
+    .filter((s) => portee.matieres === null || s.epreuves.length > 0);
+  const horsSession = tout.horsSession.filter((e) => matiereAutorisee(portee, e.matiere));
 
   return (
     <>

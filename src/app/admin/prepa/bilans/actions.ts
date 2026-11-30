@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { exigerPrepa } from "@/lib/admin";
+import { exigerPrepa, exigerSuivi } from "@/lib/admin";
+import type { Portee } from "@/lib/equipe";
+import { eleveAutorise } from "@/lib/portee-eleves";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { assemblerBilan, elevesDeLaSession } from "@/lib/bilans-generation";
 import { emailBilan, envoyerEmail } from "@/lib/emails";
@@ -93,13 +95,26 @@ async function journaliser(
  * Enregistre les textes relus. Les chiffres ne sont jamais écrits ici : ils
  * se recalculent depuis les copies (§5.4, « les chiffres sont calculés »).
  */
+/** Retoucher, valider ou envoyer un bilan : la responsable, ou le coordinateur de l'élève. */
+async function bilanDansLaPortee(portee: Portee, bilanId: string): Promise<boolean> {
+  if (portee.cohortes === null) return true;
+  const { data } = await createAdminClient()
+    .from("bilans")
+    .select("user_id")
+    .eq("id", bilanId)
+    .maybeSingle();
+  return Boolean(data) && (await eleveAutorise(portee, data!.user_id as string));
+}
+
 export async function enregistrerBilan(
   _precedent: EtatBilan,
   donnees: FormData,
 ): Promise<EtatBilan> {
-  const { userId } = await exigerPrepa();
+  const portee = await exigerSuivi();
+  const { userId } = portee;
 
   const bilanId = String(donnees.get("bilanId") ?? "");
+  if (!(await bilanDansLaPortee(portee, bilanId))) return { message: "Bilan hors de tes cohortes." };
   const admin = createAdminClient();
 
   const { data: avant } = await admin
@@ -189,8 +204,10 @@ export async function enregistrerBilan(
 }
 
 export async function validerBilan(formulaire: FormData) {
-  const { userId } = await exigerPrepa();
+  const portee = await exigerSuivi();
+  const { userId } = portee;
   const bilanId = String(formulaire.get("bilanId") ?? "");
+  if (!(await bilanDansLaPortee(portee, bilanId))) return;
 
   const admin = createAdminClient();
   await admin
@@ -210,8 +227,10 @@ export async function validerBilan(formulaire: FormData) {
  * les autres destinataires — mieux vaut un parent servi qu'aucun.
  */
 export async function envoyerBilan(formulaire: FormData) {
-  const { userId } = await exigerPrepa();
+  const portee = await exigerSuivi();
+  const { userId } = portee;
   const bilanId = String(formulaire.get("bilanId") ?? "");
+  if (!(await bilanDansLaPortee(portee, bilanId))) return;
   // Test, ou renvoi après correction : l'élève seul, sans le parent.
   const eleveSeulement = formulaire.get("eleveSeulement") === "oui";
 

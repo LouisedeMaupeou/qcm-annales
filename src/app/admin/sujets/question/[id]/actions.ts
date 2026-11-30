@@ -8,7 +8,7 @@ import {
   normaliser,
   type QuestionEditable,
 } from "@/lib/modifications-question";
-import { chargerQuestionSujet } from "@/lib/sujets-cb";
+import { chargerQuestionSujet, questionAutorisee } from "@/lib/sujets-cb";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type EtatSujet = { message?: string; succes?: string };
@@ -37,12 +37,16 @@ export async function enregistrerSujet(
   _precedent: EtatSujet,
   donnees: FormData,
 ): Promise<EtatSujet> {
-  const { userId } = await exigerSujets();
+  const portee = await exigerSujets();
+  const { userId } = portee;
   const admin = createAdminClient();
 
   const id = String(donnees.get("id") ?? "");
   const actuelle = await chargerQuestionSujet(id);
   if (!actuelle) return { message: "Question introuvable." };
+  if (!questionAutorisee(portee, actuelle)) {
+    return { message: "Cette question n'est pas dans ta matière." };
+  }
 
   const lire = (nom: string) => String(donnees.get(nom) ?? "");
   const statut = lire("statut");

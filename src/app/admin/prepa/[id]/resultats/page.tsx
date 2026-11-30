@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { exigerPrepa } from "@/lib/admin";
+import { exigerLectureBilans } from "@/lib/admin";
+import { cohorteAutorisee } from "@/lib/equipe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resultatsDeLaCohorte } from "@/lib/resultats-cohorte";
 import { genererBilans } from "../../bilans/actions";
@@ -27,8 +28,9 @@ export default async function ResultatsDeLaCohorte({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await exigerPrepa();
+  const portee = await exigerLectureBilans();
   const { id } = await params;
+  if (!cohorteAutorisee(portee, id)) notFound();
 
   const admin = createAdminClient();
   const [{ data: cohorte }, sessions] = await Promise.all([
@@ -40,7 +42,7 @@ export default async function ResultatsDeLaCohorte({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href={`/admin/prepa/${id}`} className="hover:underline">
+        <Link href={portee.cohortes === null ? `/admin/prepa/${id}` : "/admin/prepa"} className="hover:underline">
           ← {cohorte.nom as string}
         </Link>
       </p>

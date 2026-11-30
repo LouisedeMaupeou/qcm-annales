@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { exigerStaff } from "@/lib/admin";
+import { libelleRole } from "@/lib/equipe";
 import { seDeconnecter } from "@/app/connexion/actions";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,8 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const { role } = await exigerStaff();
+  const prepa = role === "admin" || role === "responsable_prepa";
+  const contenu = prepa || role === "contributeur";
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-white">
@@ -25,30 +28,36 @@ export default async function AdminLayout({
               </small>
             </Link>
             <nav className="flex flex-wrap gap-4 text-sm font-bold">
-              {role !== "professeur" && (
-                <Link href="/admin/annales" className="hover:text-primaire">
-                  Annales
-                </Link>
+              {/* Chaque rôle voit les sections qui lui sont ouvertes ; les
+                  pages vérifient de leur côté (gardes de lib/admin.ts). */}
+              {contenu && (
+                <>
+                  <Link href="/admin/annales" className="hover:text-primaire">
+                    Annales
+                  </Link>
+                  <Link href="/admin/relecture" className="hover:text-primaire">
+                    Relecture
+                  </Link>
+                </>
               )}
-              {role !== "professeur" && (
-                <Link href="/admin/relecture" className="hover:text-primaire">
-                  Relecture
-                </Link>
-              )}
-              {role !== "professeur" && (
+              {role !== "jury_oral" && (
                 <Link href="/admin/sujets" className="hover:text-primaire">
                   Sujets
                 </Link>
               )}
-              <Link href="/admin/oraux" className="hover:text-primaire">
-                Oraux
-              </Link>
-              {/* Module concours blancs, §5 : la section Prépa porte les
-                  listes d'élèves de la prépa — hors périmètre du contributeur,
-                  qui ne fait que relire du contenu. */}
-              {(role === "admin" || role === "responsable_prepa") && (
+              {role !== "contributeur" && (
+                <Link href="/admin/oraux" className="hover:text-primaire">
+                  Oraux
+                </Link>
+              )}
+              {(prepa || role === "coordinateur" || role === "professeur") && (
                 <Link href="/admin/prepa" className="hover:text-primaire">
-                  Prépa
+                  {prepa ? "Prépa" : "Mes cohortes"}
+                </Link>
+              )}
+              {prepa && (
+                <Link href="/admin/comptes" className="hover:text-primaire">
+                  Comptes
                 </Link>
               )}
               {/* §4 : le contributeur ne voit que le contenu. Les fiches
@@ -71,7 +80,7 @@ export default async function AdminLayout({
           </div>
           <div className="flex items-center gap-4 text-sm">
             <span className="rounded-full bg-fond-doux px-3 py-1 font-bold">
-              {role}
+              {libelleRole(role)}
             </span>
             <form action={seDeconnecter}>
               <button type="submit" className="cursor-pointer hover:underline">

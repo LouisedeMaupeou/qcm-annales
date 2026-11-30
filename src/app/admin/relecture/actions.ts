@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { exigerAdmin, exigerStaff } from "@/lib/admin";
+import { exigerAdmin, exigerContenu } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -67,7 +67,7 @@ export async function validerEnMasse(
   _precedent: EtatMasse,
   donnees: FormData,
 ): Promise<EtatMasse> {
-  const { userId } = await exigerStaff();
+  const { userId } = await exigerContenu();
 
   const ids = [...new Set(donnees.getAll("selection").map(String).filter(Boolean))];
   if (ids.length === 0) return { message: "Aucune question sélectionnée." };

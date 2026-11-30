@@ -1,3 +1,4 @@
+import { exigerEleve } from "@/lib/portee-eleves";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigerOraux } from "@/lib/admin";
@@ -20,8 +21,9 @@ export default async function OrauxDeLEleve({
 }: {
   params: Promise<{ sessionId: string; userId: string }>;
 }) {
-  await exigerOraux();
+  const portee = await exigerOraux();
   const { sessionId, userId } = await params;
+  await exigerEleve(portee, userId);
 
   const session = (await listerSessionsOrales()).find((s) => s.id === sessionId);
   const donnees = await chargerOrauxEleve(sessionId, userId);

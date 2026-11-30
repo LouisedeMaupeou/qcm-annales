@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { exigerPrepa } from "@/lib/admin";
+import { exigerLectureBilans } from "@/lib/admin";
+import { exigerEleve } from "@/lib/portee-eleves";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { assemblerBilan } from "@/lib/bilans-generation";
 import { BilanV10 } from "@/components/bilan-v10";
@@ -14,8 +15,10 @@ export default async function FicheBilan({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await exigerPrepa();
+  const portee = await exigerLectureBilans();
   const { id } = await params;
+  // Le professeur lit les bilans de ses élèves ; il ne les retouche pas.
+  const lectureSeule = portee.role === "professeur";
 
   const admin = createAdminClient();
   const { data: ligne } = await admin
@@ -24,6 +27,7 @@ export default async function FicheBilan({
     .eq("id", id)
     .maybeSingle();
   if (!ligne) notFound();
+  await exigerEleve(portee, ligne.user_id as string);
 
   const bilan = await assemblerBilan(
     ligne.session_cb_id as string,
@@ -41,15 +45,25 @@ export default async function FicheBilan({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link
-          href={`/admin/prepa/sessions/${ligne.session_cb_id}/bilans`}
-          className="hover:underline"
-        >
-          ← Bilans de la session
-        </Link>
+        {portee.cohortes === null ? (
+          <Link
+            href={`/admin/prepa/sessions/${ligne.session_cb_id}/bilans`}
+            className="hover:underline"
+          >
+            ← Bilans de la session
+          </Link>
+        ) : (
+          <Link href="/admin/prepa" className="hover:underline">
+            ← Mes cohortes
+          </Link>
+        )}
       </p>
 
-      <FormulaireBilan bilanId={id} bilan={bilan} />
+      {lectureSeule ? (
+        <h1 className="mb-2 text-3xl font-black">{`Bilan de ${bilan.eleve.prenom} ${bilan.eleve.nom}`}</h1>
+      ) : (
+        <FormulaireBilan bilanId={id} bilan={bilan} />
+      )}
 
       <section className="mt-10">
         <h2 className="mb-3 text-sm font-extrabold tracking-[.08em] text-primaire-fonce uppercase">

@@ -1,3 +1,4 @@
+import { filtrerEleves } from "@/lib/portee-eleves";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigerOraux } from "@/lib/admin";
@@ -13,7 +14,7 @@ export default async function EpreuveOrale({
   params: Promise<{ epreuveOraleId: string }>;
   searchParams: Promise<{ q?: string }>;
 }) {
-  await exigerOraux();
+  const portee = await exigerOraux();
   const { epreuveOraleId } = await params;
   const { q } = await searchParams;
 
@@ -21,7 +22,7 @@ export default async function EpreuveOrale({
   const epreuve = epreuves.find((e) => e.id === epreuveOraleId);
   if (!epreuve) notFound();
 
-  const eleves = await chercherEleves(epreuveOraleId, q ?? "");
+  const eleves = await filtrerEleves(portee, await chercherEleves(epreuveOraleId, q ?? ""), (e) => e.id);
 
   return (
     <>

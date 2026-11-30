@@ -1,21 +1,22 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { construirePortee, type Portee, type RoleEquipe } from "@/lib/equipe";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-export type RoleStaff =
-  | "admin"
-  | "contributeur"
-  | "responsable_prepa"
-  | "professeur";
+export type RoleStaff = RoleEquipe;
 
 const ROLES_STAFF: readonly string[] = [
   "admin",
   "contributeur",
   "responsable_prepa",
-  // Le professeur franchit la porte du back-office pour la seule section
-  // Oraux (§5.5) ; toutes les autres pages le renvoient par leur propre garde.
+  // Les rôles à cohortes franchissent la porte du back-office ; chaque page
+  // les renvoie ou les restreint par sa propre garde (étape 2 de la
+  // réorganisation : comptes et rôles).
+  "coordinateur",
   "professeur",
+  "jury_oral",
 ];
 
 /**
@@ -49,19 +50,14 @@ export async function exigerStaff(): Promise<{
 }
 
 /**
- * Section Oraux (module concours blancs, §5.5) : admin, responsable des
- * prépas et professeurs.
- *
- * C'est la seule section ouverte au professeur. Il entre dans le back-office
- * — le garde général le laisse passer — mais toutes les autres pages
- * appellent exigerStaff, exigerPrepa ou exigerAdmin, qui le renvoient. La
- * restriction tient donc par défaut : une page oubliée lui reste fermée,
- * plutôt que de s'ouvrir.
+ * Section Oraux (module concours blancs, §5.5) : tous les rôles sauf le
+ * contributeur, qui ne voit pas les élèves. Coordinateur, professeur et jury
+ * d'oral n'y voient que les élèves de leurs cohortes : appliquer la portée.
  */
-export async function exigerOraux() {
+export async function exigerOraux(): Promise<Portee> {
   const { role, userId } = await exigerStaff();
   if (role === "contributeur") redirect("/admin");
-  return { role, userId };
+  return porteeDe(role, userId);
 }
 
 /** Sections réservées à l'admin : les barèmes engagent la note des élèves. */
@@ -84,15 +80,63 @@ export async function exigerPrepa() {
 }
 
 /**
- * Espace Sujets (module concours blancs) : relire et corriger les questions.
- * Admin, responsable des prépas et contributeur — celui-ci relit déjà le
- * contenu. Les professeurs y entreront pour leur seule matière avec les
- * comptes et rôles.
+ * Contenu (annales, relecture, banque de questions) : admin, responsable des
+ * prépas, contributeur. Les rôles à cohortes passent par l'espace Sujets.
  */
-export async function exigerSujets() {
+export async function exigerContenu() {
   const { role, userId } = await exigerStaff();
   if (role !== "admin" && role !== "responsable_prepa" && role !== "contributeur") {
     redirect("/admin");
   }
   return { role, userId };
+}
+
+/**
+ * Espace Sujets (module concours blancs) : relire et corriger les questions.
+ * Le professeur n'y voit que sa matière : appliquer la portée.
+ */
+export async function exigerSujets(): Promise<Portee> {
+  const { role, userId } = await exigerStaff();
+  if (role === "jury_oral") redirect("/admin");
+  return porteeDe(role, userId);
+}
+
+/**
+ * Suivi des cohortes (bilans, dérogations, correction) : admin, responsable
+ * des prépas et coordinateur, celui-ci pour ses seules cohortes.
+ */
+export async function exigerSuivi(): Promise<Portee> {
+  const { role, userId } = await exigerStaff();
+  if (role !== "admin" && role !== "responsable_prepa" && role !== "coordinateur") {
+    redirect("/admin");
+  }
+  return porteeDe(role, userId);
+}
+
+/** Lecture des bilans : le suivi, plus le professeur pour ses élèves. */
+export async function exigerLectureBilans(): Promise<Portee> {
+  const { role, userId } = await exigerStaff();
+  if (role === "contributeur" || role === "jury_oral") redirect("/admin");
+  return porteeDe(role, userId);
+}
+
+/** Comptes de l'équipe : admin et responsable des prépas. */
+export async function exigerComptes() {
+  return exigerPrepa();
+}
+
+/** La portée d'un membre de l'équipe : ses cohortes et, s'il enseigne, sa matière. */
+export async function porteeDe(role: RoleStaff, userId: string): Promise<Portee> {
+  const { data } = await createAdminClient()
+    .from("equipe_affectations")
+    .select("cohorte_id, matiere")
+    .eq("user_id", userId);
+  return construirePortee(
+    role,
+    userId,
+    (data ?? []).map((a) => ({
+      cohorteId: a.cohorte_id as string,
+      matiere: (a.matiere as string | null) ?? null,
+    })),
+  );
 }

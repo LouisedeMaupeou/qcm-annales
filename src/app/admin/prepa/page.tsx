@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { exigerPrepa } from "@/lib/admin";
+import { exigerLectureBilans } from "@/lib/admin";
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { Portee } from "@/lib/equipe";
 import { chargerCohortes } from "@/lib/cohortes";
 import { FormulaireCohorte } from "./formulaire-cohorte";
 
@@ -7,7 +9,8 @@ export const dynamic = "force-dynamic";
 
 /** §5.1 : CRUD cohortes et vue des rattachés avec statut d'invitation. */
 export default async function SectionPrepa() {
-  await exigerPrepa();
+  const portee = await exigerLectureBilans();
+  if (portee.cohortes !== null) return <MesCohortes portee={portee} />;
   const cohortes = await chargerCohortes();
 
   const total = cohortes.reduce((s, c) => s + c.nbEleves, 0);
@@ -116,5 +119,96 @@ function Compteur({
       <p className="text-3xl font-black text-encre">{valeur}</p>
       <p className="text-[0.95rem]">{libelle}</p>
     </div>
+  );
+}
+
+/**
+ * Coordinateur et professeur : leurs cohortes seulement, avec ce qu'ils y
+ * font — lire (ou retoucher et envoyer) les bilans, voir les résultats, et
+ * pour le coordinateur la correction manuelle et les dérogations.
+ */
+async function MesCohortes({ portee }: { portee: Portee }) {
+  const cohortes = (await chargerCohortes()).filter((c) => portee.cohortes!.includes(c.id));
+  const coordinateur = portee.role === "coordinateur";
+
+  // Sessions où sont convoquées ses cohortes : l'entrée des dérogations.
+  const { data: liens } = coordinateur && cohortes.length
+    ? await createAdminClient()
+        .from("epreuve_cb_cohortes")
+        .select("epreuves_cb(session_cb_id, sessions_cb(nom, statut))")
+        .in("cohorte_id", cohortes.map((c) => c.id))
+    : { data: [] };
+  const sessions = new Map<string, string>();
+  for (const l of liens ?? []) {
+    const e = l.epreuves_cb as unknown as { session_cb_id: string; sessions_cb: { nom: string; statut: string } | null } | null;
+    if (e && e.sessions_cb?.statut !== "cloturee") sessions.set(e.session_cb_id, e.sessions_cb?.nom ?? "—");
+  }
+
+  return (
+    <>
+      <h1 className="mb-2 text-3xl font-black">Mes cohortes</h1>
+      <p className="mb-8 max-w-[70ch]">
+        {portee.role === "professeur"
+          ? "Les cohortes où tu enseignes : les bilans de tes élèves et leurs résultats aux concours blancs."
+          : "Les cohortes de ton site : bilans à relire et envoyer, résultats, correction manuelle et dérogations."}
+      </p>
+
+      {cohortes.length === 0 ? (
+        <p className="rounded-carte border border-dashed border-ligne p-8 text-center">
+          Aucune cohorte ne t&apos;est encore confiée. La responsable des prépas te les attribue
+          depuis la page Comptes.
+        </p>
+      ) : (
+        <ul className="mb-10 space-y-3">
+          {cohortes.map((c) => (
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-carte border border-ligne p-5">
+              <div>
+                <p className="font-extrabold text-encre">{c.nom}</p>
+                <p className="text-sm">{`${c.filiere === "commerce" ? "Commerce" : "Ingénieurs"} · ${c.nbEleves} élève${c.nbEleves > 1 ? "s" : ""}`}</p>
+              </div>
+              <nav className="flex flex-wrap gap-2 text-sm">
+                <Link href={`/admin/prepa/${c.id}/bilans`} className="rounded-full bg-primaire px-4 py-1.5 font-bold text-white no-underline">
+                  Bilans
+                </Link>
+                <Link href={`/admin/prepa/${c.id}/resultats`} className="rounded-full bg-fond-doux px-4 py-1.5 font-bold text-encre no-underline">
+                  Résultats
+                </Link>
+              </nav>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {coordinateur && (
+        <section className="grid gap-4 sm:grid-cols-2">
+          <Link href="/admin/prepa/correction" className="block rounded-carte border border-ligne p-5 no-underline hover:border-primaire">
+            <p className="font-extrabold text-encre">Correction manuelle</p>
+            <p className="text-sm">Les réponses rédigées de tes élèves, à noter.</p>
+          </Link>
+          <div className="rounded-carte border border-ligne p-5">
+            <p className="font-extrabold text-encre">Dérogations</p>
+            {sessions.size === 0 ? (
+              <p className="text-sm">Aucune session en cours.</p>
+            ) : (
+              <ul className="mt-1 text-sm">
+                {[...sessions.entries()].map(([id, nom]) => (
+                  <li key={id}>
+                    <Link href={`/admin/prepa/sessions/${id}/derogations`} className="font-bold text-primaire">
+                      {nom}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
+
+      <p className="mt-8 text-sm">
+        <Link href="/admin/prepa/fiches" className="font-bold text-primaire">
+          Fiches de chapitre
+        </Link>
+      </p>
+    </>
   );
 }

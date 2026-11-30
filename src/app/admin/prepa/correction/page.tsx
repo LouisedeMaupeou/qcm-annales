@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { exigerPrepa } from "@/lib/admin";
+import { exigerSuivi } from "@/lib/admin";
+import { filtrerEleves } from "@/lib/portee-eleves";
 import { chargerFileCorrection } from "@/lib/file-correction";
 import { FormulaireNote } from "./formulaire-note";
 
@@ -7,8 +8,8 @@ export const dynamic = "force-dynamic";
 
 /** §5.3 : file réservée aux questions `auto_correction = NON`. */
 export default async function FileCorrection() {
-  await exigerPrepa();
-  const copies = await chargerFileCorrection();
+  const portee = await exigerSuivi();
+  const copies = await filtrerEleves(portee, await chargerFileCorrection(), (c) => c.userId);
 
   const total = copies.reduce((s, c) => s + c.reponses.length, 0);
 

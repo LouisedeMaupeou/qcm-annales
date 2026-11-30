@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { exigerStaff } from "@/lib/admin";
+import { exigerContenu } from "@/lib/admin";
 import { libellePiece, rassemblerDossier } from "@/lib/dossier-passage";
 import { libelleEpreuveImportee } from "@/lib/epreuves-cb";
 import { chargerEpreuveImportee } from "@/lib/epreuves-importees";
@@ -40,7 +40,7 @@ export default async function EpreuveImportee({
   params: Promise<{ epreuveId: string }>;
   searchParams: Promise<{ vue?: string }>;
 }) {
-  await exigerStaff();
+  await exigerContenu();
 
   const { epreuveId } = await params;
   const { vue: vueBrute } = await searchParams;

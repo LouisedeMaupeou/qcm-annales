@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigerSujets } from "@/lib/admin";
 import { libelleEpreuveImportee } from "@/lib/epreuves-cb";
-import { chargerQuestionSujet } from "@/lib/sujets-cb";
+import { chargerQuestionSujet, questionAutorisee } from "@/lib/sujets-cb";
 import { FormulaireSujet } from "./formulaire";
 
 export const dynamic = "force-dynamic";
@@ -12,10 +12,10 @@ export const dynamic = "force-dynamic";
  * l'aperçu élève à côté, les épreuves qui l'utilisent et son historique.
  */
 export default async function QuestionDuSujet({ params }: { params: Promise<{ id: string }> }) {
-  await exigerSujets();
+  const portee = await exigerSujets();
   const { id } = await params;
   const q = await chargerQuestionSujet(id);
-  if (!q) notFound();
+  if (!q || !questionAutorisee(portee, q)) notFound();
 
   const retour = q.epreuveIdExterne
     ? `/admin/sujets/${encodeURIComponent(q.epreuveIdExterne)}`

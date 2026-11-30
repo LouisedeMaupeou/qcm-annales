@@ -124,6 +124,19 @@ export function emailInvitationPrepa(prenom: string, cohorte: string, url: strin
   };
 }
 
+/** Invitation d'un membre de l'équipe pédagogique (comptes et rôles). */
+export function emailInvitationEquipe(prenom: string, role: string, url: string) {
+  return {
+    sujet: "Ton accès au back-office Admissible — prépa Parkours",
+    html: gabarit(
+      `Bonjour ${prenom},`,
+      `<p>Un compte a été créé pour toi sur le back-office d'Admissible, la plateforme des concours blancs de la prépa Parkours, avec le rôle <strong>${role}</strong>.</p>
+       <p>Choisis ton mot de passe pour l'activer, puis connecte-toi : le back-office est accessible depuis ton espace.</p>`,
+      { url, texte: "Choisir mon mot de passe" },
+    ),
+  };
+}
+
 /**
  * Relance d'un élève qui n'a pas encore composé (module concours blancs,
  * §5.2). Aucun détail du sujet : la relance part pendant la fenêtre, et

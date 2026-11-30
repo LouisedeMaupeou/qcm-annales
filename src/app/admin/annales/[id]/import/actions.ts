@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { exigerStaff } from "@/lib/admin";
+import { exigerContenu } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
   analyserFichier,
@@ -30,7 +30,7 @@ export async function importerQuestions(
   _precedent: EtatImport,
   donnees: FormData,
 ): Promise<EtatImport> {
-  await exigerStaff();
+  await exigerContenu();
 
   const annaleId = String(donnees.get("annaleId") ?? "");
   const simulation = donnees.get("mode") !== "import";

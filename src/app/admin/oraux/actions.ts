@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { exigerOraux, exigerPrepa } from "@/lib/admin";
+import { eleveAutorise } from "@/lib/portee-eleves";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ouvrirOrauxDeLaSession } from "@/lib/oraux-donnees";
 import {
@@ -37,11 +38,15 @@ export async function enregistrerEvaluation(
   _precedent: EtatOral,
   donnees: FormData,
 ): Promise<EtatOral> {
-  const { userId: professeurId } = await exigerOraux();
+  const portee = await exigerOraux();
+  const professeurId = portee.userId;
 
   const epreuveOraleId = String(donnees.get("epreuveOraleId") ?? "");
   const eleveId = String(donnees.get("eleveId") ?? "");
   const valider = donnees.get("valider") === "oui";
+  if (!(await eleveAutorise(portee, eleveId))) {
+    return { message: "Cet élève n'est pas dans tes cohortes." };
+  }
 
   const admin = createAdminClient();
 

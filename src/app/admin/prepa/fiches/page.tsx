@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { exigerPrepa } from "@/lib/admin";
+import { exigerLectureBilans } from "@/lib/admin";
 import { LIBELLE_GRAVITE, nomMatiere, PROGRAMME } from "@/lib/bilan-cb";
 import { FICHES_CHAPITRE } from "@/lib/fiches-chapitre";
 
@@ -9,7 +9,7 @@ import { FICHES_CHAPITRE } from "@/lib/fiches-chapitre";
  * les fiches se modifient dans le code (`src/lib/fiches-chapitre.ts`).
  */
 export default async function FichesChapitre() {
-  await exigerPrepa();
+  await exigerLectureBilans();
 
   return (
     <>
