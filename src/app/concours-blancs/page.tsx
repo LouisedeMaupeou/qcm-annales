@@ -40,7 +40,7 @@ const ETATS: Record<
 
 const dateLongue = (iso: string | null) =>
   iso
-    ? new Date(iso).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short" })
+    ? new Date(iso).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "full", timeStyle: "short" })
     : null;
 
 /** §4.2 : onglet « Mes concours blancs » de l'élève de la prépa. */
@@ -112,7 +112,7 @@ export default async function MesConcoursBlancs() {
                       {b.envoyeLe && (
                         <span className="text-[0.85rem] opacity-75">
                           envoyé le{" "}
-                          {new Date(b.envoyeLe).toLocaleDateString("fr-FR", { dateStyle: "long" })}
+                          {new Date(b.envoyeLe).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "long" })}
                         </span>
                       )}
                     </li>

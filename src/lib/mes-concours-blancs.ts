@@ -33,6 +33,10 @@ export type EpreuveEleve = {
   dureeMinutes: number;
   fenetreDebut: string | null;
   fenetreFin: string | null;
+  /** Le créneau officiel de l'épreuve, avant toute dérogation (planning). */
+  creneauDebut: string | null;
+  creneauFin: string | null;
+  sessionId: string;
   nbQuestions: number;
   statut: StatutEpreuveEleve;
   remisLe: string | null;
@@ -138,7 +142,7 @@ export async function chargerMesConcoursBlancs(
       session: nomSession.get(b.session_cb_id as string) ?? "Concours blancs",
       envoyeLe: (b.envoye_le as string | null) ?? null,
     })),
-    epreuves: epreuves.map((e) => {
+    epreuves: epreuves.map((e, rang) => {
       const passage = parPassage.get(e.id as string);
       const debut = e.fenetre_debut ? new Date(e.fenetre_debut).getTime() : null;
       const fin = e.fenetre_fin ? new Date(e.fenetre_fin).getTime() : null;
@@ -156,6 +160,9 @@ export async function chargerMesConcoursBlancs(
         dureeMinutes: e.duree_minutes as number,
         fenetreDebut: e.fenetre_debut as string | null,
         fenetreFin: e.fenetre_fin as string | null,
+        creneauDebut: (brutes[rang].fenetre_debut as string | null) ?? null,
+        creneauFin: (brutes[rang].fenetre_fin as string | null) ?? null,
+        sessionId: e.session_cb_id as string,
         nbQuestions: volumes.get(e.id as string) ?? 0,
         statut,
         remisLe: (passage?.remis_at as string | null) ?? null,

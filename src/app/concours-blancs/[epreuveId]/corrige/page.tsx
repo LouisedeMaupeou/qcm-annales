@@ -18,7 +18,7 @@ const REFUS: Record<string, string> = {
 };
 
 const date = (iso: string) =>
-  new Date(iso).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+  new Date(iso).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short" });
 
 /** Après le bilan : la copie officielle corrigée, et les reprises. */
 export default async function CopieCorrigeePage({

@@ -67,7 +67,7 @@ export default async function ReprisePage({
       </h1>
       <p className="mb-6 max-w-[65ch]">
         Reprise du{" "}
-        {new Date(etat.remiseLe).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}
+        {new Date(etat.remiseLe).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short" })}
         . C&apos;est un entraînement : ta note de session ne change pas.
       </p>
       <form action={refaire} className="mb-8">

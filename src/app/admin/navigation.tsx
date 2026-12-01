@@ -26,6 +26,7 @@ const ESPACES: Espace[] = [
     entrees: [
       { href: "/admin", libelle: "À faire", roles: PREPA },
       { href: "/admin/prepa", libelle: "Mes cohortes", roles: ["coordinateur", "professeur"] },
+      { href: "/admin/planning", libelle: "Planning", roles: sauf("contributeur") },
       { href: "/admin/prepa/sessions", libelle: "Sessions", roles: PREPA, pastille: "bilans" },
       { href: "/admin/prepa/correction", libelle: "Correction", roles: [...PREPA, "coordinateur"], pastille: "copies" },
       { href: "/admin/sujets", libelle: "Sujets", roles: sauf("jury_oral") },

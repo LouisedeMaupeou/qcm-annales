@@ -56,6 +56,11 @@ export async function EnteteEleve() {
             Mes concours blancs
           </Link>
         )}
+        {deLaPrepa && (
+          <Link href="/concours-blancs/planning" className={LIEN_NAV}>
+            Mon planning
+          </Link>
+        )}
         <Link href="/tableau-de-bord" className={LIEN_NAV}>
           Ma progression
         </Link>

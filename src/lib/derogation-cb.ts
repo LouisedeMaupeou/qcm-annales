@@ -35,7 +35,15 @@ export function appliquerDerogation<T extends EpreuveDerogeable>(
   if (derogation.fenetreDebut && "fenetre_debut" in epreuve) {
     suivante.fenetre_debut = derogation.fenetreDebut;
   }
-  if (derogation.fenetreFin) suivante.fenetre_fin = derogation.fenetreFin;
+  if (derogation.fenetreFin) {
+    suivante.fenetre_fin = derogation.fenetreFin;
+  } else if (derogation.dureeMinutes && epreuve.fenetre_fin && derogation.dureeMinutes > epreuve.duree_minutes) {
+    // Un créneau de la semaine de prépa dure exactement l'épreuve : sans
+    // fenêtre propre, un tiers-temps serait coupé par la fin du créneau.
+    // La fermeture recule donc du temps accordé en plus.
+    const enPlus = (derogation.dureeMinutes - epreuve.duree_minutes) * 60_000;
+    suivante.fenetre_fin = new Date(new Date(epreuve.fenetre_fin).getTime() + enPlus).toISOString();
+  }
   if (derogation.reponsesMaximum) {
     suivante.regles = { ...(epreuve.regles ?? {}), reponses_maximum: derogation.reponsesMaximum };
   }
