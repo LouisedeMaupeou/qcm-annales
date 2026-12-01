@@ -9,6 +9,7 @@ export function OngletsSession({ sessionId }: { sessionId: string }) {
   const base = `/admin/prepa/sessions/${sessionId}`;
   const onglets = [
     { href: base, libelle: "Épreuves" },
+    { href: `${base}/planning`, libelle: "Planning" },
     { href: `${base}/copies`, libelle: "Copies et correction" },
     { href: `${base}/derogations`, libelle: "Dérogations" },
     { href: `${base}/bilans`, libelle: "Bilans" },

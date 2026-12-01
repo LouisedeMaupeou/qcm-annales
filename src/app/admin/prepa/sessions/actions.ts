@@ -7,6 +7,7 @@ import { corrigerPassage } from "@/lib/correction-cb-execution";
 import { baremeOfficiel, decoderEpreuveId, dureeOfficielle } from "@/lib/epreuves-cb";
 import { emailRelanceConcoursBlanc, envoyerEmail } from "@/lib/emails";
 import { instantDepuisHeureParis } from "@/lib/heure-paris";
+import { memeInstant, validerPlanning } from "@/lib/planning-cb";
 import { urlSite } from "@/lib/site";
 
 /**
@@ -187,6 +188,83 @@ async function ajouterUneEpreuve(
     resume:
       `${epreuveIdExterne} (${liens.length} questions` +
       (duree ? `, ${duree} min)` : ", durée à régler)"),
+  };
+}
+
+export type EtatPlanning = { message?: string; succes?: string };
+
+/**
+ * Règle d'un coup l'ouverture et la fermeture de toutes les épreuves d'une
+ * session (page « Planning »).
+ *
+ * Les épreuves viennent de la base, jamais du formulaire : un champ ajouté à la
+ * main ne peut pas toucher l'épreuve d'une autre session. Une épreuve dont le
+ * formulaire n'envoie pas les champs (ajoutée dans un autre onglet après
+ * l'affichage) est laissée telle quelle, jamais vidée. Tout est validé avant la
+ * première écriture, et seules les épreuves dont les dates changent sont
+ * écrites. Les dates sont lues à l'heure de Paris, comme dans la carte d'épreuve.
+ */
+export async function enregistrerPlanning(
+  _precedent: EtatPlanning,
+  donnees: FormData,
+): Promise<EtatPlanning> {
+  await exigerPrepa();
+
+  const sessionCbId = String(donnees.get("sessionId") ?? "");
+  const admin = createAdminClient();
+
+  const { data: epreuves } = await admin
+    .from("epreuves_cb")
+    .select("id, matiere, statut, fenetre_debut, fenetre_fin, concours(nom)")
+    .eq("session_cb_id", sessionCbId);
+  if (!epreuves || epreuves.length === 0) {
+    return { message: "Aucune épreuve dans cette session." };
+  }
+
+  const lignes = epreuves
+    .filter((e) => donnees.has(`debut|${e.id}`) && donnees.has(`fin|${e.id}`))
+    .map((e) => {
+      const debutSaisi = String(donnees.get(`debut|${e.id}`) ?? "");
+      const finSaisi = String(donnees.get(`fin|${e.id}`) ?? "");
+      return {
+        id: e.id as string,
+        nom: `${(e.concours as unknown as { nom: string } | null)?.nom ?? "—"} — ${e.matiere as string}`,
+        publiee: e.statut === "publiee",
+        debutSaisi,
+        debut: instantDepuisHeureParis(debutSaisi),
+        finSaisi,
+        fin: instantDepuisHeureParis(finSaisi),
+        ancienDebut: (e.fenetre_debut as string | null) ?? null,
+        ancienFin: (e.fenetre_fin as string | null) ?? null,
+      };
+    });
+
+  const erreurs = validerPlanning(lignes);
+  if (erreurs.length > 0) return { message: erreurs.join(" ") };
+
+  const aChanger = lignes.filter(
+    (l) => !memeInstant(l.debut, l.ancienDebut) || !memeInstant(l.fin, l.ancienFin),
+  );
+  if (aChanger.length === 0) return { succes: "Aucune date n'a changé." };
+
+  const echecs: string[] = [];
+  for (const l of aChanger) {
+    const { error } = await admin
+      .from("epreuves_cb")
+      .update({ fenetre_debut: l.debut, fenetre_fin: l.fin })
+      .eq("id", l.id)
+      .eq("session_cb_id", sessionCbId);
+    if (error) echecs.push(`${l.nom} : ${error.message}`);
+  }
+  if (echecs.length > 0) {
+    return { message: `Enregistrement incomplet. ${echecs.join(" ")}` };
+  }
+
+  revalidatePath(`/admin/prepa/sessions/${sessionCbId}`);
+  revalidatePath(`/admin/prepa/sessions/${sessionCbId}/planning`);
+  revalidatePath("/concours-blancs");
+  return {
+    succes: `${aChanger.length} épreuve${aChanger.length > 1 ? "s" : ""} mise${aChanger.length > 1 ? "s" : ""} à jour.`,
   };
 }
 
