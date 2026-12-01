@@ -5,6 +5,7 @@ import { PiedDePage } from "@/components/pied-de-page";
 import { createClient } from "@/lib/supabase/server";
 import { commencer } from "./[epreuveId]/actions";
 import { refaire } from "./reprise/actions";
+import { Agenda } from "./agenda";
 import {
   chargerMesConcoursBlancs,
   type StatutEpreuveEleve,
@@ -126,6 +127,11 @@ export default async function MesConcoursBlancs() {
                 Aucune épreuve ne t&apos;est assignée pour l&apos;instant.
               </p>
             ) : (
+              <>
+              <Agenda epreuves={epreuves} />
+              <h2 className="mb-4 text-xl font-black text-encre">
+                Détail des épreuves
+              </h2>
               <ul className="space-y-4">
                 {epreuves.map((e) => {
                   const etat = e.rouverte && e.statut !== "a_composer"
@@ -140,7 +146,8 @@ export default async function MesConcoursBlancs() {
                   return (
                     <li
                       key={e.id}
-                      className="rounded-carte border border-ligne bg-white p-5"
+                      id={`epreuve-${e.id}`}
+                      className="scroll-mt-4 rounded-carte border border-ligne bg-white p-5"
                     >
                       <div className="mb-2 flex flex-wrap items-center gap-2">
                         <span className="text-lg font-extrabold text-encre">
@@ -230,6 +237,7 @@ export default async function MesConcoursBlancs() {
                   );
                 })}
               </ul>
+              </>
             )}
           </>
         )}
