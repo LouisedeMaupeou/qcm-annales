@@ -6,6 +6,7 @@ import type { Portee } from "@/lib/equipe";
 import { eleveAutorise } from "@/lib/portee-eleves";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { assemblerBilan, elevesDeLaSession } from "@/lib/bilans-generation";
+import { ramasserCopiesEchues } from "@/lib/passage-cb";
 import { emailBilan, envoyerEmail } from "@/lib/emails";
 import { bilanEnPdf, nomFichierBilan } from "@/lib/bilan-pdf";
 import { urlSite } from "@/lib/site";
@@ -65,10 +66,19 @@ function lireRetouches(donnees: FormData): Retouches {
 
 export type EtatBilan = { message?: string; succes?: string };
 
-/** Crée les lignes manquantes. Les chiffres, eux, se recalculent à la lecture. */
+/**
+ * Crée les lignes manquantes. Les chiffres, eux, se recalculent à la lecture.
+ *
+ * Avant tout, les copies laissées « en cours » dont l'échéance est passée sont
+ * ramassées (remises et corrigées) : sinon le bilan les compterait absentes
+ * alors qu'elles portent des réponses. Rappuyer sur « Générer » après coup
+ * rattrape celles qui seraient restées ouvertes.
+ */
 export async function genererBilans(formulaire: FormData) {
   await exigerPrepa();
   const sessionCbId = String(formulaire.get("sessionId") ?? "");
+
+  await ramasserCopiesEchues(sessionCbId);
 
   const admin = createAdminClient();
   const eleves = await elevesDeLaSession(sessionCbId);

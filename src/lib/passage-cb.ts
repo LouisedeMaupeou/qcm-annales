@@ -568,6 +568,56 @@ export async function remettre(userId: string, epreuveCbId: string) {
 }
 
 /**
+ * Ramasse les copies d'une session restées « en cours » alors que leur
+ * échéance est passée : l'élève a fermé l'onglet avant la fin et n'est jamais
+ * revenu, donc ni son clic ni le chronomètre du navigateur n'ont remis la
+ * copie. Sans ce ramassage, le bilan la compte absente alors qu'elle porte des
+ * réponses.
+ *
+ * L'échéance est celle que l'élève a réellement eue (dérogation, chronomètre
+ * partagé, fermeture de fenêtre) : `echeanceDeLaCopie`, la même que pour
+ * l'ouverture de la copie. Une copie encore dans son temps n'est jamais
+ * touchée. `remettre` est idempotent et lance la correction, donc rappeler cette
+ * fonction ne change rien au second passage. Une copie qui échoue n'empêche pas
+ * les suivantes.
+ *
+ * Rend le nombre de copies ramassées.
+ */
+export async function ramasserCopiesEchues(sessionCbId: string): Promise<number> {
+  const admin = createAdminClient();
+
+  const { data: epreuves } = await admin
+    .from("epreuves_cb")
+    .select("id")
+    .eq("session_cb_id", sessionCbId);
+  const epreuveIds = (epreuves ?? []).map((e) => e.id as string);
+  if (epreuveIds.length === 0) return 0;
+
+  const { data: ouvertes } = await admin
+    .from("passages")
+    .select("user_id, epreuve_cb_id, started_at")
+    .eq("statut", "en_cours")
+    .in("epreuve_cb_id", epreuveIds);
+
+  let ramassees = 0;
+  for (const p of ouvertes ?? []) {
+    const userId = p.user_id as string;
+    const epreuveCbId = p.epreuve_cb_id as string;
+    try {
+      const cadre = await cadreChrono(userId, epreuveCbId);
+      if (!cadre) continue;
+      const { finLe } = await echeanceDeLaCopie(userId, cadre, p.started_at as string);
+      if (Date.now() <= new Date(finLe).getTime()) continue;
+      await remettre(userId, epreuveCbId);
+      ramassees += 1;
+    } catch (e) {
+      console.error(`Ramassage de la copie ${epreuveCbId} de ${userId} échoué :`, e);
+    }
+  }
+  return ramassees;
+}
+
+/**
  * La copie officielle de l'élève, si elle est encore ouverte : épreuve
  * autorisée, copie en cours, échéance (partagée ou non) non dépassée. Sert les
  * gestes qui écrivent dans la copie sans être une réponse — le dépôt d'une

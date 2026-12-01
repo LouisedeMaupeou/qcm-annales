@@ -505,8 +505,12 @@ Note technique : la table `epreuves` utilise **`ordre_affichage`**, pas `ordre`.
   test de la photo depuis un vrai téléphone (GEIPI).
 - **Copies restées « en cours »** : un élève qui ferme l'onglet avant
   l'échéance et ne revient jamais laisse une copie « en cours », que le bilan
-  compte absente alors qu'elle porte des réponses. À ramasser à la génération
-  des bilans (proposé, non fait).
+  comptait absente alors qu'elle porte des réponses. Depuis le 01/12/2026,
+  `genererBilans` appelle `ramasserCopiesEchues` (`src/lib/passage-cb.ts`) : les
+  copies dont l'échéance réelle (dérogation, chronomètre partagé, fenêtre) est
+  passée sont remises et corrigées avant la création des bilans. Rappuyer sur
+  « Générer » rattrape celles restées ouvertes ; une copie encore dans son temps
+  n'est jamais touchée. Non testé contre la base (aucun contrôle local du SQL).
 - **Forme du plan de travail** : décision en attente de tests sur de vraies
   copies (préférence provisoire : bilan famille + carnet élève en ligne). Fiches
   de chapitre à faire relire par un enseignant. Voir § 2.
