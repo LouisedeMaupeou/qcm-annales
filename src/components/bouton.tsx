@@ -12,6 +12,9 @@ const VARIANTES = {
 } as const;
 
 const TAILLES = {
+  // Identique à « normale » dès l'écran sm ; plus étroite sur mobile pour que
+  // deux boutons tiennent côte à côte dans l'en-tête.
+  compacte: "px-4 py-3 text-[0.95rem] sm:px-7 sm:py-3.5 sm:text-base",
   normale: "px-7 py-3.5 text-base",
   grande: "px-9 py-4 text-lg",
 } as const;

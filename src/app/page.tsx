@@ -87,7 +87,14 @@ export default function LandingPage() {
             un service Parkours
           </small>
         </Link>
-        <BoutonLien href="/inscription">Je me lance !</BoutonLien>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <BoutonLien href="/connexion" variante="discret" taille="compacte">
+            Se connecter
+          </BoutonLien>
+          <BoutonLien href="/inscription" taille="compacte">
+            Je me lance !
+          </BoutonLien>
+        </div>
       </header>
 
       {/* Hero */}

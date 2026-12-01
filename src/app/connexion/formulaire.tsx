@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { seConnecter, type EtatConnexion } from "./actions";
 
 export function FormulaireConnexion({ suite }: { suite?: string }) {
@@ -9,6 +9,7 @@ export function FormulaireConnexion({ suite }: { suite?: string }) {
     seConnecter,
     {},
   );
+  const [visible, setVisible] = useState(false);
 
   return (
     <form action={action} className="space-y-5" noValidate>
@@ -43,13 +44,24 @@ export function FormulaireConnexion({ suite }: { suite?: string }) {
         >
           Mot de passe
         </label>
-        <input
-          id="motDePasse"
-          name="motDePasse"
-          type="password"
-          autoComplete="current-password"
-          className="w-full rounded-[14px] border border-ligne bg-white px-4 py-3"
-        />
+        <div className="relative">
+          <input
+            id="motDePasse"
+            name="motDePasse"
+            type={visible ? "text" : "password"}
+            autoComplete="current-password"
+            className="w-full rounded-[14px] border border-ligne bg-white py-3 pr-24 pl-4"
+          />
+          <button
+            type="button"
+            onClick={() => setVisible((v) => !v)}
+            aria-pressed={visible}
+            aria-controls="motDePasse"
+            className="absolute inset-y-0 right-1 my-1 cursor-pointer rounded-full px-3 text-sm font-bold text-primaire-fonce hover:bg-fond-doux"
+          >
+            {visible ? "Masquer" : "Afficher"}
+          </button>
+        </div>
         <p className="mt-2 text-sm">
           <Link href="/mot-de-passe-oublie" className="underline">
             Mot de passe oublié ?
