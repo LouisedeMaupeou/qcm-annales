@@ -29,6 +29,7 @@ import {
   type ReponseAnalysee,
   type SeuilsChapitre,
   type StatsChapitre,
+  type TypeErreur,
 } from "@/lib/bilan-cb";
 
 /**
@@ -542,15 +543,19 @@ async function reponsesAnalysees(
     for (const id of [r.reponseId, ...(r.reponseIds ?? [])]) if (id) cochees.add(id);
   }
   const retours = new Map<string, string | null>();
+  const types = new Map<string, TypeErreur>();
   const ids = [...cochees];
   for (let i = 0; i < ids.length; i += 100) {
     const { data } = await admin
       .from("reponses_possibles")
-      .select("id, retroaction, est_correcte")
+      .select("id, retroaction, est_correcte, type_erreur")
       .in("id", ids.slice(i, i + 100));
     for (const p of data ?? []) {
       // Seul le retour d'une proposition fausse décrit une erreur.
-      if (!p.est_correcte) retours.set(p.id as string, (p.retroaction as string | null) ?? null);
+      if (!p.est_correcte) {
+        retours.set(p.id as string, (p.retroaction as string | null) ?? null);
+        if (p.type_erreur) types.set(p.id as string, p.type_erreur as TypeErreur);
+      }
     }
   }
 
@@ -584,6 +589,10 @@ async function reponsesAnalysees(
       notion: q.notions,
       statut: (l.statut as ReponseAnalysee["statut"] | null) ?? "abstention",
       retourReponse: retour,
+      typeErreur:
+        [r.reponseId, ...(r.reponseIds ?? [])]
+          .map((id) => (id ? types.get(id) : undefined))
+          .find(Boolean) ?? null,
       methode: q.methode,
       travail: q.travail_a_realiser,
     });

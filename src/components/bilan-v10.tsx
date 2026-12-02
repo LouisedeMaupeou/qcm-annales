@@ -1,5 +1,14 @@
 import localFont from "next/font/local";
-import { cleFaute, constatsEpreuve, LIBELLE_AVIS, type PointAnalyse } from "@/lib/bilan-cb";
+import {
+  cleFaute,
+  constatsEpreuve,
+  diagnosticParMatiere,
+  LIBELLE_AVIS,
+  LIBELLE_NIVEAU,
+  RELEVE_DE,
+  pointsPerdus,
+  type PointAnalyse,
+} from "@/lib/bilan-cb";
 import type { BilanAssemble } from "@/lib/bilans-generation";
 import Link from "next/link";
 import { refaire } from "@/app/concours-blancs/reprise/actions";
@@ -64,53 +73,105 @@ export function BilanV10({
         </p>
       </header>
 
-      <section className="rounded-[8px] border-l-4 border-[#2B4A7A] bg-fond-doux p-5">
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[0.75rem] font-bold tracking-[.1em] text-[#1F3A63] uppercase">
-            En quelques mots
-          </h2>
-          {bilan.avis && (
-            <span className="rounded-[6px] bg-[#1F3A63] px-3 py-1 text-[0.8rem] font-bold text-white">
-              {LIBELLE_AVIS[bilan.avis]}
-            </span>
-          )}
-        </div>
-        <p className="whitespace-pre-line text-encre">{bilan.enQuelquesMots}</p>
-        {bilan.commentaireProfs && (
-          <div className="mt-4 border-t border-ligne pt-3">
-            <p className="mb-1 text-[0.72rem] font-bold tracking-[.1em] text-[#1F3A63] uppercase">
-              Le mot des professeurs
-            </p>
-            <p className="whitespace-pre-line text-encre">{bilan.commentaireProfs}</p>
-          </div>
-        )}
-      </section>
+      {/* Trois parties (02/12/2026) : diagnostic, résultats, analyse des
+          fautes. La famille reçoit les deux premières en PDF ; l'élève a
+          les trois ici. Même contenu que bilan-pdf.tsx pour les parties 1 et 2. */}
+      <SectionDiagnostic bilan={bilan} />
 
-      <section>
-        <h2 className="mb-3 text-lg font-extrabold text-encre">Tes résultats</h2>
+      <section className="space-y-4">
+        <TitrePartie numero={2} titre="Tes résultats" />
         <TableauResultats colonnes={bilan.colonnes} liens={liensEleve} />
-        <p className="mt-2 text-[0.8rem] opacity-70">
+        <p className="text-[0.8rem] opacity-70">
           Note sur 20, en vert à partir de 15, en rouge sous 8. Place : ton rang parmi les élèves du
           groupe qui ont composé. Acquis : réussites sur questions posées. À reprendre : nombre de
           fautes.
         </p>
         <CommentairesEpreuves colonnes={bilan.colonnes} />
+        {bilan.oraux.oraux.length > 0 && <SectionOraux oraux={bilan.oraux} />}
+        {bilan.suiviEnClasse.length > 0 && <SectionSuivi suivi={bilan.suiviEnClasse} />}
       </section>
 
       {bilan.plan.length > 0 && (
         <PlanDeTravail plan={bilan.plan} colonnes={liensEleve ? bilan.colonnes : []} />
       )}
-
-      {/* Les oraux en fin de bilan, après le plan de travail des écrits. */}
-      {bilan.oraux.oraux.length > 0 && <SectionOraux oraux={bilan.oraux} />}
-
-      {/* Fiches « Au bilan » des comptes rendus de la semaine. Même contenu que bilan-pdf.tsx. */}
-      {bilan.suiviEnClasse.length > 0 && <SectionSuivi suivi={bilan.suiviEnClasse} />}
     </article>
   );
 }
 
 type Colonne = BilanAssemble["colonnes"][number];
+
+function TitrePartie({ numero, titre }: { numero: number; titre: string }) {
+  return (
+    <h2 className="flex items-center gap-2.5 text-lg font-extrabold text-encre">
+      <span className="rounded-[6px] bg-[#1F3A63] px-2 py-0.5 text-[0.8rem] text-white">{numero}</span>
+      {titre}
+    </h2>
+  );
+}
+
+const TEINTE_NIVEAU = {
+  solide: { pastille: "bg-positif/15 text-positif", barre: "bg-positif" },
+  fragile: { pastille: "bg-soleil/30 text-encre", barre: "bg-soleil" },
+  insuffisant: { pastille: "bg-negatif/10 text-negatif", barre: "bg-negatif" },
+} as const;
+
+/**
+ * Partie 1, le diagnostic : l'avis et sa justification (« En quelques
+ * mots »), le niveau par matière avec ses chapitres à reprendre d'abord, ce
+ * qui a coûté des points, et le mot des professeurs.
+ */
+function SectionDiagnostic({ bilan }: { bilan: BilanAssemble }) {
+  const matieres = diagnosticParMatiere(bilan.plan);
+  const perdus = pointsPerdus(bilan.colonnes);
+  return (
+    <section className="space-y-4">
+      <TitrePartie numero={1} titre="Diagnostic" />
+      <div className="flex flex-wrap items-start gap-4 rounded-[8px] border border-ligne p-5">
+        {bilan.avis && (
+          <span className="rounded-[6px] bg-[#1F3A63] px-3 py-1.5 text-[0.9rem] font-bold text-white">
+            {LIBELLE_AVIS[bilan.avis]}
+          </span>
+        )}
+        <p className="min-w-[16rem] flex-1 whitespace-pre-line text-encre">{bilan.enQuelquesMots}</p>
+      </div>
+      {matieres.length > 0 && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {matieres.map((m) => (
+            <div key={m.matiere} className="rounded-[8px] border border-ligne p-4">
+              <p className="font-bold text-encre">{m.matiere}</p>
+              <span className={`mt-1 inline-block rounded-[5px] px-2 py-0.5 text-[0.78rem] font-bold ${TEINTE_NIVEAU[m.niveau].pastille}`}>
+                {LIBELLE_NIVEAU[m.niveau]}
+              </span>
+              <div className="my-2 h-1.5 rounded-full bg-fond-doux">
+                <div className={`h-1.5 rounded-full ${TEINTE_NIVEAU[m.niveau].barre}`} style={{ width: `${(m.justes / m.posees) * 100}%` }} />
+              </div>
+              <p className="text-[0.8rem] opacity-70">{`${m.justes} bonnes réponses sur ${m.posees} (${Math.round((m.justes / m.posees) * 100)} %)`}</p>
+              {m.priorites.length > 0 && (
+                <p className="mt-1.5 text-[0.85rem]">
+                  <strong>À reprendre d&apos;abord :</strong> {m.priorites.join(", ").toLowerCase()}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {perdus && (
+        <div className="rounded-[8px] border border-ligne p-4">
+          <p className="mb-1 font-bold text-encre">Ce qui t&apos;a coûté des points</p>
+          <p className="text-[0.92rem]">{perdus}</p>
+        </div>
+      )}
+      {bilan.commentaireProfs && (
+        <div className="rounded-[8px] border-l-4 border-[#2B4A7A] bg-fond-doux p-4">
+          <p className="mb-1 text-[0.72rem] font-bold tracking-[.1em] text-[#1F3A63] uppercase">
+            Le mot des professeurs
+          </p>
+          <p className="whitespace-pre-line text-encre">{bilan.commentaireProfs}</p>
+        </div>
+      )}
+    </section>
+  );
+}
 
 /**
  * Le tableau de synthèse : une ligne par épreuve, comme le PDF.
@@ -445,11 +506,12 @@ function PlanDeTravail({
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="text-lg font-extrabold text-encre">Ton plan de travail</h2>
-        <p className="text-[0.9rem] opacity-75">
-          Pour chaque matière, tes points à reprendre en priorité (les plus fautifs, selon leur
-          poids au programme), avec des exemples tirés de tes copies : la notion, l&apos;erreur commise, et comment ne plus la refaire. Déplie
-          un point pour voir toutes tes fautes.
+        <TitrePartie numero={3} titre="Analyse des fautes" />
+        <p className="mt-1 text-[0.9rem] opacity-75">
+          Pour chaque matière, les chapitres où tes fautes pèsent le plus (nombre de fautes ×
+          importance au programme), toutes épreuves confondues : les notions en cause, des erreurs
+          tirées de tes copies et ce qu&apos;il faut reprendre. Déplie un chapitre pour voir toutes
+          tes fautes.
         </p>
       </div>
       {plan.map((e) => (
@@ -560,12 +622,30 @@ function PointDuPlanVue({
         </span>
       </div>
       {p.precision && <p className="mt-1 ml-8 text-[0.8rem] opacity-70">{p.precision}</p>}
+      {p.posees !== undefined && p.posees > 0 && (
+        <p className="mt-1 ml-8 text-[0.8rem] opacity-70">
+          {`${p.fautes} faute${p.fautes > 1 ? "s" : ""} sur ${p.posees} question${p.posees > 1 ? "s" : ""} · ${Math.round(((p.posees - p.fautes) / p.posees) * 100)} % de réussite`}
+        </p>
+      )}
+      {p.notions && p.notions.length > 0 && p.notions.some((n) => n !== p.libelle) && (
+        <p className="mt-1.5 ml-8 text-[0.85rem]">
+          <strong>Notions :</strong> {p.notions.join(", ")}
+        </p>
+      )}
+      {p.tendance && (
+        <p className="mt-1.5 ml-8 text-[0.85rem] italic">
+          {`La plupart de ces fautes (${p.tendance.nombre} sur ${p.tendance.total}) relèvent ${RELEVE_DE[p.tendance.type]}.`}
+        </p>
+      )}
       {p.commentaire && (
         <p className="mt-2 rounded-[8px] bg-fond-doux px-3 py-2 text-[0.9rem] whitespace-pre-line text-encre">
           {p.commentaire}
         </p>
       )}
       <ListeFautes fautes={exemples} />
+      {p.aReprendre && (
+        <p className="mt-2 ml-8 text-[0.9rem] font-bold text-encre">{`→ À reprendre : ${p.aReprendre}`}</p>
+      )}
       {reste.length > 0 && (
         <details className="mt-3">
           <summary className="cursor-pointer text-[0.85rem] font-bold text-primaire">

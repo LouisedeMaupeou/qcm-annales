@@ -133,6 +133,21 @@ export function FormulaireSujet({
                         rows={2}
                         className={`${champ} mt-1`}
                       />
+                      <span className="mt-1.5 flex flex-wrap items-center gap-2">
+                        <span className="font-bold">Type d&apos;erreur</span>
+                        <select
+                          name={`type-${p.id}`}
+                          value={p.typeErreur ?? ""}
+                          onChange={(e) => majProp(p.id, { typeErreur: e.target.value || null })}
+                          className="rounded-[10px] border border-ligne bg-white px-2 py-1"
+                        >
+                          <option value="">non classée</option>
+                          <option value="cours">cours — la notion n&apos;est pas sue</option>
+                          <option value="methode">méthode — démarche fausse</option>
+                          <option value="calcul">calcul ou inattention</option>
+                          <option value="lecture">lecture de l&apos;énoncé</option>
+                        </select>
+                      </span>
                     </label>
                   )}
                   {/* Une bonne proposition garde son texte d'erreur, masqué : décocher par mégarde ne l'efface pas. */}

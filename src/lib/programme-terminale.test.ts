@@ -77,7 +77,13 @@ test("plan par matière : une seule épreuve garde le plan par épreuve", () => 
     reponse("SÉSAME — Anglais", "ANG", 2, "Grammaire"),
     reponse("SÉSAME — Anglais", "ANG", 3, "Grammaire"),
   ];
-  assert.deepEqual(planParMatiere(reponses), planDeTravail(reponses));
+  // Le même plan, complété des repères du bilan (questions posées, notions,
+  // à reprendre, tendance) : on les retire pour comparer.
+  const REPERES = ["posees", "notions", "aReprendre", "tendance"];
+  const sansReperes = (plans: ReturnType<typeof planDeTravail>) =>
+    JSON.parse(JSON.stringify(plans, (cle, valeur) => (REPERES.includes(cle) ? undefined : valeur)));
+  assert.deepEqual(sansReperes(planParMatiere(reponses)), sansReperes(planDeTravail(reponses)));
+  assert.equal(planParMatiere(reponses)[0].points[0].posees, 3);
 });
 
 import { FICHES_CHAPITRE } from "./fiches-chapitre.ts";

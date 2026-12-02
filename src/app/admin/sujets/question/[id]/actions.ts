@@ -14,6 +14,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export type EtatSujet = { message?: string; succes?: string };
 
 const STATUTS = ["brouillon", "a_verifier", "publie", "depubliee"];
+const TYPES_ERREUR = ["cours", "methode", "calcul", "lecture"];
 const FORMATS_FIGURE: Record<string, string> = {
   "image/png": "png",
   "image/jpeg": "jpg",
@@ -69,6 +70,7 @@ export async function enregistrerSujet(
       texte: lire(`texte-${p.id}`),
       correcte: donnees.get(`correcte-${p.id}`) === "on",
       retroaction: normaliser(lire(`erreur-${p.id}`)),
+      typeErreur: TYPES_ERREUR.includes(lire(`type-${p.id}`)) ? lire(`type-${p.id}`) : null,
     })),
   };
 
@@ -141,7 +143,13 @@ export async function enregistrerSujet(
   for (const p of envoyee.propositions) {
     const { error } = await admin
       .from("reponses_possibles")
-      .update({ texte: p.texte.trim(), est_correcte: p.correcte, retroaction: p.retroaction })
+      .update({
+        texte: p.texte.trim(),
+        est_correcte: p.correcte,
+        retroaction: p.retroaction,
+        // Une bonne réponse n'a pas d'erreur à typer.
+        type_erreur: p.correcte ? null : (p.typeErreur ?? null),
+      })
       .eq("id", p.id)
       .eq("question_id", id);
     if (error) return { message: `Proposition non enregistrée : ${error.message}` };

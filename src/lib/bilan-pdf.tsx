@@ -10,7 +10,13 @@ import {
   View,
   renderToBuffer,
 } from "@react-pdf/renderer";
-import { cleFaute, constatsEpreuve, LIBELLE_AVIS, type PointAnalyse } from "@/lib/bilan-cb";
+import {
+  diagnosticParMatiere,
+  LIBELLE_AVIS,
+  LIBELLE_NIVEAU,
+  pointsPerdus,
+  type PointAnalyse,
+} from "@/lib/bilan-cb";
 import type { BilanAssemble, ColonneBilan } from "@/lib/bilans-generation";
 
 /**
@@ -331,13 +337,7 @@ function CommentairesEpreuves({ colonnes }: { colonnes: ColonneBilan[] }) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Plan de travail
-// ---------------------------------------------------------------------------
-
-type Point = BilanAssemble["plan"][number]["points"][number];
-
-/** Un intitulé en colonne, son texte à droite : l'œil retrouve chaque rubrique. */
+/** « 1 absence, 2 retards la semaine du compte rendu » (suivi en classe). */
 function absencesEtRetards(absences: number, retards: number): string {
   return [
     absences > 0 ? `${absences} absence${absences > 1 ? "s" : ""}` : null,
@@ -347,6 +347,7 @@ function absencesEtRetards(absences: number, retards: number): string {
     .join(", ") + " la semaine du compte rendu";
 }
 
+/** Un intitulé en colonne, son texte à droite : l'œil retrouve chaque rubrique. */
 function Rubrique({ libelle, couleur, texte }: { libelle: string; couleur: string; texte: string }) {
   return (
     <View style={[s.ligne, { marginTop: 2 }]}>
@@ -359,145 +360,6 @@ function Rubrique({ libelle, couleur, texte }: { libelle: string; couleur: strin
     </View>
   );
 }
-
-function BandeauEpreuve({ epreuve }: { epreuve: string }) {
-  return (
-    <View
-      style={{
-        backgroundColor: C.encre,
-        borderRadius: 6,
-        paddingHorizontal: 10,
-        paddingVertical: 5,
-        marginBottom: 6,
-      }}
-    >
-      <Text style={{ color: "#FFFFFF", fontWeight: 700, fontSize: 10 }}>{epreuve}</Text>
-    </View>
-  );
-}
-
-function PointDuPlanPdf({
-  p,
-  rang,
-  epreuve,
-  constats = [],
-  surveiller = false,
-  commentaireSection = null,
-}: {
-  p?: Point;
-  rang: number;
-  /** Le premier point porte le bandeau de son épreuve, et ses constats. */
-  epreuve?: string;
-  constats?: string[];
-  /** Point à surveiller (sous le seuil) : ambre plutôt que rouge. */
-  surveiller?: boolean;
-  /** Commentaire ajouté à la main en tête de section, sous le bandeau. */
-  commentaireSection?: string | null;
-}) {
-  const fond = surveiller ? C.soleil : C.negatif;
-  return (
-    // Un bloc insécable, bandeau d'épreuve compris : aucun titre ne reste
-    // seul en bas de page. Imbriquer des blocs insécables dans un bloc qui se
-    // coupe faisait superposer le texte en bas de page (@react-pdf) ; une
-    // carte entière tient toujours sur une page.
-    <View wrap={false}>
-      {epreuve && <BandeauEpreuve epreuve={epreuve} />}
-      {epreuve && commentaireSection && (
-        <Text
-          style={{ borderLeftWidth: 3, borderLeftColor: C.primaire, paddingLeft: 7, paddingVertical: 3, marginBottom: 6, color: C.encre }}
-        >
-          {pourPdf(commentaireSection)}
-        </Text>
-      )}
-      {constats.map((c) => (
-        <Text
-          key={c}
-          style={{ backgroundColor: C.doux, borderRadius: 6, padding: 7, marginBottom: 6, color: C.encre }}
-        >
-          {c}
-        </Text>
-      ))}
-      {p && (
-      <View style={[s.carte, { padding: 10 }]}>
-        <View style={[s.ligne, { alignItems: "center", marginBottom: 2 }]}>
-          <View
-            style={{
-              width: 16,
-              height: 16,
-              borderRadius: 8,
-              backgroundColor: fond,
-              marginRight: 6,
-              justifyContent: "center",
-            }}
-          >
-            <Text style={{ color: "#FFFFFF", fontSize: 8, fontWeight: 800, textAlign: "center" }}>
-              {rang}
-            </Text>
-          </View>
-          <Text style={{ flex: 1, fontSize: 10, fontWeight: 700, color: C.encre }}>
-            {p.libelle !== p.domaine && (
-              <Text style={{ color: C.pale, fontWeight: 500 }}>{pourPdf(p.domaine)} › </Text>
-            )}
-            {pourPdf(p.libelle)}
-          </Text>
-          <Text
-            style={[
-              s.pastille,
-              surveiller
-                ? { backgroundColor: C.soleilDoux, color: C.encre }
-                : { backgroundColor: C.negatifDoux, color: C.negatif },
-            ]}
-          >
-            {p.sansReponse === p.fautes
-              ? `${p.fautes} sans réponse`
-              : `${p.fautes} faute${p.fautes > 1 ? "s" : ""}${p.sansReponse ? ` dont ${p.sansReponse} sans réponse` : ""}`}
-          </Text>
-        </View>
-        {p.precision && (
-          <Text style={[s.petit, { marginLeft: 22, marginBottom: 1 }]}>{pourPdf(p.precision)}</Text>
-        )}
-        {p.commentaire && (
-          <Text style={{ marginTop: 3, backgroundColor: C.doux, borderRadius: 3, padding: 5, color: C.encre }}>
-            {pourPdf(p.commentaire)}
-          </Text>
-        )}
-        {p.detail.map((f) => (
-          <Exemple key={cleFaute(f)} f={f} />
-        ))}
-        {p.autres > 0 && (
-          <Text style={[s.petit, { marginTop: 4 }]}>
-            + {p.autres} autre{p.autres > 1 ? "s" : ""} faute{p.autres > 1 ? "s" : ""} sur ce point,
-            dans ton bilan en ligne.
-          </Text>
-        )}
-      </View>
-      )}
-    </View>
-  );
-}
-
-/** Une faute : la question et sa notion, puis l'erreur, quoi reprendre, la méthode. */
-function Exemple({ f }: { f: Point["detail"][number] }) {
-  return (
-    <View style={{ marginTop: 5, paddingTop: 5, borderTopWidth: 0.5, borderTopColor: C.ligne }}>
-      <Text style={{ fontSize: 8, color: C.pale, marginBottom: 1 }}>
-        <Text style={{ color: C.encre, fontWeight: 700 }}>
-          {f.source ? `${pourPdf(f.source)}, question ${f.numero}` : `Question ${f.numero}`}
-        </Text>
-        {f.sansReponse ? <Text style={{ color: C.encre, fontWeight: 700 }}> · Sans réponse</Text> : null}
-        {f.chapitre ? ` · ${pourPdf(f.chapitre)}` : ""}
-        {f.notion ? ` · ${pourPdf(f.notion)}` : ""}
-      </Text>
-      {f.erreur && <Rubrique libelle="Erreur" couleur={C.negatif} texte={f.erreur} />}
-      {f.amelioration && <Rubrique libelle="À reprendre" couleur={C.positif} texte={f.amelioration} />}
-      {f.methode && <Rubrique libelle="Méthode" couleur={C.primaire} texte={f.methode} />}
-    </View>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Document
-// ---------------------------------------------------------------------------
 
 function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
   const titre = `${bilan.eleve.prenom} ${bilan.eleve.nom}`;
@@ -514,35 +376,68 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
         </View>
 
         <View style={s.corps}>
+          {/* Trois parties (02/12/2026). Ce PDF est le document de la famille :
+              diagnostic et résultats. L'analyse des fautes est en ligne, pour
+              l'élève. Même contenu que BilanV10 pour les parties 1 et 2. */}
+          <Text style={s.titreSection}>1 · Diagnostic</Text>
           <View style={s.encadre} wrap={false}>
-            <View style={[s.ligne, { justifyContent: "space-between", alignItems: "center", marginBottom: 4 }]}>
-              <Text style={[s.encadreTitre, { marginBottom: 0 }]}>En quelques mots</Text>
-              {bilan.avis && (
+            {bilan.avis && (
+              <Text
+                style={{
+                  alignSelf: "flex-start",
+                  backgroundColor: C.primaireFonce,
+                  color: "#FFFFFF",
+                  fontSize: 9,
+                  fontWeight: 700,
+                  paddingHorizontal: 6,
+                  paddingVertical: 2,
+                  borderRadius: 3,
+                  marginBottom: 5,
+                }}
+              >
+                {LIBELLE_AVIS[bilan.avis]}
+              </Text>
+            )}
+            <Text style={{ fontSize: 9.5, color: C.encre }}>{pourPdf(bilan.enQuelquesMots)}</Text>
+          </View>
+          <View style={[s.ligne, { flexWrap: "wrap", justifyContent: "space-between" }]}>
+            {diagnosticParMatiere(bilan.plan).map((m) => (
+              <View key={m.matiere} style={[s.carte, { width: "32%" }]} wrap={false}>
+                <Text style={{ fontSize: 10, fontWeight: 700, color: C.encre }}>{m.matiere}</Text>
                 <Text
                   style={{
-                    backgroundColor: C.primaireFonce,
-                    color: "#FFFFFF",
                     fontSize: 8,
                     fontWeight: 700,
-                    paddingHorizontal: 6,
-                    paddingVertical: 2,
-                    borderRadius: 3,
+                    marginTop: 2,
+                    color: m.niveau === "solide" ? C.positif : m.niveau === "fragile" ? "#8a5a00" : C.negatif,
                   }}
                 >
-                  {LIBELLE_AVIS[bilan.avis]}
+                  {LIBELLE_NIVEAU[m.niveau]}
                 </Text>
-              )}
-            </View>
-            <Text style={{ fontSize: 9.5, color: C.encre }}>{pourPdf(bilan.enQuelquesMots)}</Text>
-            {bilan.commentaireProfs && (
-              <View style={{ marginTop: 8, paddingTop: 6, borderTopWidth: 0.5, borderTopColor: C.gris }}>
-                <Text style={s.encadreTitre}>Le mot des professeurs</Text>
-                <Text style={{ fontSize: 9.5, color: C.encre }}>{pourPdf(bilan.commentaireProfs)}</Text>
+                <Text style={s.petit}>{`${m.justes} bonnes réponses sur ${m.posees} (${Math.round((m.justes / m.posees) * 100)} %)`}</Text>
+                {m.priorites.length > 0 && (
+                  <Text style={{ fontSize: 8, marginTop: 3 }}>
+                    <Text style={{ fontWeight: 700 }}>À reprendre d’abord : </Text>
+                    {pourPdf(m.priorites.join(", ").toLowerCase())}
+                  </Text>
+                )}
               </View>
-            )}
+            ))}
           </View>
+          {pointsPerdus(bilan.colonnes) && (
+            <View style={s.carte} wrap={false}>
+              <Text style={{ fontSize: 9.5, fontWeight: 700, color: C.encre, marginBottom: 2 }}>Ce qui t’a coûté des points</Text>
+              <Text style={{ fontSize: 9 }}>{pointsPerdus(bilan.colonnes)}</Text>
+            </View>
+          )}
+          {bilan.commentaireProfs && (
+            <View style={s.encadre} wrap={false}>
+              <Text style={s.encadreTitre}>Le mot des professeurs</Text>
+              <Text style={{ fontSize: 9.5, color: C.encre }}>{pourPdf(bilan.commentaireProfs)}</Text>
+            </View>
+          )}
 
-          <Text style={s.titreSection}>Tes résultats</Text>
+          <Text style={s.titreSection}>2 · Tes résultats</Text>
           <TableauResultats colonnes={bilan.colonnes} />
           <Text style={[s.petit, { marginTop: 4 }]}>
             Note sur 20, en vert à partir de 15, en rouge sous 8. Place : ton rang parmi les élèves du groupe
@@ -550,45 +445,6 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
           </Text>
           <CommentairesEpreuves colonnes={bilan.colonnes} />
 
-          {bilan.plan.length > 0 && (
-            <View break>
-              <Text style={[s.titreSection, { fontSize: 14, marginTop: 24 }]}>Ton plan de travail</Text>
-              <Text style={s.intro}>
-                Pour chaque matière, tes points à reprendre en priorité (les plus fautifs, selon leur poids au
-                programme), avec des exemples tirés de tes copies : la notion, l&apos;erreur commise, et comment ne plus la refaire. Toutes tes fautes sont
-                détaillées dans ton bilan en ligne et tes copies corrigées. Sur ton espace en ligne, rubrique
-                « Concours blancs », chaque épreuve se relit corrigée et se refait autant de fois que tu veux.
-              </Text>
-              {bilan.plan.map((e) => (
-                <View key={e.epreuve} style={{ marginBottom: 6 }}>
-                  {/* Une épreuve sans point garde son bandeau et ses constats. */}
-                  {e.points.length === 0 && (
-                    <PointDuPlanPdf rang={0} epreuve={e.epreuve} constats={constatsEpreuve(e)} commentaireSection={e.commentaire} />
-                  )}
-                  {e.points.map((p, i) => (
-                    <PointDuPlanPdf
-                      key={`${p.domaine}-${p.libelle}`}
-                      p={p}
-                      rang={i + 1}
-                      epreuve={i === 0 ? e.epreuve : undefined}
-                      constats={i === 0 ? constatsEpreuve(e) : []}
-                      commentaireSection={i === 0 ? e.commentaire : null}
-                      surveiller={e.nature === "a_surveiller"}
-                    />
-                  ))}
-                  {e.autresPoints.length > 0 && (
-                    <Text style={[s.petit, { marginBottom: 6 }]}>
-                      <Text style={{ fontWeight: 700, color: C.texte }}>
-                        {e.nature === "a_surveiller" ? "Autres points à surveiller : " : "Autres points à reprendre : "}
-                      </Text>
-                      {pourPdf(e.autresPoints.map((p) => `${p.libelle} (${p.fautes} fautes)`).join(", "))} — détail dans ton
-                      bilan en ligne.
-                    </Text>
-                  )}
-                </View>
-              ))}
-            </View>
-          )}
           {/* Oraux en fin de document, après le plan de travail des écrits
               (retours de la responsable des prépas, novembre 2026). */}
           {bilan.oraux.oraux.length > 0 && (
@@ -684,6 +540,14 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
               </View>
             </View>
           )}
+          <View style={[s.encadre, { marginTop: 10 }]} wrap={false}>
+            <Text style={s.encadreTitre}>3 · L’analyse de tes fautes, en ligne</Text>
+            <Text style={{ fontSize: 9 }}>
+              Dans ton espace Admissible, rubrique « Concours blancs » : matière par matière, les chapitres
+              où tes fautes pèsent le plus, les erreurs tirées de tes copies et ce qu’il faut reprendre. Chaque
+              épreuve s’y relit corrigée et se refait autant de fois que tu veux.
+            </Text>
+          </View>
         </View>
 
         <View style={s.piedDePage} fixed>

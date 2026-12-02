@@ -155,7 +155,7 @@ export async function chargerQuestionSujet(id: string): Promise<QuestionDuSujet 
   const { data: q } = await admin
     .from("questions")
     .select(
-      "id, type, bloc_id, epreuve_id_externe, ordre_epreuve, enonce, image_url, chapitre, sous_chapitre, retroaction_ciblee, explication, travail_a_realiser, methode, statut, reponses_possibles(id, texte, est_correcte, ordre, retroaction)",
+      "id, type, bloc_id, epreuve_id_externe, ordre_epreuve, enonce, image_url, chapitre, sous_chapitre, retroaction_ciblee, explication, travail_a_realiser, methode, statut, reponses_possibles(id, texte, est_correcte, ordre, retroaction, type_erreur)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -225,10 +225,17 @@ export async function chargerQuestionSujet(id: string): Promise<QuestionDuSujet 
       est_correcte: boolean;
       ordre: number;
       retroaction: string | null;
+      type_erreur: string | null;
     }[]),
   ]
     .sort((a, b) => a.ordre - b.ordre)
-    .map((p) => ({ id: p.id, texte: p.texte, correcte: p.est_correcte, retroaction: p.retroaction }));
+    .map((p) => ({
+      id: p.id,
+      texte: p.texte,
+      correcte: p.est_correcte,
+      retroaction: p.retroaction,
+      typeErreur: p.type_erreur ?? null,
+    }));
 
   return {
     id: q.id as string,

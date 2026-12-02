@@ -14,6 +14,8 @@ export type PropositionEditable = {
   correcte: boolean;
   /** « Ton erreur » : ce que l'élève qui a coché cette proposition a mal compris. */
   retroaction: string | null;
+  /** Type de cette erreur (cours, methode, calcul, lecture), pour l'analyse du bilan. */
+  typeErreur?: string | null;
 };
 
 export type QuestionEditable = {
@@ -86,6 +88,13 @@ export function comparerQuestion(
         champ: `proposition ${lettre} — texte`,
         avant: normaliser(ancienne.texte),
         apres: normaliser(p.texte),
+      });
+    }
+    if (normaliser(ancienne.typeErreur) !== normaliser(p.typeErreur)) {
+      lignes.push({
+        champ: `proposition ${lettre} — type d'erreur`,
+        avant: normaliser(ancienne.typeErreur),
+        apres: normaliser(p.typeErreur),
       });
     }
     if (normaliser(ancienne.retroaction) !== normaliser(p.retroaction)) {

@@ -549,3 +549,44 @@ test("retouches : point masqué, renommé, faute masquée, commentaires", () => 
   assert.deepEqual([p.fautes, p.sansReponse, p.toutes.length, p.commentaire], [3, 1, 3, "Voir la fiche."]);
   assert.ok(!p.toutes.some((f) => cleFaute(f) === cleFaute(masquee)));
 });
+
+test("tendance des fautes : seulement si un type domine nettement", async () => {
+  const { tendanceDesFautes } = await import("./bilan-cb.ts");
+  // Moins de six fautes typées : rien.
+  assert.equal(tendanceDesFautes(["calcul", "calcul", "calcul", "calcul", "calcul"]), null);
+  // Six fautes, cinq de calcul : tendance.
+  assert.deepEqual(tendanceDesFautes(["calcul", "calcul", "calcul", "calcul", "calcul", "cours", null]), {
+    type: "calcul",
+    nombre: 5,
+    total: 6,
+  });
+  // 60 % pile ne suffit pas.
+  assert.equal(
+    tendanceDesFautes(["cours", "cours", "cours", "cours", "cours", "cours", "methode", "methode", "calcul", "lecture"]),
+    null,
+  );
+});
+
+test("diagnostic : niveau par matière et points perdus", async () => {
+  const { diagnosticParMatiere, pointsPerdus } = await import("./bilan-cb.ts");
+  const section = (epreuve: string, justes: number, posees: number, points: string[]) => ({
+    epreuve, nature: "a_reprendre" as const, posees, justes, fausses: posees - justes, abstentions: 0,
+    autresPoints: [], points: points.map((libelle) => ({ libelle, domaine: libelle, fautes: 3, detail: [], autres: 0, toutes: [] })),
+  });
+  const d = diagnosticParMatiere([
+    section("Mathématiques — Avenir, Advance", 37, 154, ["Dérivation et convexité", "Suites", "Limites"]),
+    section("Anglais — Avenir", 73, 130, ["Grammaire"]),
+  ]);
+  assert.deepEqual(d.map((m) => [m.matiere, m.niveau, m.priorites.join(" / ")]), [
+    ["Mathématiques", "insuffisant", "Dérivation et convexité / Suites"],
+    ["Anglais", "fragile", "Grammaire"],
+  ]);
+  assert.match(
+    pointsPerdus([
+      { concours: "Advance", matiere: "Mathématiques", noteSur20: 0, nbBonnes: 5, nbFausses: 42 },
+      { concours: "Avenir", matiere: "Anglais", noteSur20: 5.2, nbBonnes: 20, nbFausses: 25 },
+    ]) ?? "",
+    /^En Advance mathématiques, les 42 réponses fausses ont effacé les points des 5 bonnes/,
+  );
+  assert.equal(pointsPerdus([{ concours: "X", matiere: "Y", noteSur20: 12, nbBonnes: 30, nbFausses: 5 }]), null);
+});

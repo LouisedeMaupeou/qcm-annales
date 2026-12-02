@@ -383,6 +383,8 @@ export type ReponseAnalysee = {
   statut: "correcte" | "incorrecte" | "abstention" | "a_corriger";
   /** Retour propre à la proposition cochée, quand elle est fausse. */
   retourReponse: string | null;
+  /** Type de l'erreur que révèle la proposition cochée, quand il est connu. */
+  typeErreur?: TypeErreur | null;
   methode: string | null;
   travail: string | null;
 };
@@ -521,6 +523,41 @@ export type FauteDetaillee = {
   sansReponse?: boolean;
 };
 
+/** Ce que révèle une mauvaise proposition (analyse des fautes du bilan). */
+export type TypeErreur = "cours" | "methode" | "calcul" | "lecture";
+
+export const LIBELLE_TYPE_ERREUR: Record<TypeErreur, string> = {
+  cours: "cours",
+  methode: "méthode",
+  calcul: "calcul ou inattention",
+  lecture: "lecture de l’énoncé",
+};
+
+/** « relèvent du cours », « relèvent de la méthode »… */
+export const RELEVE_DE: Record<TypeErreur, string> = {
+  cours: "du cours",
+  methode: "de la méthode",
+  calcul: "du calcul ou de l’inattention",
+  lecture: "de la lecture de l’énoncé",
+};
+
+export type Tendance = { type: TypeErreur; nombre: number; total: number };
+
+/**
+ * Le type de faute qui domine un chapitre, s'il domine nettement : au moins
+ * six fautes typées, dont plus de 60 % du même type. Sinon rien — sur un QCM
+ * on voit la réponse cochée, pas son pourquoi, et un classement sur quelques
+ * fautes serait du bruit (retour de la responsable des prépas, 02/12/2026).
+ */
+export function tendanceDesFautes(types: (TypeErreur | null | undefined)[]): Tendance | null {
+  const connus = types.filter((t): t is TypeErreur => Boolean(t));
+  if (connus.length < 6) return null;
+  const compte = new Map<TypeErreur, number>();
+  for (const t of connus) compte.set(t, (compte.get(t) ?? 0) + 1);
+  const [type, nombre] = [...compte.entries()].sort((a, b) => b[1] - a[1])[0];
+  return nombre / connus.length > 0.6 ? { type, nombre, total: connus.length } : null;
+}
+
 /** Un point d'amélioration du tableau, et ce qu'il faut en retenir. */
 export type PointDuPlan = {
   libelle: string;
@@ -533,6 +570,14 @@ export type PointDuPlan = {
   precision?: string | null;
   /** Commentaire ajouté à la main par le professeur. */
   commentaire?: string | null;
+  /** Questions posées sur ce chapitre : avec les fautes, le taux de réussite. */
+  posees?: number;
+  /** Les notions précises où sont les fautes, les plus fréquentes d'abord. */
+  notions?: string[];
+  /** Ce qu'il faut reprendre, tel que les questions fautives le disent le plus souvent. */
+  aReprendre?: string | null;
+  /** Le type de faute dominant, seulement s'il domine nettement. */
+  tendance?: Tendance | null;
   /** Au plus `FAUTES_DETAILLEES_MAX`, de chapitres et de notions différents d'abord. */
   detail: FauteDetaillee[];
   /** Fautes non détaillées ici, à retrouver dans la copie corrigée. */
@@ -832,6 +877,21 @@ const concoursDe = (epreuve: string) => epreuve.split(" — ")[0].trim();
  * une faute de calcul ou de grammaire (socle) pèse plus qu'une faute sur une
  * option. Les trois premiers chapitres sont illustrés, les autres nommés.
  */
+/** Questions posées, notions, à reprendre et tendance d'un point du plan. */
+function enrichirPoint(fautes: ReponseAnalysee[], posees: number) {
+  const frequence = (valeurs: (string | null)[]) => {
+    const compte = new Map<string, number>();
+    for (const v of valeurs) if (v?.trim()) compte.set(v.trim(), (compte.get(v.trim()) ?? 0) + 1);
+    return [...compte.entries()].sort((a, b) => b[1] - a[1]).map(([v]) => v);
+  };
+  return {
+    posees,
+    notions: frequence(fautes.map((f) => f.chapitre ?? f.notion)).slice(0, 3),
+    aReprendre: frequence(fautes.map((f) => f.travail))[0] ?? null,
+    tendance: tendanceDesFautes(fautes.filter((f) => f.statut === "incorrecte").map((f) => f.typeErreur)),
+  };
+}
+
 export function planParMatiere(
   reponses: ReponseAnalysee[],
   /** Rang d'une épreuve dans le tableau : les concours d'une section suivent cet ordre. */
@@ -849,11 +909,24 @@ export function planParMatiere(
       (a, b) => rangEpreuve(a) - rangEpreuve(b),
     );
     if (epreuves.length < 2) {
-      plans.push(...planDeTravail(siennes));
+      // Une seule épreuve : le plan de l'épreuve, complété des mêmes repères.
+      for (const plan of planDeTravail(siennes)) {
+        const enrichi = (pt: PointDuPlan): PointDuPlan => {
+          const duPoint = siennes.filter((r) => r.chapitre === pt.libelle || r.domaine === pt.libelle);
+          const fautes = duPoint.filter((r) => r.statut === "incorrecte" || r.statut === "abstention");
+          return { ...pt, ...enrichirPoint(fautes, duPoint.length || pt.fautes) };
+        };
+        plans.push({ ...plan, points: plan.points.map(enrichi), autresPoints: plan.autresPoints.map(enrichi) });
+      }
       continue;
     }
 
     const parChapitre = new Map<string, { gravite: Gravite; fautes: ReponseAnalysee[] }>();
+    const poseesDe = new Map<string, number>();
+    for (const r of siennes) {
+      const lib = chapitreDuProgramme(code, r.domaine).libelle;
+      poseesDe.set(lib, (poseesDe.get(lib) ?? 0) + 1);
+    }
     for (const r of siennes) {
       // Une question sans réponse compte comme une faute dans le plan.
       if (r.statut !== "incorrecte" && r.statut !== "abstention") continue;
@@ -919,6 +992,7 @@ export function planParMatiere(
           detail: triees.filter((f) => retenues.includes(f)).map(detailler),
           autres: fautes.length - retenues.length,
           toutes: triees.map(detailler),
+          ...enrichirPoint(fautes, poseesDe.get(libelle) ?? fautes.length),
         };
       });
 
@@ -1026,4 +1100,67 @@ export function retoucherPlan(plan: PlanEpreuve[], retouches: Retouches): PlanEp
       autresPoints: e.autresPoints.map(retoucherPoint).filter(garde),
     };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Diagnostic (bilan en trois parties, 02/12/2026)
+// ---------------------------------------------------------------------------
+
+export type NiveauMatiere = "solide" | "fragile" | "insuffisant";
+
+export const LIBELLE_NIVEAU: Record<NiveauMatiere, string> = {
+  solide: "Solide",
+  fragile: "Fragile",
+  insuffisant: "Insuffisant",
+};
+
+export type MatiereDiagnostic = {
+  matiere: string;
+  justes: number;
+  posees: number;
+  niveau: NiveauMatiere;
+  /** Les chapitres à reprendre d'abord : les deux premiers du plan. */
+  priorites: string[];
+};
+
+/**
+ * Le diagnostic matière par matière, tiré du plan de travail : taux de bonnes
+ * réponses (solide à partir de 60 %, fragile à partir de 35 %) et les deux
+ * chapitres à reprendre d'abord. Le temps passé n'y entre pas : une copie
+ * ouverte longtemps ne dit pas pourquoi (retour de la responsable).
+ */
+export function diagnosticParMatiere(plan: PlanEpreuve[]): MatiereDiagnostic[] {
+  return plan
+    .filter((s) => s.posees > 0)
+    .map((s) => {
+      const taux = s.justes / s.posees;
+      return {
+        matiere: s.epreuve.split(" — ")[0],
+        justes: s.justes,
+        posees: s.posees,
+        niveau: taux >= 0.6 ? ("solide" as const) : taux >= 0.35 ? ("fragile" as const) : ("insuffisant" as const),
+        priorites: s.points.slice(0, 2).map((p) => p.libelle),
+      };
+    });
+}
+
+/**
+ * Ce qui a coûté des points : l'épreuve où les réponses fausses ont effacé
+ * les bonnes (note nulle malgré des bonnes réponses, plus de fausses que de
+ * bonnes). Rien si aucune épreuve n'est dans ce cas.
+ */
+export function pointsPerdus(
+  colonnes: { concours: string; matiere: string; noteSur20: number | null; nbBonnes: number; nbFausses: number }[],
+): string | null {
+  const touchees = colonnes
+    .filter((c) => c.noteSur20 === 0 && c.nbBonnes > 0 && c.nbFausses > c.nbBonnes)
+    .sort((a, b) => b.nbFausses - a.nbFausses);
+  if (touchees.length === 0) return null;
+  const c = touchees[0];
+  const autres = touchees.length - 1;
+  return (
+    `En ${c.concours} ${c.matiere.toLowerCase()}, les ${c.nbFausses} réponses fausses ont effacé les points des ${c.nbBonnes} bonnes : la note tombe à 0/20` +
+    (autres > 0 ? `, comme dans ${autres} autre${autres > 1 ? "s" : ""} épreuve${autres > 1 ? "s" : ""}.` : ".") +
+    " Sans idée, mieux vaut ne pas répondre ; avec une idée, prendre le temps de la vérifier."
+  );
 }
