@@ -78,7 +78,7 @@ export default function LandingPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1600px] flex-1 px-4 sm:px-6">
-      <header className="flex items-center justify-between gap-4 py-5">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-5">
         <Link href="/" className="text-encre no-underline">
           <span className="text-[1.4rem] leading-none font-black tracking-tight">
             Admissible<span className="text-primaire">.</span>
@@ -87,7 +87,16 @@ export default function LandingPage() {
             un service Parkours
           </small>
         </Link>
-        <BoutonLien href="/inscription">Je me lance !</BoutonLien>
+        {/* Se connecter à côté de « Je me lance ! » : les élèves déjà
+            inscrits (concours blancs, bilans) n'avaient pas d'accès direct. */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <BoutonLien href="/connexion" variante="discret" taille="compacte">
+            Se connecter
+          </BoutonLien>
+          <BoutonLien href="/inscription" taille="compacte">
+            Je me lance !
+          </BoutonLien>
+        </div>
       </header>
 
       {/* Hero */}

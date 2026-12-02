@@ -14,6 +14,8 @@ const VARIANTES = {
 const TAILLES = {
   normale: "px-7 py-3.5 text-base",
   grande: "px-9 py-4 text-lg",
+  // En-tête de l'accueil : deux boutons à côté du logo tiennent sur un téléphone.
+  compacte: "whitespace-nowrap px-4 py-2.5 text-[0.9rem] sm:px-7 sm:py-3.5 sm:text-base",
 } as const;
 
 type Props = {
