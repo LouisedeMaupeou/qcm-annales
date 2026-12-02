@@ -14,8 +14,9 @@ import {
   diagnosticParMatiere,
   LIBELLE_AVIS,
   LIBELLE_NIVEAU,
+  minusculeInitiale,
   pointsPerdus,
-  type PointAnalyse,
+  premieresActions,
 } from "@/lib/bilan-cb";
 import type { BilanAssemble, ColonneBilan } from "@/lib/bilans-generation";
 
@@ -173,7 +174,8 @@ const couleurNote = (n: number | null) =>
 // ---------------------------------------------------------------------------
 
 /** Largeurs des colonnes, en points : le tableau tient sur la largeur d'un A4 portrait. */
-const COL = { epreuve: 82, note: 38, moyenne: 34, place: 30, nombre: 27, liste: 0 };
+// Tableau réduit aux chiffres (maquette v3) : l’épreuve prend la place restante.
+const COL = { epreuve: 0, note: 58, moyenne: 56, place: 46, nombre: 50 };
 
 function Cellule({
   largeur,
@@ -212,35 +214,6 @@ function EnTete({ largeur, texte, centre = true }: { largeur: number; texte: str
   );
 }
 
-/** Une liste de points dans une cellule : « Grammaire 13 », la mesure en couleur. */
-function PointsCellule({
-  points,
-  couleur,
-  mesure,
-  commentaire,
-}: {
-  points: PointAnalyse[];
-  couleur: string;
-  mesure: (p: PointAnalyse) => string;
-  commentaire: string;
-}) {
-  if (points.length === 0 && !commentaire.trim()) return <Text style={s.petit}>—</Text>;
-  return (
-    <View>
-      {points.map((p) => (
-        <Text key={`${p.domaine}-${p.libelle}`} style={{ fontSize: 7.5, marginBottom: 1 }}>
-          <Text style={{ color: couleur }}>• </Text>
-          <Text style={{ color: C.encre }}>{pourPdf(p.libelle)}</Text>
-          <Text style={{ color: couleur, fontWeight: 700 }}> {mesure(p)}</Text>
-        </Text>
-      ))}
-      {commentaire.trim() && (
-        <Text style={{ fontSize: 7.5, marginTop: 2 }}>{pourPdf(commentaire.trim())}</Text>
-      )}
-    </View>
-  );
-}
-
 function TableauResultats({ colonnes }: { colonnes: ColonneBilan[] }) {
   return (
     <View style={{ borderRadius: 8, overflow: "hidden", borderWidth: 1, borderColor: C.ligne }}>
@@ -253,8 +226,6 @@ function TableauResultats({ colonnes }: { colonnes: ColonneBilan[] }) {
         <EnTete largeur={COL.nombre} texte="Réuss." />
         <EnTete largeur={COL.nombre} texte="Ratées" />
         <EnTete largeur={COL.nombre} texte="Sans rép." />
-        <EnTete largeur={COL.liste} texte="Acquis" centre={false} />
-        <EnTete largeur={COL.liste} texte="À reprendre (faux > 2 fois)" centre={false} />
       </View>
       {colonnes.map((c, i) => (
         <View
@@ -263,8 +234,9 @@ function TableauResultats({ colonnes }: { colonnes: ColonneBilan[] }) {
           style={[s.ligne, { backgroundColor: i % 2 ? C.doux : "#FFFFFF", borderTopWidth: 0.5, borderTopColor: C.ligne }]}
         >
           <Cellule largeur={COL.epreuve} centre={false}>
-            <Text style={{ fontSize: 6.5, color: C.pale, textTransform: "uppercase" }}>{c.concours}</Text>
-            <Text style={{ fontSize: 8.5, fontWeight: 700, color: C.encre }}>{c.matiere}</Text>
+            <Text style={{ fontSize: 9, color: C.encre }}>
+              <Text style={{ fontWeight: 700 }}>{c.concours}</Text> {c.matiere.toLowerCase()}
+            </Text>
           </Cellule>
           {c.absent ? (
             <Cellule largeur={COL.note + COL.moyenne + COL.place + COL.nombre * 4}>
@@ -298,22 +270,6 @@ function TableauResultats({ colonnes }: { colonnes: ColonneBilan[] }) {
               </Cellule>
             </>
           )}
-          <Cellule largeur={COL.liste} centre={false}>
-            <PointsCellule
-              points={c.forcesPoints}
-              couleur={C.positif}
-              mesure={(p) => `${p.justes}/${p.posees}`}
-              commentaire={c.forces}
-            />
-          </Cellule>
-          <Cellule largeur={COL.liste} centre={false}>
-            <PointsCellule
-              points={c.ameliorationsPoints}
-              couleur={C.negatif}
-              mesure={(p) => String(p.fausses)}
-              commentaire={c.ameliorations}
-            />
-          </Cellule>
         </View>
       ))}
     </View>
@@ -322,13 +278,21 @@ function TableauResultats({ colonnes }: { colonnes: ColonneBilan[] }) {
 
 /** Les commentaires de méthode et de reprise, quand la responsable en a écrit. */
 function CommentairesEpreuves({ colonnes }: { colonnes: ColonneBilan[] }) {
-  const avec = colonnes.filter((c) => c.methode.trim() || c.conseils.trim());
+  // Les textes écrits à la main par épreuve : le tableau, réduit aux
+  // chiffres, ne les porte plus.
+  const avec = colonnes.filter(
+    (c) => c.forces.trim() || c.ameliorations.trim() || c.methode.trim() || c.conseils.trim(),
+  );
   if (avec.length === 0) return null;
   return (
     <View style={{ marginTop: 10 }}>
       {avec.map((c) => (
         <View key={c.epreuveCbId} style={{ marginBottom: 4 }} wrap={false}>
-          <Text style={s.gras}>{c.matiere}</Text>
+          <Text style={s.gras}>{`${c.concours} — ${c.matiere}`}</Text>
+          {c.forces.trim() && <Rubrique libelle="Acquis" couleur={C.positif} texte={c.forces.trim()} />}
+          {c.ameliorations.trim() && (
+            <Rubrique libelle="À reprendre" couleur={C.negatif} texte={c.ameliorations.trim()} />
+          )}
           {c.methode.trim() && <Rubrique libelle="Méthode" couleur={C.primaire} texte={c.methode.trim()} />}
           {c.conseils.trim() && <Rubrique libelle="Conseils" couleur={C.primaire} texte={c.conseils.trim()} />}
         </View>
@@ -418,7 +382,7 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
                 {m.priorites.length > 0 && (
                   <Text style={{ fontSize: 8, marginTop: 3 }}>
                     <Text style={{ fontWeight: 700 }}>À reprendre d’abord : </Text>
-                    {pourPdf(m.priorites.join(", ").toLowerCase())}
+                    {pourPdf(m.priorites.map(minusculeInitiale).join(", "))}
                   </Text>
                 )}
               </View>
@@ -428,6 +392,18 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
             <View style={s.carte} wrap={false}>
               <Text style={{ fontSize: 9.5, fontWeight: 700, color: C.encre, marginBottom: 2 }}>Ce qui t’a coûté des points</Text>
               <Text style={{ fontSize: 9 }}>{pointsPerdus(bilan.colonnes)}</Text>
+            </View>
+          )}
+          {premieresActions(diagnosticParMatiere(bilan.plan)).length > 0 && (
+            <View style={s.carte} wrap={false}>
+              <Text style={{ fontSize: 9.5, fontWeight: 700, color: C.encre, marginBottom: 2 }}>Ce qu’il faut faire d’abord</Text>
+              {premieresActions(diagnosticParMatiere(bilan.plan)).map((a, i) => (
+                <Text key={a.matiere} style={{ fontSize: 9, marginBottom: 1.5 }}>
+                  {`${i + 1}. `}
+                  <Text style={{ fontWeight: 700 }}>{a.matiere}</Text>
+                  {pourPdf(` : ${a.texte}`)}
+                </Text>
+              ))}
             </View>
           )}
           {bilan.commentaireProfs && (
@@ -441,13 +417,13 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
           <TableauResultats colonnes={bilan.colonnes} />
           <Text style={[s.petit, { marginTop: 4 }]}>
             Note sur 20, en vert à partir de 15, en rouge sous 8. Place : ton rang parmi les élèves du groupe
-            qui ont composé. Acquis : réussites sur questions posées. À reprendre : nombre de fautes.
+            qui ont composé. Une note négative est ramenée à 0.
           </Text>
           <CommentairesEpreuves colonnes={bilan.colonnes} />
 
           {/* Oraux en fin de document, après le plan de travail des écrits
               (retours de la responsable des prépas, novembre 2026). */}
-          {bilan.oraux.oraux.length > 0 && (
+          {bilan.oraux.oraux.some((o) => o.note !== null) && (
             <View break>
               <Text style={s.titreSection}>
                 Oraux blancs

@@ -9,7 +9,9 @@ import {
   grouperChapitresParEpreuve,
   classerChapitres,
   planParMatiere,
-  enQuelquesMots,
+  syntheseDuBilan,
+  diagnosticParMatiere,
+  rangMatiere,
   avisSuggere,
   retoucherColonne,
   retoucherPlan,
@@ -214,7 +216,10 @@ export async function assemblerBilan(
     ((e.epreuve_cb_cohortes as unknown as { cohorte_id: string }[]) ?? []).some(
       (c) => c.cohorte_id === eleve.cohorte_id,
     ),
-  );
+  )
+    // Maths, puis physique, puis le reste : l'ordre du tableau, des cartes et
+    // de l'analyse (tri stable, l'ordre des identifiants reste dans une matière).
+    .sort((a, b) => rangMatiere(a.matiere as string) - rangMatiere(b.matiere as string));
   const epreuveIds = siennes.map((e) => e.id as string);
 
   // --- Tous les passages : les siens, et ceux du groupe pour moyenne et rang
@@ -345,20 +350,13 @@ export async function assemblerBilan(
 
   const composees = colonnes.filter((c) => !c.absent && c.noteSur20 !== null);
   const suggestion = avisSuggere(moyenne(composees.map((c) => c.noteSur20!)));
-  const texteCalcule = enQuelquesMots(
-    eleve.prenom as string,
-    composees.map((c) => ({
-      concours: c.concours,
-      matiere: c.matiere,
-      noteSur20: c.noteSur20!,
-      moyenneGroupe: c.moyenneGroupe,
-      rang: c.rang ?? 0,
-      participants: c.participants,
-      nbQuestions: c.nbQuestions,
-      nbAbstentions: c.nbAbstentions,
-      forces: c.forcesPoints,
-      ameliorations: c.ameliorationsPoints,
-    })),
+  const texteCalcule = syntheseDuBilan(
+    composees.map((c) => c.noteSur20!),
+    diagnosticParMatiere(planRetouche),
+    {
+      attendues: composees.reduce((t, c) => t + c.nbQuestions, 0),
+      vides: composees.reduce((t, c) => t + c.nbAbstentions, 0),
+    },
   );
 
   // §5.3 : pas de bilan tant qu'une copie n'est pas entièrement corrigée.

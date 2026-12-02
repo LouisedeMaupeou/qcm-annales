@@ -4,12 +4,18 @@ import {
   grouperChapitresParEpreuve,
   classerChapitre,
   classerChapitres,
-  enQuelquesMots,
   avisSuggere,
   moyenne,
   niveauEpreuve,
   prioriser,
   rang,
+  erreursDuPoint,
+  matiereDeSection,
+  premieresActions,
+  rangMatiere,
+  syntheseDuBilan,
+  type FauteDetaillee,
+  type MatiereDiagnostic,
   type StatsChapitre,
 } from "./bilan-cb.ts";
 
@@ -187,64 +193,6 @@ test("priorités : sans action au référentiel, une consigne par défaut est po
     chapitre({ chapitre: "Suites", posees: 10, justes: 2, fausses: 8 }),
   ]);
   assert.match(prioriser(classes)[0].action, /Reprendre « Suites »/);
-});
-
-// ---------------------------------------------------------------------------
-// « En quelques mots »
-// ---------------------------------------------------------------------------
-
-const point = (libelle: string, justes: number, fausses: number) => ({
-  libelle,
-  domaine: libelle,
-  posees: justes + fausses,
-  justes,
-  fausses,
-  abstentions: 0,
-});
-
-test("en quelques mots : résultat, acquis, priorités maths et français d'abord", () => {
-  const texte = enQuelquesMots("Camille", [
-    {
-      concours: "SÉSAME", matiere: "Anglais", noteSur20: 8, moyenneGroupe: 10, rang: 9, participants: 12,
-      nbQuestions: 40, nbAbstentions: 2,
-      forces: [point("Communication", 5, 0)],
-      ameliorations: [point("Grammaire", 2, 13)],
-    },
-    {
-      concours: "SÉSAME", matiere: "Mathématiques", noteSur20: 14, moyenneGroupe: 11, rang: 2, participants: 12,
-      nbQuestions: 20, nbAbstentions: 0,
-      forces: [],
-      ameliorations: [point("Aires et distances", 0, 4)],
-    },
-  ]);
-  assert.match(texte, /^Camille obtient 11\/20 de moyenne sur 2 épreuves\. Au niveau de la moyenne du groupe ou au-dessus : 1 épreuve sur 2\./);
-  assert.match(texte, /Meilleur résultat : Mathématiques, 14\/20\./);
-  // Des alinéas, et « x fautes sur y questions » pour chaque point.
-  assert.match(texte, /\n\nPoints solides\n• Communication, en Anglais : 0 faute sur 5 questions\./);
-  // Les maths passent devant l'anglais, même avec moins de fautes.
-  assert.match(
-    texte,
-    /\n\nAxes d'amélioration\n• Aires et distances, en Mathématiques : 4 fautes sur 4 questions\.\n• Grammaire, en Anglais : 13 fautes sur 15 questions\./,
-  );
-  assert.doesNotMatch(texte, /sans réponse|\(/);
-});
-
-test("en quelques mots : signale les questions laissées sans réponse", () => {
-  const texte = enQuelquesMots("Lou", [
-    {
-      concours: "SÉSAME", matiere: "Mathématiques", noteSur20: 1, moyenneGroupe: 3, rang: 2, participants: 2,
-      nbQuestions: 20, nbAbstentions: 19, forces: [], ameliorations: [],
-    },
-  ]);
-  assert.match(texte, /Aucun point n'est faux plus de deux fois/);
-  assert.match(texte, /19 questions sur 20 sont restées sans réponse/);
-});
-
-test("en quelques mots : une session sans copie se dit, elle ne s'invente pas", () => {
-  assert.equal(
-    enQuelquesMots("Noé", [], []),
-    "Noé n'a composé aucune épreuve de cette session.",
-  );
 });
 
 test("le détail par chapitre se range sous son épreuve", () => {
@@ -492,23 +440,6 @@ test("les constats d'une épreuve : non traitée, sans faute, sans réponse", ()
 });
 
 
-test("en quelques mots : même matière dans plusieurs concours, le concours est nommé", () => {
-  const texte = enQuelquesMots("Sacha", [
-    {
-      concours: "Puissance Alpha", matiere: "Mathématiques (générale)", noteSur20: 9.38, moyenneGroupe: 9.38,
-      rang: 1, participants: 1, nbQuestions: 64, nbAbstentions: 9,
-      forces: [point("Calcul", 4, 0)], ameliorations: [],
-    },
-    {
-      concours: "Avenir", matiere: "Mathématiques", noteSur20: 4, moyenneGroupe: 4, rang: 1, participants: 1,
-      nbQuestions: 60, nbAbstentions: 16, forces: [], ameliorations: [point("Suites", 2, 7)],
-    },
-  ]);
-  assert.match(texte, /Meilleur résultat : Mathématiques Puissance Alpha, 9,38\/20\./);
-  assert.match(texte, /• Calcul, en Mathématiques Puissance Alpha : 0 faute sur 4 questions\./);
-  assert.match(texte, /• Suites, en Mathématiques Avenir : 7 fautes sur 9 questions\./);
-  assert.doesNotMatch(texte, /générale|\(/);
-});
 
 test("avis suggéré : prêt dès 12 de moyenne, presque prêt dès 8", () => {
   assert.equal(avisSuggere(14), "pret");
@@ -569,13 +500,17 @@ test("tendance des fautes : seulement si un type domine nettement", async () => 
 
 test("diagnostic : niveau par matière et points perdus", async () => {
   const { diagnosticParMatiere, pointsPerdus } = await import("./bilan-cb.ts");
-  const section = (epreuve: string, justes: number, posees: number, points: string[]) => ({
-    epreuve, nature: "a_reprendre" as const, posees, justes, fausses: posees - justes, abstentions: 0,
+  const section = (epreuve: string, justes: number, posees: number, points: string[], epreuvesSources?: string[]) => ({
+    epreuve, epreuvesSources, nature: "a_reprendre" as const, posees, justes, fausses: posees - justes, abstentions: 0,
     autresPoints: [], points: points.map((libelle) => ({ libelle, domaine: libelle, fautes: 3, detail: [], autres: 0, toutes: [] })),
   });
   const d = diagnosticParMatiere([
-    section("Mathématiques — Avenir, Advance", 37, 154, ["Dérivation et convexité", "Suites", "Limites"]),
-    section("Anglais — Avenir", 73, 130, ["Grammaire"]),
+    section("Mathématiques — Avenir, Advance", 37, 154, ["Dérivation et convexité", "Suites", "Limites"], [
+      "Avenir — MAT",
+      "Advance — MAT",
+    ]),
+    // Une matière d'une seule épreuve garde l'intitulé de l'épreuve : « concours — matière ».
+    section("Avenir — Anglais", 73, 130, ["Grammaire"]),
   ]);
   assert.deepEqual(d.map((m) => [m.matiere, m.niveau, m.priorites.join(" / ")]), [
     ["Mathématiques", "insuffisant", "Dérivation et convexité / Suites"],
@@ -589,4 +524,91 @@ test("diagnostic : niveau par matière et points perdus", async () => {
     /^En Advance mathématiques, les 42 réponses fausses ont effacé les points des 5 bonnes/,
   );
   assert.equal(pointsPerdus([{ concours: "X", matiere: "Y", noteSur20: 12, nbBonnes: 30, nbFausses: 5 }]), null);
+});
+
+// ---------------------------------------------------------------------------
+// Bilan aligné sur la maquette v3 (02/12/2026)
+// ---------------------------------------------------------------------------
+
+const diag = (matiere: string, justes: number, posees: number, priorites: string[]): MatiereDiagnostic => ({
+  matiere,
+  justes,
+  posees,
+  niveau: justes / posees >= 0.6 ? "solide" : justes / posees >= 0.35 ? "fragile" : "insuffisant",
+  priorites,
+});
+
+test("synthèse : étendue des notes, matière la plus avancée, chapitres en cause", () => {
+  const texte = syntheseDuBilan(
+    [0, 7.19, 9],
+    [
+      diag("Mathématiques", 37, 160, ["Dérivation et convexité", "Suites"]),
+      diag("Physique-Chimie", 17, 70, ["Mécanique"]),
+      diag("Anglais", 73, 130, ["Grammaire"]),
+    ],
+  );
+  assert.match(texte, /^Les notes vont de 0 à 9\/20 : le niveau attendu n’est atteint dans aucune matière\./);
+  assert.match(texte, /Le meilleur taux de bonnes réponses est en anglais \(56 %\)\./);
+  assert.match(texte, /en mathématiques, dérivation et convexité, suites ; en physique-chimie, mécanique ; en anglais, grammaire\./);
+  assert.ok(!texte.includes("Points solides"), "plus de liste détaillée");
+});
+
+test("synthèse : une matière solide est nommée et sort des chapitres en cause", () => {
+  const texte = syntheseDuBilan(
+    [14, 6],
+    [diag("Anglais", 70, 100, ["Grammaire"]), diag("Mathématiques (générale)", 10, 40, ["Suites"])],
+  );
+  assert.match(texte, /le niveau attendu est atteint en anglais\./);
+  assert.match(texte, /quelques chapitres : en mathématiques, suites\./);
+});
+
+test("synthèse : beaucoup de questions sans réponse se disent, aucune copie aussi", () => {
+  assert.match(
+    syntheseDuBilan([5], [diag("Mathématiques", 5, 40, ["Suites"])], { attendues: 40, vides: 20 }),
+    /20 questions sur 40 sont restées sans réponse/,
+  );
+  assert.equal(syntheseDuBilan([], []), "Aucune épreuve de cette session n'a été composée.");
+});
+
+test("ce qu'il faut faire d'abord : les matières non solides, dans l'ordre, au plus trois", () => {
+  const actions = premieresActions([
+    diag("Mathématiques", 37, 160, ["Dérivation et convexité", "Suites"]),
+    diag("Anglais", 80, 100, ["Grammaire"]),
+    diag("Physique-Chimie", 17, 70, ["Mécanique"]),
+  ]);
+  assert.deepEqual(actions, [
+    { matiere: "Mathématiques", texte: "reprendre dérivation et convexité, puis suites." },
+    { matiere: "Physique-Chimie", texte: "reprendre mécanique." },
+  ]);
+});
+
+test("ordre des matières : maths, physique, français, puis le reste", () => {
+  const triees = ["Anglais", "Physique-Chimie (générale)", "Français", "Mathématiques"].sort(
+    (a, b) => rangMatiere(a) - rangMatiere(b),
+  );
+  assert.deepEqual(triees, ["Mathématiques", "Physique-Chimie (générale)", "Français", "Anglais"]);
+  assert.equal(matiereDeSection({ epreuve: "SÉSAME — Anglais" }), "Anglais");
+  assert.equal(
+    matiereDeSection({ epreuve: "Mathématiques — Avenir, Advance", epreuvesSources: ["a", "b"] }),
+    "Mathématiques",
+  );
+});
+
+test("tes erreurs : une par concours d'abord, seulement celles qui sont rédigées", () => {
+  const f = (source: string, numero: number, erreur: string | null): FauteDetaillee => ({
+    numero,
+    source,
+    chapitre: null,
+    notion: null,
+    erreur,
+    amelioration: null,
+    methode: null,
+  });
+  const choix = erreursDuPoint({
+    toutes: [f("Avenir", 1, "a"), f("Avenir", 2, "b"), f("Advance", 3, null), f("GEIPI", 4, "c"), f("Avenir", 5, "d")],
+  });
+  assert.deepEqual(
+    choix.map((x) => `${x.source}#${x.numero}`),
+    ["Avenir#1", "GEIPI#4", "Avenir#2"],
+  );
 });

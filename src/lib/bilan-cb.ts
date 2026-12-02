@@ -198,25 +198,8 @@ export function prioriser(chapitres: ChapitreClasse[]): Priorite[] {
 }
 
 // ---------------------------------------------------------------------------
-// « En quelques mots »
+// Avis « prêt pour le concours »
 // ---------------------------------------------------------------------------
-
-export type ResumeEpreuve = {
-  concours: string;
-  matiere: string;
-  noteSur20: number;
-  moyenneGroupe: number | null;
-  rang: number;
-  participants: number;
-  nbQuestions: number;
-  nbAbstentions: number;
-  /** Acquis et points à reprendre de l'épreuve, tels que le tableau les montre. */
-  forces: PointAnalyse[];
-  ameliorations: PointAnalyse[];
-};
-
-/** Maths et français passent devant : ils pèsent le plus, et se rattrapent par le fond. */
-const MATIERE_PRIORITAIRE = /MATH|FRAN[CÇ]AIS/i;
 
 /**
  * Avis global « prêt pour le concours », choisi par le professeur. La
@@ -244,89 +227,6 @@ export function avisSuggere(moyenneSur20: number | null): AvisConcours | null {
 
 /** « Mathématiques (générale) » → « Mathématiques » : la parenthèse ne dit rien aux familles. */
 const matiereLisible = (matiere: string) => matiere.replace(/\s*\([^)]*\)/g, "").trim();
-
-/**
- * Pré-remplit « En quelques mots » à partir du tableau du bilan.
- *
- * Trois alinéas, chiffrés, sans jugement : le résultat d'ensemble, les points
- * solides, les axes d'amélioration — maths et français d'abord —, puis, s'il y
- * a lieu, les questions laissées sans réponse. Chaque point dit combien de
- * fautes sur combien de questions (retour de la responsable : sans ce
- * rapport, « 3 fautes » ne dit pas si c'est beaucoup). Pas de pronom : le
- * prénom suffit, sans rien supposer de l'élève.
- *
- * Quand plusieurs épreuves portent la même matière (ingénieurs : les maths de
- * quatre concours), le concours est nommé pour qu'on sache de laquelle on
- * parle.
- *
- * Un point de départ pour la responsable : le texte qu'elle enregistre
- * remplace celui-ci.
- */
-export function enQuelquesMots(prenom: string, epreuves: ResumeEpreuve[]): string {
-  if (epreuves.length === 0) {
-    return `${prenom} n'a composé aucune épreuve de cette session.`;
-  }
-  const v = (n: number) => n.toString().replace(".", ",");
-  const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
-
-  const occurrences = new Map<string, number>();
-  for (const e of epreuves) {
-    const m = matiereLisible(e.matiere);
-    occurrences.set(m, (occurrences.get(m) ?? 0) + 1);
-  }
-  const nommer = (e: ResumeEpreuve) => {
-    const m = matiereLisible(e.matiere);
-    return (occurrences.get(m) ?? 0) > 1 ? `${m} ${e.concours}` : m;
-  };
-
-  const moyenneEleve = moyenne(epreuves.map((e) => e.noteSur20)) ?? 0;
-  const meilleure = [...epreuves].sort((a, b) => b.noteSur20 - a.noteSur20)[0];
-  const auDessus = epreuves.filter(
-    (e) => e.moyenneGroupe !== null && e.noteSur20 >= e.moyenneGroupe,
-  ).length;
-  const alineas = [
-    `${prenom} obtient ${v(moyenneEleve)}/20 de moyenne sur ${pluriel(epreuves.length, "épreuve")}. ` +
-      `Au niveau de la moyenne du groupe ou au-dessus : ${auDessus} épreuve${auDessus > 1 ? "s" : ""} ` +
-      `sur ${epreuves.length}. Meilleur résultat : ${nommer(meilleure)}, ${v(meilleure.noteSur20)}/20.`,
-  ];
-
-  const ligne = (libelle: string, e: ResumeEpreuve, p: PointAnalyse) =>
-    `• ${libelle}, en ${nommer(e)} : ${pluriel(p.fausses, "faute")} sur ${pluriel(p.posees, "question")}.`;
-
-  const forces = epreuves
-    .flatMap((e) => e.forces.map((p) => ({ p, e })))
-    .sort((a, b) => b.p.justes - a.p.justes || a.p.fausses - b.p.fausses)
-    .slice(0, 3);
-  if (forces.length > 0) {
-    alineas.push(["Points solides", ...forces.map(({ p, e }) => ligne(p.libelle, e, p))].join("\n"));
-  }
-
-  const aReprendre = epreuves
-    .flatMap((e) => e.ameliorations.map((p) => ({ p, e })))
-    .sort(
-      (a, b) =>
-        Number(MATIERE_PRIORITAIRE.test(b.e.matiere)) - Number(MATIERE_PRIORITAIRE.test(a.e.matiere)) ||
-        b.p.fausses - a.p.fausses,
-    )
-    .slice(0, 3);
-  alineas.push(
-    aReprendre.length > 0
-      ? ["Axes d'amélioration", ...aReprendre.map(({ p, e }) => ligne(p.libelle, e, p))].join("\n") +
-          "\nL’analyse des fautes, dans l’espace en ligne, détaille chacun."
-      : "Axes d'amélioration\nAucun point n'est faux plus de deux fois : le travail peut porter sur la régularité et la méthode.",
-  );
-
-  const attendues = epreuves.reduce((s, e) => s + e.nbQuestions, 0);
-  const sansReponse = epreuves.reduce((s, e) => s + e.nbAbstentions, 0);
-  if (attendues > 0 && sansReponse / attendues >= 0.25) {
-    alineas.push(
-      `${sansReponse} questions sur ${attendues} sont restées sans réponse : refaire les épreuves ` +
-        `en entier, en ligne, permet de travailler le rythme.`,
-    );
-  }
-
-  return alineas.join("\n\n");
-}
 
 /**
  * Regroupe le détail par chapitre sous son épreuve.
@@ -1135,7 +1035,7 @@ export function diagnosticParMatiere(plan: PlanEpreuve[]): MatiereDiagnostic[] {
     .map((s) => {
       const taux = s.justes / s.posees;
       return {
-        matiere: s.epreuve.split(" — ")[0],
+        matiere: matiereDeSection(s),
         justes: s.justes,
         posees: s.posees,
         niveau: taux >= 0.6 ? ("solide" as const) : taux >= 0.35 ? ("fragile" as const) : ("insuffisant" as const),
@@ -1163,4 +1063,135 @@ export function pointsPerdus(
     (autres > 0 ? `, comme dans ${autres} autre${autres > 1 ? "s" : ""} épreuve${autres > 1 ? "s" : ""}.` : ".") +
     " Sans idée, mieux vaut ne pas répondre ; avec une idée, prendre le temps de la vérifier."
   );
+}
+
+// ---------------------------------------------------------------------------
+// Bilan aligné sur la maquette v3 (retour de la responsable, 02/12/2026)
+// ---------------------------------------------------------------------------
+
+/**
+ * L'ordre des matières dans tout le bilan : maths, puis physique, puis
+ * français, puis le reste. Les matières qui pèsent le plus d'abord — la
+ * maquette validée commençait par les maths, le bilan par l'anglais (ordre
+ * alphabétique des identifiants d'épreuve).
+ */
+export function rangMatiere(matiere: string): number {
+  const m = matiere.trim();
+  if (/^MAT$|^MATH/i.test(m)) return 0;
+  if (/^PHY$|^PHYSIQUE|^PC$/i.test(m)) return 1;
+  if (/^FR$|^FRAN[CÇ]AIS/i.test(m)) return 2;
+  return 3;
+}
+
+/** La matière d'une section du plan : « Mathématiques — Avenir, … » ou « SÉSAME — Anglais ». */
+export function matiereDeSection(s: Pick<PlanEpreuve, "epreuve" | "epreuvesSources">): string {
+  const [avant, apres] = s.epreuve.split(" — ");
+  return s.epreuvesSources && s.epreuvesSources.length > 1 ? avant : (apres ?? avant);
+}
+
+/** « Dérivation et convexité » → « dérivation et convexité », sans toucher aux sigles. */
+export const minusculeInitiale = (t: string) =>
+  /^\p{Lu}\p{Ll}/u.test(t) ? t[0].toLocaleLowerCase("fr") + t.slice(1) : t;
+
+/** « en physique-chimie », « en LV2 espagnol » : chaque mot en minuscule, sauf les sigles. */
+const enMatiere = (m: string) =>
+  `en ${matiereLisible(m).split(/([\s-])/).map(minusculeInitiale).join("")}`;
+
+function enumerer(elements: string[]): string {
+  if (elements.length <= 1) return elements.join("");
+  return `${elements.slice(0, -1).join(", ")} et ${elements[elements.length - 1]}`;
+}
+
+/**
+ * « En quelques mots », la justification de l'avis : trois ou quatre phrases,
+ * comme la maquette v3 — l'étendue des notes et le niveau atteint, la
+ * matière la plus avancée, les chapitres où les fautes se concentrent, et le
+ * renvoi à l'analyse en ligne. La liste détaillée des points solides et des
+ * axes d'amélioration (version précédente) répétait les cartes par matière.
+ *
+ * Un point de départ : le texte que la responsable enregistre le remplace.
+ */
+export function syntheseDuBilan(
+  notes: number[],
+  matieres: MatiereDiagnostic[],
+  sansReponse: { attendues: number; vides: number } = { attendues: 0, vides: 0 },
+): string {
+  if (notes.length === 0) return "Aucune épreuve de cette session n'a été composée.";
+  const v = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
+  const min = Math.min(...notes);
+  const max = Math.max(...notes);
+  const phrases: string[] = [];
+
+  const etendue =
+    notes.length === 1 ? `La note est de ${v(max)}/20` : min === max ? `Toutes les notes sont de ${v(max)}/20` : `Les notes vont de ${v(min)} à ${v(max)}/20`;
+  const solides = matieres.filter((m) => m.niveau === "solide");
+  if (matieres.length === 0) phrases.push(`${etendue}.`);
+  else if (solides.length === 0) phrases.push(`${etendue} : le niveau attendu n’est atteint dans aucune matière.`);
+  else if (solides.length === matieres.length)
+    phrases.push(`${etendue} : le niveau attendu est atteint dans ${matieres.length > 1 ? "toutes les matières" : "la matière"}.`);
+  else phrases.push(`${etendue} : le niveau attendu est atteint ${enumerer(solides.map((m) => enMatiere(m.matiere)))}.`);
+
+  if (matieres.length > 1) {
+    const taux = (m: MatiereDiagnostic) => m.justes / m.posees;
+    const meilleure = [...matieres].sort((a, b) => taux(b) - taux(a))[0];
+    phrases.push(
+      `Le meilleur taux de bonnes réponses est ${enMatiere(meilleure.matiere)} (${Math.round(taux(meilleure) * 100)} %).`,
+    );
+  }
+
+  const aReprendre = matieres.filter((m) => m.niveau !== "solide" && m.priorites.length > 0);
+  if (aReprendre.length > 0) {
+    phrases.push(
+      `Les fautes se concentrent sur quelques chapitres : ` +
+        aReprendre
+          .map((m) => `${enMatiere(m.matiere)}, ${m.priorites.map(minusculeInitiale).join(", ")}`)
+          .join(" ; ") +
+        ". L’analyse des fautes, dans l’espace en ligne, détaille chacun.",
+    );
+  }
+
+  if (sansReponse.attendues > 0 && sansReponse.vides / sansReponse.attendues >= PART_SANS_REPONSE_SIGNALEE) {
+    phrases.push(
+      `${sansReponse.vides} questions sur ${sansReponse.attendues} sont restées sans réponse : refaire les épreuves en entier, en ligne, permet de travailler le rythme.`,
+    );
+  }
+  return phrases.join(" ");
+}
+
+/**
+ * « Ce qu'il faut faire d'abord » : une ligne par matière qui n'est pas
+ * encore solide, dans l'ordre du bilan, au plus trois — les deux chapitres à
+ * reprendre en premier.
+ */
+export function premieresActions(matieres: MatiereDiagnostic[]): { matiere: string; texte: string }[] {
+  return matieres
+    .filter((m) => m.niveau !== "solide" && m.priorites.length > 0)
+    .slice(0, 3)
+    .map((m) => ({
+      matiere: matiereLisible(m.matiere),
+      texte: `reprendre ${m.priorites.map(minusculeInitiale).join(", puis ")}.`,
+    }));
+}
+
+/**
+ * « Tes erreurs » d'un chapitre : au plus trois erreurs rédigées, une par
+ * concours d'abord, pour ne pas montrer trois fautes du même sujet.
+ */
+export function erreursDuPoint(p: Pick<PointDuPlan, "toutes">, max = 3): FauteDetaillee[] {
+  const avecErreur = p.toutes.filter((f) => f.erreur);
+  const choix: FauteDetaillee[] = [];
+  const vus = new Set<string>();
+  for (const f of avecErreur) {
+    if (choix.length >= max) break;
+    const source = f.source ?? "";
+    if (!vus.has(source)) {
+      choix.push(f);
+      vus.add(source);
+    }
+  }
+  for (const f of avecErreur) {
+    if (choix.length >= max) break;
+    if (!choix.includes(f)) choix.push(f);
+  }
+  return choix;
 }

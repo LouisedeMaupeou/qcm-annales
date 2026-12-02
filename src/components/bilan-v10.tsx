@@ -6,8 +6,10 @@ import {
   LIBELLE_AVIS,
   LIBELLE_NIVEAU,
   RELEVE_DE,
+  erreursDuPoint,
+  minusculeInitiale,
   pointsPerdus,
-  type PointAnalyse,
+  premieresActions,
 } from "@/lib/bilan-cb";
 import type { BilanAssemble } from "@/lib/bilans-generation";
 import Link from "next/link";
@@ -16,15 +18,16 @@ import { refaire } from "@/app/concours-blancs/reprise/actions";
 /**
  * Bilan de session, à l'écran (élève, parent, back-office).
  *
- * V11 (retours de la responsable des prépas, novembre 2026), même structure
- * que le PDF (`bilan-pdf.tsx`), qui doit évoluer avec lui : « En quelques
- * mots », puis un tableau de synthèse — une ligne par épreuve, note, moyenne
- * du groupe, place, questions attendues / réussies / ratées / sans réponse,
- * acquis et points à reprendre —, puis le plan de travail, et les oraux en
- * dernier. Toutes les filières voient le même détail.
+ * Trois parties, alignées sur la maquette v3 validée par la responsable des
+ * prépas (02/12/2026) : le diagnostic (avis et sa justification courte,
+ * niveau par matière, ce qui a coûté des points, ce qu'il faut faire
+ * d'abord), les résultats — un tableau réduit aux chiffres —, puis l'analyse
+ * des fautes par chapitre. Maths d'abord, puis physique, puis le reste. Même
+ * structure que le PDF (`bilan-pdf.tsx`), qui doit évoluer avec lui.
  *
- * Une différence assumée avec le PDF : ici, chaque point du plan déplie
- * toutes ses fautes. Le PDF s'en tient aux exemples et renvoie à cette page.
+ * Une différence assumée avec le PDF, document de la famille : l'analyse des
+ * fautes n'est qu'ici, pour l'élève, et chaque chapitre y déplie toutes ses
+ * fautes, question par question.
  */
 
 // Rubik, la police du bilan (retours de la responsable des prépas) — mêmes
@@ -83,11 +86,12 @@ export function BilanV10({
         <TableauResultats colonnes={bilan.colonnes} liens={liensEleve} />
         <p className="text-[0.8rem] opacity-70">
           Note sur 20, en vert à partir de 15, en rouge sous 8. Place : ton rang parmi les élèves du
-          groupe qui ont composé. Acquis : réussites sur questions posées. À reprendre : nombre de
-          fautes.
+          groupe qui ont composé. Une note négative est ramenée à 0.
         </p>
         <CommentairesEpreuves colonnes={bilan.colonnes} />
-        {bilan.oraux.oraux.length > 0 && <SectionOraux oraux={bilan.oraux} />}
+        {/* Pas de section d'oraux tant qu'aucun n'est noté : quatre « non
+            évalué » ne disent rien à une famille. */}
+        {bilan.oraux.oraux.some((o) => o.note !== null) && <SectionOraux oraux={bilan.oraux} />}
         {bilan.suiviEnClasse.length > 0 && <SectionSuivi suivi={bilan.suiviEnClasse} />}
       </section>
 
@@ -123,6 +127,7 @@ const TEINTE_NIVEAU = {
 function SectionDiagnostic({ bilan }: { bilan: BilanAssemble }) {
   const matieres = diagnosticParMatiere(bilan.plan);
   const perdus = pointsPerdus(bilan.colonnes);
+  const actions = premieresActions(matieres);
   return (
     <section className="space-y-4">
       <TitrePartie numero={1} titre="Diagnostic" />
@@ -148,7 +153,7 @@ function SectionDiagnostic({ bilan }: { bilan: BilanAssemble }) {
               <p className="text-[0.8rem] opacity-70">{`${m.justes} bonnes réponses sur ${m.posees} (${Math.round((m.justes / m.posees) * 100)} %)`}</p>
               {m.priorites.length > 0 && (
                 <p className="mt-1.5 text-[0.85rem]">
-                  <strong>À reprendre d&apos;abord :</strong> {m.priorites.join(", ").toLowerCase()}
+                  <strong>À reprendre d&apos;abord :</strong> {m.priorites.map(minusculeInitiale).join(", ")}
                 </p>
               )}
             </div>
@@ -159,6 +164,20 @@ function SectionDiagnostic({ bilan }: { bilan: BilanAssemble }) {
         <div className="rounded-[8px] border border-ligne p-4">
           <p className="mb-1 font-bold text-encre">Ce qui t&apos;a coûté des points</p>
           <p className="text-[0.92rem]">{perdus}</p>
+        </div>
+      )}
+      {actions.length > 0 && (
+        <div className="rounded-[8px] border border-ligne p-4">
+          <p className="mb-1 font-bold text-encre">Ce qu&apos;il faut faire d&apos;abord</p>
+          <ol className="space-y-1 text-[0.92rem]">
+            {actions.map((a, i) => (
+              <li key={a.matiere}>
+                {`${i + 1}. `}
+                <strong>{a.matiere}</strong>
+                {` : ${a.texte}`}
+              </li>
+            ))}
+          </ol>
         </div>
       )}
       {bilan.commentaireProfs && (
@@ -203,7 +222,7 @@ function TableauResultats({ colonnes, liens = false }: { colonnes: Colonne[]; li
   const th = "px-2 py-2.5 text-[0.72rem] font-bold text-white";
   return (
     <div className="overflow-x-auto rounded-carte border border-ligne">
-      <table className="w-full min-w-[820px] border-collapse text-[0.85rem]">
+      <table className="w-full min-w-[560px] border-collapse text-[0.85rem]">
         <thead className="bg-encre">
           <tr>
             <th className={`${th} text-left`}>Épreuve</th>
@@ -214,8 +233,6 @@ function TableauResultats({ colonnes, liens = false }: { colonnes: Colonne[]; li
             <th className={th}>Réussies</th>
             <th className={th}>Ratées</th>
             <th className={th}>Sans rép.</th>
-            <th className={`${th} text-left`}>Acquis</th>
-            <th className={`${th} text-left`}>À reprendre (faux &gt; 2 fois)</th>
           </tr>
         </thead>
         <tbody>
@@ -254,22 +271,6 @@ function TableauResultats({ colonnes, liens = false }: { colonnes: Colonne[]; li
                   <td className="px-2 text-center tabular-nums opacity-60">{c.nbAbstentions}</td>
                 </>
               )}
-              <td className="px-2 py-2.5 align-middle">
-                <ListePoints
-                  points={c.forcesPoints}
-                  couleur="text-positif"
-                  mesure={(p) => `${p.justes}/${p.posees}`}
-                  commentaire={c.forces}
-                />
-              </td>
-              <td className="px-2 py-2.5 align-middle">
-                <ListePoints
-                  points={c.ameliorationsPoints}
-                  couleur="text-negatif"
-                  mesure={(p) => String(p.fausses)}
-                  commentaire={c.ameliorations}
-                />
-              </td>
             </tr>
           ))}
         </tbody>
@@ -278,43 +279,31 @@ function TableauResultats({ colonnes, liens = false }: { colonnes: Colonne[]; li
   );
 }
 
-function ListePoints({
-  points,
-  couleur,
-  mesure,
-  commentaire,
-}: {
-  points: PointAnalyse[];
-  couleur: string;
-  mesure: (p: PointAnalyse) => string;
-  commentaire: string;
-}) {
-  if (points.length === 0 && !commentaire.trim()) return <span className="opacity-40">—</span>;
-  return (
-    <div className="text-[0.82rem]">
-      <ul className="space-y-0.5">
-        {points.map((p) => (
-          <li key={`${p.domaine}-${p.libelle}`}>
-            <span className={couleur}>• </span>
-            <span className="text-encre">{p.libelle}</span>{" "}
-            <span className={`font-bold ${couleur}`}>{mesure(p)}</span>
-          </li>
-        ))}
-      </ul>
-      {commentaire.trim() && <p className="mt-1 whitespace-pre-line">{commentaire.trim()}</p>}
-    </div>
-  );
-}
-
 /** Les commentaires de méthode et de reprise, quand la responsable en a écrit. */
 function CommentairesEpreuves({ colonnes }: { colonnes: Colonne[] }) {
-  const avec = colonnes.filter((c) => c.methode.trim() || c.conseils.trim());
+  // Les textes écrits à la main par épreuve : ils ne passent plus par le
+  // tableau, réduit aux chiffres comme la maquette v3.
+  const avec = colonnes.filter(
+    (c) => c.forces.trim() || c.ameliorations.trim() || c.methode.trim() || c.conseils.trim(),
+  );
   if (avec.length === 0) return null;
   return (
     <dl className="mt-4 space-y-2 text-[0.9rem]">
       {avec.map((c) => (
         <div key={c.epreuveCbId}>
-          <dt className="font-bold text-encre">{c.matiere}</dt>
+          <dt className="font-bold text-encre">{`${c.concours} — ${c.matiere}`}</dt>
+          {c.forces.trim() && (
+            <dd>
+              <span className="font-bold text-positif">Acquis : </span>
+              {c.forces.trim()}
+            </dd>
+          )}
+          {c.ameliorations.trim() && (
+            <dd>
+              <span className="font-bold text-negatif">À reprendre : </span>
+              {c.ameliorations.trim()}
+            </dd>
+          )}
           {c.methode.trim() && (
             <dd>
               <span className="font-bold text-primaire-fonce">Méthode : </span>
@@ -508,10 +497,9 @@ function PlanDeTravail({
       <div>
         <TitrePartie numero={3} titre="Analyse des fautes" />
         <p className="mt-1 text-[0.9rem] opacity-75">
-          Pour chaque matière, les chapitres où tes fautes pèsent le plus (nombre de fautes ×
-          importance au programme), toutes épreuves confondues : les notions en cause, des erreurs
-          tirées de tes copies et ce qu&apos;il faut reprendre. Déplie un chapitre pour voir toutes
-          tes fautes.
+          Pour chaque matière, les trois chapitres où tes fautes pèsent le plus (nombre de fautes ×
+          importance au programme), toutes épreuves confondues. Le type de faute (cours, méthode,
+          calcul, lecture) n&apos;est indiqué que lorsqu&apos;il domine nettement.
         </p>
       </div>
       {plan.map((e) => (
@@ -564,7 +552,6 @@ function PlanDeTravail({
                   <PointDuPlanVue
                     key={`${p.domaine}-${p.libelle}`}
                     point={p}
-                    tout
                     surveiller={e.nature === "a_surveiller"}
                   />
                 ))}
@@ -579,62 +566,51 @@ function PlanDeTravail({
 
 type PointPlan = BilanAssemble["plan"][number]["points"][number];
 
-/** Un point du plan : ses exemples, puis le reste de ses fautes, à déplier. */
+/**
+ * Un chapitre de l'analyse, comme la maquette v3 : fautes sur questions
+ * posées et taux de réussite, les notions en cause, « Tes erreurs » — au plus
+ * trois erreurs rédigées, une par concours d'abord —, un seul « À reprendre »,
+ * et le type de faute seulement s'il domine. Le détail question par question
+ * (erreur, à reprendre, méthode) reste à déplier : aucune faute ne disparaît.
+ */
 function PointDuPlanVue({
   point: p,
   rang,
-  tout = false,
   surveiller = false,
 }: {
   point: PointPlan;
   rang?: number;
-  tout?: boolean;
   /** Point à surveiller (sous le seuil) : ambre plutôt que rouge. */
   surveiller?: boolean;
 }) {
-  const exemples = tout ? p.toutes : p.detail;
-  const montres = new Set(exemples.map(cleFaute));
-  const reste = p.toutes.filter((f) => !montres.has(cleFaute(f)));
+  const erreurs = erreursDuPoint(p);
+  const gravite = p.precision?.split(" · ")[0];
+  const aReprendre = p.aReprendre ?? p.toutes.find((f) => f.amelioration)?.amelioration ?? null;
+  const reussite =
+    p.posees !== undefined && p.posees > 0
+      ? `${p.fautes} faute${p.fautes > 1 ? "s" : ""} sur ${p.posees} question${p.posees > 1 ? "s" : ""} (${Math.round(((p.posees - p.fautes) / p.posees) * 100)} % de réussite)`
+      : `${p.fautes} faute${p.fautes > 1 ? "s" : ""}`;
   return (
-    <div className="rounded-carte border border-ligne bg-white p-4">
-      <div className="flex items-center gap-2.5">
-        {rang && (
-          <span
-            className={`grid size-6 shrink-0 place-items-center rounded-full text-[0.8rem] font-extrabold ${
-              surveiller ? "bg-soleil text-encre" : "bg-negatif text-white"
-            }`}
-          >
-            {rang}
-          </span>
-        )}
-        <p className="flex-1 font-bold text-encre">
+    <div
+      className={`rounded-carte border border-ligne border-l-4 bg-white p-4 ${
+        surveiller ? "border-l-soleil" : "border-l-[#1F3A63]"
+      }`}
+    >
+      <p className="text-encre">
+        <strong>
+          {rang ? `${rang}. ` : ""}
           {p.libelle !== p.domaine && <span className="font-medium opacity-60">{p.domaine} › </span>}
           {p.libelle}
-        </p>
-        <span
-          className={`rounded-full px-2.5 py-0.5 text-[0.78rem] font-bold ${
-            surveiller ? "bg-soleil/25 text-encre" : "bg-negatif/10 text-negatif"
-          }`}
-        >
-          {p.sansReponse === p.fautes
-            ? `${p.fautes} sans réponse`
-            : `${p.fautes} faute${p.fautes > 1 ? "s" : ""}${p.sansReponse ? ` dont ${p.sansReponse} sans réponse` : ""}`}
+        </strong>
+        <span className="text-[0.85rem] opacity-70">
+          {` — ${reussite}`}
+          {p.sansReponse ? `, dont ${p.sansReponse} sans réponse` : ""}
+          {gravite ? ` · ${minusculeInitiale(gravite)}` : ""}
         </span>
-      </div>
-      {p.precision && <p className="mt-1 ml-8 text-[0.8rem] opacity-70">{p.precision}</p>}
-      {p.posees !== undefined && p.posees > 0 && (
-        <p className="mt-1 ml-8 text-[0.8rem] opacity-70">
-          {`${p.fautes} faute${p.fautes > 1 ? "s" : ""} sur ${p.posees} question${p.posees > 1 ? "s" : ""} · ${Math.round(((p.posees - p.fautes) / p.posees) * 100)} % de réussite`}
-        </p>
-      )}
+      </p>
       {p.notions && p.notions.length > 0 && p.notions.some((n) => n !== p.libelle) && (
-        <p className="mt-1.5 ml-8 text-[0.85rem]">
+        <p className="mt-1.5 text-[0.88rem]">
           <strong>Notions :</strong> {p.notions.join(", ")}
-        </p>
-      )}
-      {p.tendance && (
-        <p className="mt-1.5 ml-8 text-[0.85rem] italic">
-          {`La plupart de ces fautes (${p.tendance.nombre} sur ${p.tendance.total}) relèvent ${RELEVE_DE[p.tendance.type]}.`}
         </p>
       )}
       {p.commentaire && (
@@ -642,19 +618,38 @@ function PointDuPlanVue({
           {p.commentaire}
         </p>
       )}
-      <ListeFautes fautes={exemples} />
-      {/* « À reprendre » du chapitre : seulement quand ses exemples ne le
-          disent pas déjà chacun. */}
-      {p.aReprendre && exemples.every((f) => !f.amelioration) && (
-        <p className="mt-2 ml-8 text-[0.9rem] font-bold text-encre">{`→ À reprendre : ${p.aReprendre}`}</p>
+      {erreurs.length > 0 && (
+        <div className="mt-2 text-[0.88rem]">
+          <p className="font-bold">Tes erreurs :</p>
+          <ul className="mt-0.5 space-y-1">
+            {erreurs.map((f) => (
+              <li key={cleFaute(f)} className="flex gap-1.5">
+                <span className="text-negatif">•</span>
+                <span>
+                  <span className="opacity-60">{f.source ?? `Question ${f.numero}`}</span>
+                  {` — ${f.erreur}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-      {reste.length > 0 && (
+      {aReprendre && (
+        <p className="mt-2 text-[0.9rem] text-[#1F3A63]">
+          <strong>→ À reprendre :</strong> {aReprendre}
+        </p>
+      )}
+      {p.tendance && (
+        <p className="mt-1.5 text-[0.85rem] italic">
+          {`La plupart de ces fautes (${p.tendance.nombre} sur ${p.tendance.total}) relèvent ${RELEVE_DE[p.tendance.type]}.`}
+        </p>
+      )}
+      {p.toutes.length > 0 && (
         <details className="mt-3">
           <summary className="cursor-pointer text-[0.85rem] font-bold text-primaire">
-            Voir les {reste.length} autre{reste.length > 1 ? "s" : ""} faute
-            {reste.length > 1 ? "s" : ""} sur ce point
+            {`Voir le détail des ${p.toutes.length} faute${p.toutes.length > 1 ? "s" : ""}, question par question`}
           </summary>
-          <ListeFautes fautes={reste} />
+          <ListeFautes fautes={p.toutes} />
         </details>
       )}
     </div>
