@@ -335,7 +335,14 @@ for (const l of lignes) {
   // l'exercice 1 ; « 2.3 » pour la question II-3 de GEIPI.
   const exercice = ROMAINS[numero] ?? Number(numero);
   const rangSous = /^[a-z]$/i.test(sous) ? sous.toLowerCase().charCodeAt(0) - 96 : Number(sous) || 0;
-  const ordre = rangSous ? `${exercice}.${rangSous}` : String(exercice);
+  // Au-delà de 9 sous-questions, « 1.10 » vaudrait 1.1 et passerait juste
+  // après la première (GEIPI physique I-10, retour de test) : la dixième
+  // devient 1.91, la onzième 1.92, toujours après la neuvième.
+  const ordre = rangSous
+    ? rangSous < 10
+      ? `${exercice}.${rangSous}`
+      : `${exercice}.9${rangSous - 9}`
+    : String(exercice);
   const blocId = rangSous ? `${epreuveId}-EX${String(exercice).padStart(2, "0")}` : "";
 
   // Avec le sujet en dossier, une formule perdue n'empêche plus de servir la
@@ -421,7 +428,9 @@ for (const l of lignes) {
     bloc_id: blocId,
     type,
     enonce_commun: "",
-    enonce,
+    // « Exercice I-1 : … » devient « I-1 — … », comme en maths GEIPI : le
+    // numéro suffit, l'exercice est déjà nommé en tête de page.
+    enonce: enonce.replace(/^Exercice ([IVX]+-\d+) : /, "$1 — "),
     proposition_a: type === "vrai_faux" ? "" : propositionsServies[0],
     proposition_b: type === "vrai_faux" ? "" : propositionsServies[1],
     proposition_c: type === "vrai_faux" ? "" : propositionsServies[2],

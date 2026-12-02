@@ -368,7 +368,9 @@ export function Composer({
                 <SousQuestion
                   question={q}
                   numero={premiere + rang}
-                  lettre={groupe.length > 1 ? "ABCDEFGH"[rang] : null}
+                  // Une question qui porte déjà son numéro (« I-1 — … », GEIPI)
+                  // n'a pas besoin d'une lettre devant : « A. I-1 » embrouillait.
+                  lettre={groupe.length > 1 && !/^\s*(Exercice\s+)?[IVX]+-\d/.test(q.enonce) ? "ABCDEFGH"[rang] : null}
                   reponse={reponses[q.id] ?? {}}
                   modifier={(valeur) => modifier(q.id, valeur)}
                   sansFigure={coteACote}
