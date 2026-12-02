@@ -312,7 +312,7 @@ export function enQuelquesMots(prenom: string, epreuves: ResumeEpreuve[]): strin
   alineas.push(
     aReprendre.length > 0
       ? ["Axes d'amélioration", ...aReprendre.map(({ p, e }) => ligne(p.libelle, e, p))].join("\n") +
-          "\nLe plan de travail détaille chacun."
+          "\nL’analyse des fautes, dans l’espace en ligne, détaille chacun."
       : "Axes d'amélioration\nAucun point n'est faux plus de deux fois : le travail peut porter sur la régularité et la méthode.",
   );
 

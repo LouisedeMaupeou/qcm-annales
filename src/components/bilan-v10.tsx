@@ -643,7 +643,9 @@ function PointDuPlanVue({
         </p>
       )}
       <ListeFautes fautes={exemples} />
-      {p.aReprendre && (
+      {/* « À reprendre » du chapitre : seulement quand ses exemples ne le
+          disent pas déjà chacun. */}
+      {p.aReprendre && exemples.every((f) => !f.amelioration) && (
         <p className="mt-2 ml-8 text-[0.9rem] font-bold text-encre">{`→ À reprendre : ${p.aReprendre}`}</p>
       )}
       {reste.length > 0 && (
