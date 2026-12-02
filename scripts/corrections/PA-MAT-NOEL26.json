@@ -1,0 +1,770 @@
+[
+ {
+  "id": "PA-MAT-NOEL26-EX01a",
+  "exercice": 1,
+  "affirmation": "A",
+  "cle": "VRAI",
+  "correction": "On part du bas : 2 − 1/2 = 3/2, puis 2 − 2/3 = 4/3, puis 2 − 3/4 = 5/4. L'égalité est juste.",
+  "erreurs": {
+   "B": "Une étape de la fraction étagée a été mal calculée : l'inverse de 3/2 est 2/3, l'inverse de 4/3 est 3/4."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Fractions étagées : calculer de l'intérieur vers l'extérieur, une fraction à la fois."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX01b",
+  "exercice": 1,
+  "affirmation": "B",
+  "cle": "VRAI",
+  "correction": "(2 + x)² − (2 − x)² = (4 + 4x + x²) − (4 − 4x + x²) = 8x. On peut aussi utiliser a² − b² = (a − b)(a + b) = (2x)(4) = 8x.",
+  "erreurs": {
+   "B": "Identité remarquable mal développée : le signe du double produit change entre (2 + x)² et (2 − x)², et les x² s'annulent."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Identités remarquables (a ± b)² et a² − b²."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX01c",
+  "exercice": 1,
+  "affirmation": "C",
+  "cle": "VRAI",
+  "correction": "4^(2n−1) = 2^(4n−2) ; divisé par 2^(−n−5), cela donne 2^(5n+3) = 8 × 32ⁿ. Et 3^(−3n+1) = 3 × (1/27)ⁿ. Produit : 24 × (32/27)ⁿ.",
+  "erreurs": {
+   "B": "Règle des puissances mal appliquée : diviser par 2^(−n−5) revient à multiplier par 2^(n+5)."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Puissances : aᵐ/aᵖ = aᵐ⁻ᵖ, écrire 4 = 2² avant de regrouper."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX01d",
+  "exercice": 1,
+  "affirmation": "D",
+  "cle": "VRAI",
+  "correction": "On multiplie par la quantité conjuguée : √(x² − x + 1) − x = (1 − x)/(√(x² − x + 1) + x). Pour x < 0, √(x²(…)) = |x|√(…) = −x√(1 − 1/x + 1/x²) ; en divisant en haut et en bas par −x on obtient l'expression proposée.",
+  "erreurs": {
+   "B": "Pour x < 0, √(x²) = |x| = −x, et non x : c'est ce signe qui donne le « − 1 » au dénominateur."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Quantité conjuguée, et √(x²) = |x|."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX02a",
+  "exercice": 2,
+  "affirmation": "A",
+  "cle": "FAUX",
+  "correction": "√(2x² − x + 1) ≈ √2·x pour x grand, donc √(2x² − x + 1) − x ≈ (√2 − 1)x → +∞. La limite n'est pas 0.",
+  "erreurs": {
+   "A": "Le terme dominant sous la racine est 2x², pas x² : on obtient √2·x − x, qui tend vers +∞."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Limite avec racine : factoriser par x² sous la racine ou utiliser la quantité conjuguée."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX02b",
+  "exercice": 2,
+  "affirmation": "B",
+  "cle": "FAUX",
+  "correction": "En +∞, eˣ l'emporte sur x : x − 3eˣ + 1 ≈ −3eˣ → −∞, et 2x + 5 → +∞. Le quotient tend vers −∞, pas vers 1/2.",
+  "erreurs": {
+   "A": "eˣ a été traité comme un terme du même ordre que x : en +∞, l'exponentielle l'emporte sur toute puissance de x."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Croissances comparées : eˣ/x → +∞."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX02c",
+  "exercice": 2,
+  "affirmation": "C",
+  "cle": "FAUX",
+  "correction": "uₙ = (3/4)ⁿ, suite géométrique de raison 3/4 ∈ ]−1 ; 1[ : elle converge vers 0.",
+  "erreurs": {
+   "A": "Une suite géométrique de raison comprise entre −1 et 1 converge vers 0 : elle ne diverge pas."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Limite de qⁿ selon la valeur de q."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX02d",
+  "exercice": 2,
+  "affirmation": "D",
+  "cle": "FAUX",
+  "correction": "Sₙ = (1 − (3/4)ⁿ⁺¹)/(1 − 3/4) = 4(1 − (3/4)ⁿ⁺¹) → 4. La somme converge vers 4.",
+  "erreurs": {
+   "A": "Ajouter une infinité de termes positifs ne donne pas forcément +∞ : ici ils diminuent assez vite pour que la somme tende vers 4."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Somme des termes d'une suite géométrique : 1 + q + … + qⁿ = (1 − qⁿ⁺¹)/(1 − q)."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX03a",
+  "exercice": 3,
+  "affirmation": "A",
+  "cle": "FAUX",
+  "correction": "On divise par 2ⁿ : uₙ = (1 + 2⁻ⁿ)/(2⁻ⁿ − 1) → 1/(−1) = −1. La suite converge.",
+  "erreurs": {
+   "A": "Numérateur et dénominateur tendent vers l'infini, mais leur quotient a une limite : factoriser par 2ⁿ lève l'indétermination."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Forme indéterminée ∞/∞ : factoriser par le terme dominant."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX03b",
+  "exercice": 3,
+  "affirmation": "B",
+  "cle": "FAUX",
+  "correction": "|n − 2sin n| ≤ n + 2 et |1 − n²| ≈ n² : le quotient est majoré en valeur absolue par (n + 2)/(n² − 1) → 0. La suite converge vers 0.",
+  "erreurs": {
+   "A": "Le sinus oscille mais reste entre −1 et 1 : il ne fait pas diverger la suite, le dénominateur en n² l'emporte."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Théorème des gendarmes avec −1 ≤ sin ≤ 1."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX03c",
+  "exercice": 3,
+  "affirmation": "C",
+  "cle": "FAUX",
+  "correction": "x/e²ˣ → 0 par croissances comparées, donc x/e²ˣ + 1 → 1, pas 0.",
+  "erreurs": {
+   "A": "Le « + 1 » a été oublié : x/e²ˣ tend vers 0, l'expression entière vers 1."
+  },
+  "type_erreur": "lecture",
+  "reprendre": "Lire l'expression entière avant de conclure."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX03d",
+  "exercice": 3,
+  "affirmation": "D",
+  "cle": "VRAI",
+  "correction": "(ln x − 1)/(x − e) = (ln x − ln e)/(x − e) : c'est le taux d'accroissement de ln en e, qui tend vers ln′(e) = 1/e.",
+  "erreurs": {
+   "B": "La limite est la dérivée de ln en e (taux d'accroissement), c'est-à-dire 1/e."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Reconnaître un taux d'accroissement : (f(x) − f(a))/(x − a) → f′(a)."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX04a",
+  "exercice": 4,
+  "affirmation": "A",
+  "cle": "FAUX",
+  "correction": "Le théorème des gendarmes exige que f et h aient la même limite. Si elles ont des limites différentes, g peut osciller entre les deux sans limite.",
+  "erreurs": {
+   "A": "Le théorème des gendarmes ne s'applique que si les deux fonctions qui encadrent ont la même limite."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Théorème des gendarmes : hypothèse « même limite »."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX04b",
+  "exercice": 4,
+  "affirmation": "B",
+  "cle": "VRAI",
+  "correction": "Passage à la limite dans une inégalité : si f(x) < g(x) et que les limites existent, alors L ≤ L′ (l'inégalité devient large).",
+  "erreurs": {
+   "B": "Le passage à la limite conserve l'inégalité, en la rendant large : L ≤ L′."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Passage à la limite dans les inégalités."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX04c",
+  "exercice": 4,
+  "affirmation": "C",
+  "cle": "FAUX",
+  "correction": "Continue n'implique pas dérivable : x ↦ |x − a| est continue en a mais pas dérivable en a.",
+  "erreurs": {
+   "A": "C'est l'inverse : dérivable implique continue, mais une fonction continue peut avoir un « angle » (|x|)."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Lien continuité et dérivabilité, contre-exemple |x|."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX04d",
+  "exercice": 4,
+  "affirmation": "D",
+  "cle": "FAUX",
+  "correction": "La réciproque du c) est « si f est dérivable en a, alors f est continue en a » : elle est vraie. Dire qu'elle est fausse est donc faux.",
+  "erreurs": {
+   "A": "La réciproque (dérivable ⇒ continue) est un théorème du cours : elle est vraie."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Implication, réciproque, et le théorème « dérivable ⇒ continue »."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX05a",
+  "exercice": 5,
+  "affirmation": "A",
+  "cle": "FAUX",
+  "correction": "g est définie sur ]0 ; +∞[, mais f ne l'est pas en 1 où (x − 1)² s'annule : D_f = ]0 ; 1[ ∪ ]1 ; +∞[.",
+  "erreurs": {
+   "A": "Le dénominateur (x − 1)² s'annule en 1 : il faut retirer 1 du domaine de f."
+  },
+  "type_erreur": "lecture",
+  "reprendre": "Domaine de définition : ln impose x > 0, un dénominateur impose ≠ 0."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX05b",
+  "exercice": 5,
+  "affirmation": "B",
+  "cle": "FAUX",
+  "correction": "g′(x) = −2ln x − 3 est juste, et g′ s'annule en x = e^(−3/2). Mais le maximum de g est g(e^(−3/2)) = 2e^(−3/2) − 1, pas e^(−3/2) : e^(−3/2) est l'endroit où il est atteint.",
+  "erreurs": {
+   "A": "Confusion entre l'abscisse où le maximum est atteint (e^(−3/2)) et la valeur du maximum (2e^(−3/2) − 1)."
+  },
+  "type_erreur": "lecture",
+  "reprendre": "Maximum : distinguer la valeur maximale et l'endroit où elle est atteinte."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX05c",
+  "exercice": 5,
+  "affirmation": "C",
+  "cle": "VRAI",
+  "correction": "En +∞, ln x/x² → 0 : asymptote horizontale y = 0. En 1, le numérateur vaut 1 et le dénominateur tend vers 0⁺ : asymptote x = 1. En 0⁺, 1 + ln x → −∞ : asymptote x = 0.",
+  "erreurs": {
+   "B": "Les deux asymptotes verticales sont x = 0 (bord du domaine, ln) et x = 1 (dénominateur nul)."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Asymptotes : chercher les limites aux bornes du domaine et aux valeurs interdites."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX05d",
+  "exercice": 5,
+  "affirmation": "D",
+  "cle": "VRAI",
+  "correction": "f′(x) = [(1/x)(x − 1)² − 2(x − 1)(1 + ln x)]/(x − 1)⁴ = [(x − 1)/x − 2(1 + ln x)]/(x − 1)³ = (−x − 1 − 2x ln x)/(x(x − 1)³) = g(x)/(x(x − 1)³).",
+  "erreurs": {
+   "B": "La dérivée d'un quotient demande de simplifier par (x − 1) puis de tout mettre sur x : on retrouve g(x) au numérateur."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Dérivée de u/v et simplification par un facteur commun."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX06a",
+  "exercice": 6,
+  "affirmation": "A",
+  "cle": "FAUX",
+  "correction": "(x² − 1)/4 l'emporte sur 2ln x en +∞ : f(x) → +∞.",
+  "erreurs": {
+   "A": "En +∞, x² l'emporte sur ln x : le signe moins devant 2ln x ne suffit pas."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Croissances comparées : ln x/x² → 0."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX06b",
+  "exercice": 6,
+  "affirmation": "B",
+  "cle": "VRAI",
+  "correction": "x = 1 est solution (0 − 0). f(3) = 2 − 2ln 3 ≈ −0,2 < 0 et f(4) = 15/4 − 2ln 4 ≈ 0,95 > 0 : par le théorème des valeurs intermédiaires (f croissante sur [2 ; +∞[), une seconde solution x₀ ∈ [3 ; 4].",
+  "erreurs": {
+   "B": "Il fallait voir la solution évidente x = 1, puis calculer f(3) et f(4) avec les valeurs données pour ln 3 et ln 4."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Théorème des valeurs intermédiaires avec signes de f aux bornes."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX06c",
+  "exercice": 6,
+  "affirmation": "C",
+  "cle": "VRAI",
+  "correction": "f(x₀) = 0 ⇔ x₀² − 1 = 8ln x₀ ⇔ x₀² = 1 + 8ln x₀ ⇔ x₀ = √(1 + 8ln x₀) (x₀ > 0) : x₀ = Φ(x₀).",
+  "erreurs": {
+   "B": "Réécrire f(x₀) = 0 sous la forme x₀² = 1 + 8ln x₀ fait apparaître Φ."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Point fixe : transformer l'équation f(x) = 0 en x = Φ(x)."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX06d",
+  "exercice": 6,
+  "affirmation": "D",
+  "cle": "VRAI",
+  "correction": "Par récurrence : u₀ = 3 ; si uₙ ≥ 3, alors Φ étant croissante, uₙ₊₁ = Φ(uₙ) ≥ Φ(3) = √(1 + 8ln 3) ≈ √9,8 ≈ 3,1 ≥ 3.",
+  "erreurs": {
+   "B": "La récurrence s'appuie sur la croissance de Φ et sur Φ(3) ≥ 3."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Récurrence avec une fonction croissante."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX07a",
+  "exercice": 7,
+  "affirmation": "A",
+  "cle": "VRAI",
+  "correction": "vₙ₊₁ = ln(e√uₙ) − 2 = 1 + ½ln uₙ − 2 = ½(ln uₙ − 2) = ½vₙ : suite géométrique de raison 1/2.",
+  "erreurs": {
+   "B": "ln(e√u) = 1 + ½ln u : on obtient bien vₙ₊₁ = ½vₙ."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Propriétés de ln : ln(ab) = ln a + ln b, ln √a = ½ln a."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX07b",
+  "exercice": 7,
+  "affirmation": "B",
+  "cle": "FAUX",
+  "correction": "v₀ = ln 1 − 2 = −2, donc vₙ = −2 × (1/2)ⁿ = −1/2ⁿ⁻¹, et non 1/2ⁿ.",
+  "erreurs": {
+   "A": "Le premier terme v₀ = −2 a été oublié : vₙ = v₀ × qⁿ."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Terme général d'une suite géométrique : vₙ = v₀qⁿ, en calculant v₀."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX07c",
+  "exercice": 7,
+  "affirmation": "C",
+  "cle": "VRAI",
+  "correction": "uₙ = e^(vₙ + 2) = e^(2 − 1/2ⁿ⁻¹) = e²/e^(1/2ⁿ⁻¹).",
+  "erreurs": {
+   "B": "De vₙ = ln uₙ − 2 on tire uₙ = e^(vₙ + 2)."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Passer de ln uₙ à uₙ par l'exponentielle."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX07d",
+  "exercice": 7,
+  "affirmation": "D",
+  "cle": "FAUX",
+  "correction": "Sₙ = v₀(1 − (1/2)ⁿ⁺¹)/(1 − 1/2) = −4(1 − (1/2)ⁿ⁺¹) → −4, pas 2.",
+  "erreurs": {
+   "A": "Le signe de v₀ = −2 a été oublié : la somme tend vers −4."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Somme d'une suite géométrique avec son premier terme."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX08a",
+  "exercice": 8,
+  "affirmation": "A",
+  "cle": "VRAI",
+  "correction": "(x − 1)/x² a pour dérivée (x² − 2x(x − 1))/x⁴ = (2 − x)/x³ ; donc f′(x) = ((2 − x)/x³)e^((x−1)/x²).",
+  "erreurs": {
+   "B": "Dérivée de e^u : u′e^u, avec u′ calculée par la formule du quotient."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Dérivée de e^u et d'un quotient."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX08b",
+  "exercice": 8,
+  "affirmation": "B",
+  "cle": "VRAI",
+  "correction": "(x − 1)/x² → 0 en +∞ et en −∞, donc f(x) → e⁰ = 1 : la droite y = 1 est asymptote des deux côtés.",
+  "erreurs": {
+   "B": "Il suffit de voir que l'exposant tend vers 0 aux deux infinis."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Limite d'une composée e^u."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX08c",
+  "exercice": 8,
+  "affirmation": "C",
+  "cle": "FAUX",
+  "correction": "En 0, (x − 1)/x² → −∞ des deux côtés, donc f(x) → 0 : la courbe se rapproche du point (0 ; 0), sans asymptote verticale.",
+  "erreurs": {
+   "A": "Un exposant qui tend vers −∞ fait tendre e^u vers 0, pas vers l'infini : pas d'asymptote verticale."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Limite de e^u quand u → −∞."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX08d",
+  "exercice": 8,
+  "affirmation": "D",
+  "cle": "FAUX",
+  "correction": "Une exponentielle est toujours strictement positive : f(x) = 0 n'a aucune solution.",
+  "erreurs": {
+   "A": "e^u > 0 pour tout u : l'équation e^u = 0 n'a jamais de solution."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Signe de l'exponentielle."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX09a",
+  "exercice": 9,
+  "affirmation": "A",
+  "cle": "FAUX",
+  "correction": "ln(x + 1)/ln x est un quotient de logarithmes ; ln((x + 1)/x) = ln(x + 1) − ln x est le logarithme d'un quotient. Ce n'est pas la même chose.",
+  "erreurs": {
+   "A": "Confusion entre « quotient de ln » et « ln d'un quotient » : ln(a/b) = ln a − ln b, et ln a/ln b ne se simplifie pas."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Propriétés algébriques de ln."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX09b",
+  "exercice": 9,
+  "affirmation": "B",
+  "cle": "VRAI",
+  "correction": "f′(x) = [ln x/(x + 1) − ln(x + 1)/x]/(ln x)² = [x ln x − (x + 1)ln(x + 1)]/(x(x + 1)(ln x)²), et x ln(x/(x + 1)) − ln(x + 1) = x ln x − (x + 1)ln(x + 1).",
+  "erreurs": {
+   "B": "Il faut développer x ln(x/(x + 1)) pour reconnaître le même numérateur."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Dérivée d'un quotient, réécriture avec ln(a/b)."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX09c",
+  "exercice": 9,
+  "affirmation": "C",
+  "cle": "FAUX",
+  "correction": "t ↦ t ln t est croissante sur ]1 ; +∞[, donc x ln x < (x + 1)ln(x + 1) : le numérateur de f′ est négatif, f est décroissante.",
+  "erreurs": {
+   "A": "Le signe de f′ est celui de x ln x − (x + 1)ln(x + 1), qui est négatif : f décroît."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Étudier le signe du numérateur de f′."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX09d",
+  "exercice": 9,
+  "affirmation": "D",
+  "cle": "FAUX",
+  "correction": "ln(x + 1)/ln x → 1 en +∞ (ln(x + 1) = ln x + ln(1 + 1/x)) : l'asymptote est y = 1, pas y = 0.",
+  "erreurs": {
+   "A": "Numérateur et dénominateur tendent tous deux vers +∞ à la même vitesse : le quotient tend vers 1."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Forme ∞/∞ : factoriser par le terme dominant."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX10a",
+  "exercice": 10,
+  "affirmation": "A",
+  "cle": "VRAI",
+  "correction": "g′(x) = 1 − eˣ ≤ 0 sur [0 ; +∞[ : g décroît de g(0) = 1 à −∞. Par le théorème des valeurs intermédiaires, g s'annule une seule fois.",
+  "erreurs": {
+   "B": "Monotonie + changement de signe : une seule solution."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Théorème des valeurs intermédiaires (corollaire de la bijection)."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX10b",
+  "exercice": 10,
+  "affirmation": "B",
+  "cle": "VRAI",
+  "correction": "g(α) = 0 donne e^α = α + 2, donc e^(−α) = 1/(α + 2). f(α) = (1 − 1/(α + 2))/(α + 1/(α + 2)) = (α + 1)/(α + 1)² = 1/(α + 1).",
+  "erreurs": {
+   "B": "Il faut remplacer e^(−α) par 1/(α + 2) puis simplifier."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Utiliser la relation vérifiée par α pour simplifier."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX10c",
+  "exercice": 10,
+  "affirmation": "C",
+  "cle": "VRAI",
+  "correction": "En multipliant par eˣ : f(x) = (eˣ − 1)/(xeˣ + 1). La dérivée donne eˣ(x + 2 − eˣ)/(xeˣ + 1)² = eˣg(x)/(xeˣ + 1)².",
+  "erreurs": {
+   "B": "Réécrire f en multipliant par eˣ simplifie le calcul."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Dérivée d'un quotient."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX10d",
+  "exercice": 10,
+  "affirmation": "D",
+  "cle": "FAUX",
+  "correction": "f′ a le signe de g : positive avant α, négative après. f admet donc un maximum en α, pas un minimum.",
+  "erreurs": {
+   "A": "Une dérivée qui passe de positive à négative donne un maximum."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Tableau de variations à partir du signe de f′."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX11a",
+  "exercice": 11,
+  "affirmation": "A",
+  "cle": "VRAI",
+  "correction": "−√3 + i = 2e^(i5π/6), donc (−√3 + i)³ = 8e^(i5π/2) = 8e^(iπ/2) = 8i.",
+  "erreurs": {
+   "B": "Passer par la forme exponentielle évite un développement long."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Forme exponentielle et puissances (formule de Moivre)."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX11b",
+  "exercice": 11,
+  "affirmation": "B",
+  "cle": "FAUX",
+  "correction": "−2e^(iπ/6) a bien pour valeur −√3 − i, mais ce n'est pas une forme exponentielle : le module doit être positif. La forme exponentielle est 2e^(−i5π/6).",
+  "erreurs": {
+   "A": "Dans re^(iθ), r est le module, toujours positif : −2 n'est pas un module."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Forme exponentielle : module r > 0 et argument θ."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX11c",
+  "exercice": 11,
+  "affirmation": "C",
+  "cle": "FAUX",
+  "correction": "|z′| = 1 ⇔ |z̄ + i| = |z + 3i| ⇔ |z − i| = |z + 3i| (car |z̄ + i| = |z − i|) : M est sur la médiatrice des points d'affixes i et −3i, une droite. Il y a une infinité de solutions.",
+  "erreurs": {
+   "A": "|z − a| = |z − b| décrit une médiatrice : une droite entière de solutions, pas une seule."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Interpréter |z − a| comme une distance."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX11d",
+  "exercice": 11,
+  "affirmation": "D",
+  "cle": "VRAI",
+  "correction": "z̄ + i = 2(z + 3i). Avec z = x + iy : x = 2x et −y + 1 = 2y + 6, donc x = 0 et y = −5/3. Unique solution z = −5i/3, différente de 3i.",
+  "erreurs": {
+   "B": "Identifier parties réelle et imaginaire donne une seule solution."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Résoudre une équation en z en posant z = x + iy."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX12a",
+  "exercice": 12,
+  "affirmation": "A",
+  "cle": "FAUX",
+  "correction": "z_D = z̄_C = 3 − 2i√3, et le symétrique par rapport à O a pour affixe −z_D = −3 + 2i√3, pas −3 − 2i√3.",
+  "erreurs": {
+   "A": "Le symétrique par rapport à O de D est −z_D : il fallait prendre l'opposé de z_D, pas celui de z_C."
+  },
+  "type_erreur": "lecture",
+  "reprendre": "Symétrie centrale de centre O : z ↦ −z."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX12b",
+  "exercice": 12,
+  "affirmation": "B",
+  "cle": "FAUX",
+  "correction": "|z| = z impose que z soit un réel positif : l'ensemble est la demi-droite [0 ; +∞[ de l'axe des réels, pas une droite entière.",
+  "erreurs": {
+   "A": "|z| est un réel positif : z doit l'être aussi, ce qui exclut les réels négatifs."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Traduire une condition sur |z| en ensemble de points."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX12c",
+  "exercice": 12,
+  "affirmation": "C",
+  "cle": "VRAI",
+  "correction": "|z_A − 3| = |−3 + i√3| = √12, |z_B − 3| = √12, |z_C − 3| = |2i√3| = √12, et D symétrique de C par rapport à l'axe réel aussi : les quatre points sont sur le cercle de centre Ω(3) et de rayon 2√3.",
+  "erreurs": {
+   "B": "Il suffit de calculer les quatre distances à Ω."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Cercle : même distance au centre, |z − z_Ω|."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX12d",
+  "exercice": 12,
+  "affirmation": "D",
+  "cle": "VRAI",
+  "correction": "z_C − z_B = 3 + 3i√3 = 6e^(iπ/3) et z_E − z_B = −3 + 3i√3 = 6e^(i2π/3) : l'angle (BC ; BE) vaut 2π/3 − π/3 = π/3.",
+  "erreurs": {
+   "B": "Angle orienté = arg(z_E − z_B) − arg(z_C − z_B)."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Angle orienté et arguments."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX13a",
+  "exercice": 13,
+  "affirmation": "A",
+  "cle": "FAUX",
+  "correction": "f′(x) = [3e³ˣ(e²ˣ − 1) − 2e²ˣ(e³ˣ + 1)]/(e²ˣ − 1)² = (e⁵ˣ − 3e³ˣ − 2e²ˣ)/(e²ˣ − 1)² : le terme en e³ˣ est négatif.",
+  "erreurs": {
+   "A": "Le signe de −3e³ˣ est perdu en développant 3e³ˣ × (−1)."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Dérivée d'un quotient, développement signe par signe."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX13b",
+  "exercice": 13,
+  "affirmation": "B",
+  "cle": "VRAI",
+  "correction": "e⁵ˣ − 3e³ˣ − 2e²ˣ = e²ˣ(e³ˣ − 3eˣ − 2) = e²ˣ(eˣ + 1)²(eˣ − 2), et (e²ˣ − 1)² = (eˣ − 1)²(eˣ + 1)² : on simplifie par (eˣ + 1)².",
+  "erreurs": {
+   "B": "Factoriser t³ − 3t − 2 = (t + 1)²(t − 2) avec t = eˣ."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Factorisation avec changement de variable t = eˣ."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX13c",
+  "exercice": 13,
+  "affirmation": "C",
+  "cle": "VRAI",
+  "correction": "La tangente est horizontale quand f′(x) = 0, soit e³ˣ − 2e²ˣ = 0 ⇔ eˣ = 2 ⇔ x = ln 2.",
+  "erreurs": {
+   "B": "Tangente horizontale ⇔ f′(x) = 0."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Tangente horizontale et dérivée nulle."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX13d",
+  "exercice": 13,
+  "affirmation": "D",
+  "cle": "FAUX",
+  "correction": "f(x) = −1 ⇔ e³ˣ + 1 = −e²ˣ + 1 ⇔ e³ˣ + e²ˣ = 0 : impossible, une somme d'exponentielles est positive. La droite y = −1 est asymptote en −∞, jamais coupée.",
+  "erreurs": {
+   "A": "La courbe s'approche de y = −1 sans la couper : c'est une asymptote, pas un point d'intersection."
+  },
+  "type_erreur": "lecture",
+  "reprendre": "Distinguer asymptote et intersection, en résolvant f(x) = −1."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX14a",
+  "exercice": 14,
+  "affirmation": "A",
+  "cle": "VRAI",
+  "correction": "y = −x² − 25 : la fonction est paire, la parabole est symétrique par rapport à l'axe des ordonnées.",
+  "erreurs": {
+   "B": "Fonction paire ⇔ courbe symétrique par rapport à l'axe des ordonnées."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Parité et symétrie."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX14b",
+  "exercice": 14,
+  "affirmation": "B",
+  "cle": "FAUX",
+  "correction": "Pour m = 9 : −x² − 25 = 10x ⇔ (x + 5)² = 0 : un seul point d'intersection (tangence).",
+  "erreurs": {
+   "A": "Le discriminant est nul : une seule intersection."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Nombre de solutions et discriminant."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX14c",
+  "exercice": 14,
+  "affirmation": "C",
+  "cle": "FAUX",
+  "correction": "x² + (m + 1)x + 25 = 0 a une seule solution ⇔ Δ = (m + 1)² − 100 = 0 ⇔ m = 9 ou m = −11.",
+  "erreurs": {
+   "A": "Le cas m = 9 est oublié : (m + 1)² = 100 a deux solutions."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Résoudre (m + 1)² = 100 : deux valeurs."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX14d",
+  "exercice": 14,
+  "affirmation": "D",
+  "cle": "VRAI",
+  "correction": "Pour m ∈ ]−11 ; 9[, (m + 1)² < 100, donc Δ < 0 : pas de solution.",
+  "erreurs": {
+   "B": "Δ < 0 sur tout l'intervalle."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Signe du discriminant selon un paramètre."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX15a",
+  "exercice": 15,
+  "affirmation": "A",
+  "cle": "FAUX",
+  "correction": "f(x) = x + 1/x + ln x/x² ≈ x en +∞ : sa courbe s'approche de la droite y = x, c'est Γ₂. Γ₁, qui monte très vite, est celle de g (en x³).",
+  "erreurs": {
+   "A": "Il fallait comparer les comportements : f ressemble à x, g à x³."
+  },
+  "type_erreur": "lecture",
+  "reprendre": "Identifier une courbe par son comportement à l'infini."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX15b",
+  "exercice": 15,
+  "affirmation": "B",
+  "cle": "VRAI",
+  "correction": "f(√e) = √e + 1/√e + (1/2)/e = e^(1/2) + e^(−1/2) + e⁻¹/2 = 2 × (e^(1/2) + e^(−1/2))/2 + e⁻¹/2.",
+  "erreurs": {
+   "B": "ln √e = 1/2 et (√e)² = e."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Calcul avec ln et exponentielle."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX15c",
+  "exercice": 15,
+  "affirmation": "C",
+  "cle": "VRAI",
+  "correction": "g′(x) = 3x² − 1 − 2/x = (3x³ − x − 2)/x = (x − 1)(3x² + 3x + 2)/x. Et f′(x) = 1 − 1/x² + (1 − 2ln x)/x³ = (x³ − x + 1 − 2ln x)/x³ = g(x)/x³.",
+  "erreurs": {
+   "B": "Les deux dérivées se calculent puis se factorisent ; vérifier (x − 1)(3x² + 3x + 2) = 3x³ − x − 2."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Dérivées et factorisation par une racine évidente."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX15d",
+  "exercice": 15,
+  "affirmation": "D",
+  "cle": "VRAI",
+  "correction": "Une tangente parallèle à y = −x + 1 a pour coefficient −1 : g′(x) = −1 ⇔ 3x² − 2/x = 0 ⇔ x³ = 2/3, une seule solution positive.",
+  "erreurs": {
+   "B": "Droites parallèles ⇔ même coefficient directeur."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Tangente de coefficient directeur donné : résoudre g′(x) = k."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX16a",
+  "exercice": 16,
+  "affirmation": "A",
+  "cle": "VRAI",
+  "correction": "P(deux blanches) + P(deux noires) = [n(n − 1) + 5 × 4]/((n + 5)(n + 4)) = (n² − n + 20)/((n + 4)(n + 5)).",
+  "erreurs": {
+   "B": "Tirage sans remise : le deuxième tirage se fait parmi n + 4 boules."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Arbre de probabilités sans remise."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX16b",
+  "exercice": 16,
+  "affirmation": "B",
+  "cle": "VRAI",
+  "correction": "P(B₁ ∩ N₂) = n/(n + 5) × 5/(n + 4) et P(N₁ ∩ B₂) = 5/(n + 5) × n/(n + 4) : les deux valent 5n/((n + 5)(n + 4)).",
+  "erreurs": {
+   "B": "Les deux produits ont les mêmes facteurs."
+  },
+  "type_erreur": "calcul",
+  "reprendre": "Produit des probabilités le long d'une branche."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX16c",
+  "exercice": 16,
+  "affirmation": "C",
+  "cle": "FAUX",
+  "correction": "E(Xₙ) = [10n(n − 1) + 5 × 20 − 7 × 10n]/((n + 4)(n + 5)) = (10n² − 80n + 100)/((n + 4)(n + 5)), pas (n² + 9n + 20)/((n + 4)(n + 5)).",
+  "erreurs": {
+   "A": "La perte de 7 € doit compter avec un signe moins, et chaque gain se multiplie par la probabilité de son issue."
+  },
+  "type_erreur": "methode",
+  "reprendre": "Espérance : somme des gains × probabilités, pertes négatives."
+ },
+ {
+  "id": "PA-MAT-NOEL26-EX16d",
+  "exercice": 16,
+  "affirmation": "D",
+  "cle": "VRAI",
+  "correction": "n est un entier naturel non nul : n ≥ 1 est toujours vrai. L'implication « si … alors n ≥ 1 » est donc vraie quelle que soit l'hypothèse.",
+  "erreurs": {
+   "B": "Une implication dont la conclusion est toujours vraie est vraie."
+  },
+  "type_erreur": "cours",
+  "reprendre": "Logique : valeur de vérité d'une implication."
+ }
+]

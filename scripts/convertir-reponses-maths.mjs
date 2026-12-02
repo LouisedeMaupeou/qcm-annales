@@ -162,6 +162,13 @@ const REPONSES_ETABLIES = {
 function affirmation({ prefixe, exercice, lettre, rang, reponse, chapitre, notion, poids = "", commentaire }) {
   const bloc = `${prefixe}-EX${String(exercice).padStart(2, "0")}`;
   const vrai = /^V/i.test(reponse);
+  // Correction rédigée (scripts/corrections) : raisonnement, erreur de qui
+  // répond l'inverse (A = « Vrai », B = « Faux »), notion à reprendre.
+  const ecrite = CORRECTIONS_REDIGEES[`${bloc}${lettre.toLowerCase()}`];
+  if (ecrite && ecrite.cle !== (vrai ? "VRAI" : "FAUX")) {
+    console.error(`${bloc}${lettre.toLowerCase()} : la correction rédigée suppose ${ecrite.cle}.`);
+    process.exit(1);
+  }
   ligne({
     id_question: `${bloc}${lettre.toLowerCase()}`,
     epreuve_id: prefixe,
@@ -175,7 +182,14 @@ function affirmation({ prefixe, exercice, lettre, rang, reponse, chapitre, notio
     cle: vrai ? "VRAI" : "FAUX",
     points: poids,
     ...pedagogie(chapitre, notion),
-    retroaction: `L'affirmation ${lettre} est ${vrai ? "vraie" : "fausse"}.`,
+    retroaction: ecrite ? txt(ecrite.correction) : `L'affirmation ${lettre} est ${vrai ? "vraie" : "fausse"}.`,
+    ...(ecrite
+      ? {
+          travail_a_realiser: txt(ecrite.reprendre),
+          retroaction_a: txt(ecrite.erreurs?.A),
+          retroaction_b: txt(ecrite.erreurs?.B),
+        }
+      : {}),
     // L'exercice entier s'affiche une fois, en tête de sa première affirmation.
     fichier_image: rang === 1 ? `${bloc}.png` : "",
     ...(commentaire ? { commentaire } : {}),
