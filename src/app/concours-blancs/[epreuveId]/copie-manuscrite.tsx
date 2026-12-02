@@ -127,7 +127,7 @@ export function CopieManuscrite({
               href={documentReponseUrl}
               className="rounded-full border-2 border-primaire px-4 py-2 text-sm font-bold text-primaire"
             >
-              Télécharger le document-réponse
+              Grille vierge à imprimer
             </a>
           )}
           <label
@@ -149,10 +149,10 @@ export function CopieManuscrite({
       </div>
 
       <p className="mt-3 text-[0.85rem]">
-        Compose sur le document-réponse (ou sur papier libre en reprenant les
+        Compose sur la grille vierge (ou sur papier libre en reprenant les
         numéros I-1, I-2…), puis photographie chaque page, bien à plat et
-        lisible, <strong>avant de remettre ta copie</strong>. Tu peux aussi taper
-        une réponse dans les cadres ci-dessous : les deux sont lus.
+        lisible, <strong>avant de remettre ta copie</strong>. Les réponses tapées
+        dans les cadres sont lues aussi.
       </p>
 
       {message && (

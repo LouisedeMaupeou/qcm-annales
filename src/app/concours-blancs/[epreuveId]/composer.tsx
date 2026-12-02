@@ -158,7 +158,12 @@ export function Composer({
   const auDela = Boolean(reprise) && restant > (reprise?.dureeMinutes ?? 0) * 60000;
   const heures = Math.floor(restant / 3600000);
 
-  const repondues = questions.filter((q) => estTraitee(reponses[q.id])).length;
+  // Une question rédigée sur papier est traitée dès qu'une photo est déposée :
+  // la plateforme ne lit pas encore les photos, elle ne doit pas annoncer
+  // « sans réponse » ce qui est sur la copie (retour de test).
+  const repondues = questions.filter(
+    (q) => estTraitee(reponses[q.id]) || (q.type === "redaction" && Boolean(copieManuscrite) && nbPhotos > 0),
+  ).length;
   // Les réponses données, abstentions exclues : c'est ce que compte la limite.
   const donnees = questions.filter((q) => {
     const r = reponses[q.id];
@@ -251,13 +256,24 @@ export function Composer({
       </header>
 
       <main className="flex-1 py-6">
+        {/* Copie sur papier (GEIPI) : en haut, seulement la consigne et la
+            grille à imprimer ; le dépôt des photos est en bas, juste avant
+            la remise, là où l'élève en a besoin (retour de test). */}
         {!reprise && copieManuscrite && (
-          <CopieManuscrite
-            epreuveId={epreuveId}
-            documentReponseUrl={copieManuscrite.documentReponseUrl}
-            photosInitiales={copieManuscrite.photos}
-            onPhotos={setNbPhotos}
-          />
+          <p className="mb-4 flex flex-wrap items-center gap-3 rounded-carte border-2 border-primaire/30 p-3 text-sm">
+            <span>
+              <strong className="text-encre">Copie sur papier.</strong>{" "}
+              {"Rédige les exercices sur la grille ou sur papier libre ; tu déposeras les photos de tes pages en bas de l'épreuve, avant de remettre ta copie."}
+            </span>
+            {copieManuscrite.documentReponseUrl && (
+              <a
+                href={copieManuscrite.documentReponseUrl}
+                className="rounded-full border-2 border-primaire px-4 py-1.5 font-bold text-primaire no-underline"
+              >
+                Grille vierge à imprimer
+              </a>
+            )}
+          </p>
         )}
         {/* GEIPI : un seul temps pour deux épreuves. L'élève doit le savoir
             avant d'en consommer la moitié sur la première. */}
@@ -361,6 +377,16 @@ export function Composer({
             ))}
           </ol>
         </div>
+        {!reprise && copieManuscrite && (
+          <div className="mt-8">
+            <CopieManuscrite
+              epreuveId={epreuveId}
+              documentReponseUrl={null}
+              photosInitiales={copieManuscrite.photos}
+              onPhotos={setNbPhotos}
+            />
+          </div>
+        )}
       </main>
 
       {/* Navigation */}
