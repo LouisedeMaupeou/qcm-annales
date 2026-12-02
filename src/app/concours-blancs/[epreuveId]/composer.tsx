@@ -370,7 +370,16 @@ export function Composer({
                   numero={premiere + rang}
                   // Une question qui porte déjà son numéro (« I-1 — … », GEIPI)
                   // n'a pas besoin d'une lettre devant : « A. I-1 » embrouillait.
-                  lettre={groupe.length > 1 && !/^\s*(Exercice\s+)?[IVX]+-\d/.test(q.enonce) ? "ABCDEFGH"[rang] : null}
+                  // Une question numérotée dans le sujet (Avenir : 1, 2, 3…)
+                  // affiche son numéro ; une affirmation d'exercice (Puissance
+                  // Alpha, GEIPI QCM) sa lettre, comme sur le sujet.
+                  lettre={
+                    groupe.length === 1 || /^\s*(Exercice\s+)?[IVX]+-\d/.test(q.enonce)
+                      ? null
+                      : Number.isInteger(q.ordre)
+                        ? String(premiere + rang)
+                        : "ABCDEFGH"[rang]
+                  }
                   reponse={reponses[q.id] ?? {}}
                   modifier={(valeur) => modifier(q.id, valeur)}
                   sansFigure={coteACote}

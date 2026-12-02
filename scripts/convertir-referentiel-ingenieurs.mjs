@@ -176,7 +176,17 @@ const EXCLUES = {
  */
 const TEXTES_CORRIGES = {
   "AVE-PC-01": { D: "aucune proposition n’est correcte" },
-  "AVE-PC-02": { D: "est un photon et la désintégration est de type γ" },
+  // La particule s'appelle X dans le sujet : sans elle, l'énoncé et les
+  // propositions ne disaient plus de quoi on parle (retour de test, 02/12).
+  "AVE-PC-02": {
+    enonce: "La particule X émise et le type de désintégration associé sont :",
+    A: "X est un électron et la désintégration est de type β⁻",
+    B: "X est un positon et la désintégration est de type β⁺",
+    C: "X est un noyau d’hélium et la désintégration est de type α",
+    D: "X est un photon et la désintégration est de type γ",
+  },
+  // « met » était à la fois dans l'énoncé et dans les propositions.
+  "ADV-ENG-33": { enonce: "Do you know my brother John? No, ____________ him before." },
   "AVE-PC-06": { B: "500 jours" },
   "AVE-PC-07": { D: "la désintégration cesse après deux demi-vies" },
   "AVE-PC-12": {
