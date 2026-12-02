@@ -14,6 +14,7 @@ import {
   diagnosticParMatiere,
   LIBELLE_AVIS,
   LIBELLE_NIVEAU,
+  erreursDuPoint,
   minusculeInitiale,
   pointsPerdus,
   premieresActions,
@@ -325,6 +326,116 @@ function Rubrique({ libelle, couleur, texte }: { libelle: string; couleur: strin
   );
 }
 
+type PointPlanPdf = BilanAssemble["plan"][number]["points"][number];
+
+/**
+ * Partie 3, l'analyse des fautes, condensée pour le PDF (retour de la
+ * responsable, 02/12/2026 : « peut être un peu développée dans le PDF ») :
+ * par matière, les trois chapitres où les fautes pèsent le plus, chacun avec
+ * ses chiffres, ses notions, deux erreurs tirées des copies et ce qu'il faut
+ * reprendre. Le détail question par question et le type de faute restent en
+ * ligne, comme dans BilanV10 — mêmes données, même ordre.
+ */
+function AnalysePdf({ plan }: { plan: BilanAssemble["plan"] }) {
+  return (
+    <View break>
+      <Text style={s.titreSection}>3 · Analyse des fautes</Text>
+      <Text style={s.intro}>
+        Pour chaque matière, les trois chapitres où les fautes pèsent le plus (nombre de fautes × importance
+        au programme), toutes épreuves confondues.
+      </Text>
+      {plan.map((e) => (
+        <View key={e.epreuve} style={{ marginBottom: 6 }}>
+          <View wrap={false}>
+            <Text
+              style={{
+                backgroundColor: C.encre,
+                color: "#FFFFFF",
+                fontSize: 9.5,
+                fontWeight: 700,
+                paddingHorizontal: 8,
+                paddingVertical: 4,
+                borderRadius: 3,
+                marginBottom: 5,
+              }}
+            >
+              {pourPdf(e.epreuve)}
+            </Text>
+            {e.commentaire && <Text style={{ fontSize: 8.5, marginBottom: 4 }}>{pourPdf(e.commentaire)}</Text>}
+            {e.points[0] && <PointPdf point={e.points[0]} rang={1} />}
+          </View>
+          {e.points.slice(1).map((p, i) => (
+            <PointPdf key={`${p.domaine}-${p.libelle}`} point={p} rang={i + 2} />
+          ))}
+          {e.autresPoints.length > 0 && (
+            <Text style={[s.petit, { marginTop: 1 }]}>
+              {pourPdf(
+                `Autres chapitres à revoir : ${e.autresPoints.map((p) => `${minusculeInitiale(p.libelle)} (${p.fautes})`).join(", ")}.`,
+              )}
+            </Text>
+          )}
+        </View>
+      ))}
+      <View style={[s.encadre, { marginTop: 6 }]} wrap={false}>
+        <Text style={s.encadreTitre}>Toutes tes fautes, en ligne</Text>
+        <Text style={{ fontSize: 9 }}>
+          Dans ton espace Admissible, rubrique « Concours blancs » : chaque faute, question par question,
+          avec l’erreur, ce qu’il faut reprendre et la méthode. Chaque épreuve s’y relit corrigée et se refait
+          autant de fois que tu veux.
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function PointPdf({ point: p, rang }: { point: PointPlanPdf; rang: number }) {
+  const erreurs = erreursDuPoint(p, 2);
+  const gravite = p.precision?.split(" · ")[0];
+  const aReprendre = p.aReprendre ?? p.toutes.find((f) => f.amelioration)?.amelioration ?? null;
+  const chiffres =
+    p.posees !== undefined && p.posees > 0
+      ? `${p.fautes} faute${p.fautes > 1 ? "s" : ""} sur ${p.posees} question${p.posees > 1 ? "s" : ""} (${Math.round(((p.posees - p.fautes) / p.posees) * 100)} % de réussite)`
+      : `${p.fautes} faute${p.fautes > 1 ? "s" : ""}`;
+  return (
+    <View
+      wrap={false}
+      style={{ borderLeftWidth: 2, borderLeftColor: C.primaireFonce, paddingLeft: 7, marginBottom: 6, marginLeft: 2 }}
+    >
+      <Text style={{ fontSize: 9, color: C.encre }}>
+        <Text style={{ fontWeight: 700 }}>{pourPdf(`${rang}. ${p.libelle}`)}</Text>
+        <Text style={{ color: C.pale, fontSize: 8 }}>
+          {pourPdf(` — ${chiffres}${gravite ? ` · ${minusculeInitiale(gravite)}` : ""}`)}
+        </Text>
+      </Text>
+      {p.notions && p.notions.some((n) => n !== p.libelle) && (
+        <Text style={{ fontSize: 8, marginTop: 1.5 }}>
+          <Text style={{ fontWeight: 700 }}>Notions : </Text>
+          {pourPdf(p.notions.join(", "))}
+        </Text>
+      )}
+      {p.commentaire && <Text style={{ fontSize: 8, marginTop: 1.5 }}>{pourPdf(p.commentaire)}</Text>}
+      {erreurs.length > 0 && (
+        <View style={{ marginTop: 2 }}>
+          <Text style={{ fontSize: 8, fontWeight: 700 }}>Tes erreurs :</Text>
+          {erreurs.map((f) => (
+            <Text key={`${f.source ?? ""}#${f.numero}`} style={{ fontSize: 8, marginTop: 1 }}>
+              <Text style={{ color: C.negatif }}>• </Text>
+              <Text style={{ color: C.pale }}>{pourPdf(f.source ?? `Question ${f.numero}`)}</Text>
+              {pourPdf(` — ${f.erreur}`)}
+            </Text>
+          ))}
+        </View>
+      )}
+      {aReprendre && (
+        <Text style={{ fontSize: 8, marginTop: 2, color: C.primaireFonce }}>
+          <Text style={{ fontWeight: 700 }}>→ À reprendre : </Text>
+          {pourPdf(aReprendre)}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
   const titre = `${bilan.eleve.prenom} ${bilan.eleve.nom}`;
   return (
@@ -340,9 +451,9 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
         </View>
 
         <View style={s.corps}>
-          {/* Trois parties (02/12/2026). Ce PDF est le document de la famille :
-              diagnostic et résultats. L'analyse des fautes est en ligne, pour
-              l'élève. Même contenu que BilanV10 pour les parties 1 et 2. */}
+          {/* Trois parties (02/12/2026), comme BilanV10 : diagnostic, résultats,
+              puis l'analyse des fautes condensée (AnalysePdf). Le détail
+              question par question reste en ligne. */}
           <Text style={s.titreSection}>1 · Diagnostic</Text>
           <View style={s.encadre} wrap={false}>
             {bilan.avis && (
@@ -516,14 +627,7 @@ function DocumentBilan({ bilan }: { bilan: BilanAssemble }) {
               </View>
             </View>
           )}
-          <View style={[s.encadre, { marginTop: 10 }]} wrap={false}>
-            <Text style={s.encadreTitre}>3 · L’analyse de tes fautes, en ligne</Text>
-            <Text style={{ fontSize: 9 }}>
-              Dans ton espace Admissible, rubrique « Concours blancs » : matière par matière, les chapitres
-              où tes fautes pèsent le plus, les erreurs tirées de tes copies et ce qu’il faut reprendre. Chaque
-              épreuve s’y relit corrigée et se refait autant de fois que tu veux.
-            </Text>
-          </View>
+          {bilan.plan.length > 0 && <AnalysePdf plan={bilan.plan} />}
         </View>
 
         <View style={s.piedDePage} fixed>

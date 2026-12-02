@@ -25,9 +25,9 @@ import { refaire } from "@/app/concours-blancs/reprise/actions";
  * des fautes par chapitre. Maths d'abord, puis physique, puis le reste. Même
  * structure que le PDF (`bilan-pdf.tsx`), qui doit évoluer avec lui.
  *
- * Une différence assumée avec le PDF, document de la famille : l'analyse des
- * fautes n'est qu'ici, pour l'élève, et chaque chapitre y déplie toutes ses
- * fautes, question par question.
+ * Une différence assumée avec le PDF : il condense l'analyse des fautes
+ * (deux erreurs par chapitre, sans la tendance) ; ici, chaque chapitre
+ * déplie toutes ses fautes, question par question.
  */
 
 // Rubik, la police du bilan (retours de la responsable des prépas) — mêmes
