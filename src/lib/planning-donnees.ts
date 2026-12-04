@@ -11,7 +11,15 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * Une fenêtre de plus de douze heures n'est pas un créneau : c'est l'ancienne
  * façon d'ouvrir une épreuve (plusieurs jours, voire un mois). Elle n'est pas
  * dessinée dans la semaine, mais listée à part pour être placée.
+ *
+ * Une épreuve qu'on vient d'ajouter à une session n'a encore aucune cohorte :
+ * elles s'assignent ensuite, depuis sa fiche dans la session. Pour l'équipe qui
+ * voit toutes les cohortes, elle figure quand même au planning, quel que soit
+ * le filtre, signalée comme telle : sinon elle ne pourrait pas être placée, et
+ * le menu « Placer une épreuve » resterait vide sans dire pourquoi.
  */
+
+const SANS_COHORTE = "aucune cohorte assignée";
 
 const CRENEAU_MAX_MS = 12 * 3600 * 1000;
 
@@ -22,6 +30,8 @@ export type EpreuveAPlacer = {
   dureeMinutes: number;
   cohortes: string;
   raison: "sans_fenetre" | "fenetre_longue";
+  /** Aucune cohorte assignée : aucun élève ne la verra tant que ce n'est pas fait. */
+  sansCohorte: boolean;
 };
 
 export type OralAPlacer = { id: string; libelle: string; session: string };
@@ -98,13 +108,14 @@ export async function chargerPlanningEquipe(portee: Portee, cohorteChoisie: stri
       cohortesParSession.get(sessionId)!.add(c);
     }
     const siennes = cohortes.filter((c) => retenues.has(c));
-    if (siennes.length === 0) continue;
+    const sansCohorte = cohortes.length === 0;
+    if (siennes.length === 0 && !(sansCohorte && portee.cohortes === null)) continue;
 
     const concours = (e.concours as unknown as { nom: string } | null)?.nom ?? "";
     const libelle = `${concours} ${e.matiere as string}`.trim();
     const debut = e.fenetre_debut as string | null;
     const fin = e.fenetre_fin as string | null;
-    const nomsCohortes = siennes.map((c) => nomCohorte.get(c) ?? "—").join(", ");
+    const nomsCohortes = sansCohorte ? SANS_COHORTE : siennes.map((c) => nomCohorte.get(c) ?? "—").join(", ");
 
     if (!debut || !fin || new Date(fin).getTime() - new Date(debut).getTime() > CRENEAU_MAX_MS) {
       aPlacer.push({
@@ -114,6 +125,7 @@ export async function chargerPlanningEquipe(portee: Portee, cohorteChoisie: stri
         dureeMinutes: e.duree_minutes as number,
         cohortes: nomsCohortes,
         raison: debut && fin ? "fenetre_longue" : "sans_fenetre",
+        sansCohorte,
       });
       continue;
     }

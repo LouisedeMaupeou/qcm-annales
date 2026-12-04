@@ -159,11 +159,17 @@ export default async function PlanningEquipe({
                     <li key={e.id}>
                       <span className="font-bold">{e.libelle}</span>
                       <span className="block text-[0.78rem] opacity-70">
-                        {`${e.cohortes} · ${e.raison === "sans_fenetre" ? "aucune fenêtre" : "fenêtre de plusieurs jours"}`}
+                        {`${e.session} · ${e.cohortes} · ${e.raison === "sans_fenetre" ? "aucune fenêtre" : "fenêtre de plusieurs jours"}`}
                       </span>
                     </li>
                   ))}
                 </ul>
+                {donnees.aPlacer.some((e) => e.sansCohorte) && (
+                  <p className="text-[0.78rem] text-negatif">
+                    Une épreuve sans cohorte n&apos;est proposée à aucun élève : assigne-lui ses cohortes depuis sa fiche, dans
+                    la session.
+                  </p>
+                )}
               </div>
             )}
 
@@ -175,7 +181,7 @@ export default async function PlanningEquipe({
                   <option value="" disabled>
                     Choisir l&apos;épreuve…
                   </option>
-                  {[...donnees.aPlacer.map((e) => ({ id: e.id, libelle: `${e.libelle} — ${e.cohortes} (hors créneau)` })),
+                  {[...donnees.aPlacer.map((e) => ({ id: e.id, libelle: `${e.libelle} — ${e.session} · ${e.cohortes} (hors créneau)` })),
                     ...donnees.creneaux.filter((c) => c.famille !== "oral").map((c) => ({ id: c.id, libelle: `${c.titre} — ${c.detail?.split(" · ")[0] ?? ""}` }))].map((e) => (
                     <option key={e.id} value={e.id}>
                       {e.libelle}
@@ -186,6 +192,12 @@ export default async function PlanningEquipe({
                   <input type="date" name="jour" defaultValue={lundi} className={champ} />
                   <input type="time" name="heure" defaultValue="13:30" step={300} className={champ} />
                 </div>
+                {donnees.aPlacer.length + donnees.creneaux.filter((c) => c.famille !== "oral").length === 0 && (
+                  <p className="text-[0.78rem] text-negatif">
+                    Aucune épreuve dans les sessions ouvertes pour cette sélection : ajoute d&apos;abord les épreuves à la
+                    session (onglet Sessions).
+                  </p>
+                )}
                 <p className="text-[0.78rem] opacity-70">La fermeture est calculée avec la durée de l&apos;épreuve.</p>
                 <button type="submit" className="rounded-full bg-primaire px-4 py-1.5 font-bold text-white">
                   Placer
