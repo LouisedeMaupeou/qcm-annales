@@ -46,7 +46,9 @@ export async function chargerAFaire(): Promise<{ actions: ActionAFaire[]; sessio
       admin.from("users").select("id, cohorte_id").eq("role", "eleve").not("cohorte_id", "is", null),
       admin.from("passages").select("epreuve_cb_id, user_id, statut"),
       admin.from("bilans").select("session_cb_id, statut"),
-      admin.from("passage_reponses").select("passage_id").eq("statut", "a_corriger").limit(5000),
+      // Une réponse rédigée garde le statut « a_corriger » une fois notée :
+      // seule une réponse sans points attend encore le correcteur.
+      admin.from("passage_reponses").select("passage_id").eq("statut", "a_corriger").is("points", null).limit(5000),
       admin
         .from("questions")
         .select("id", { count: "exact", head: true })
@@ -217,7 +219,9 @@ export async function chargerAFaire(): Promise<{ actions: ActionAFaire[]; sessio
 export async function compteursMenu(): Promise<{ copies: number; bilans: number }> {
   const admin = createAdminClient();
   const [{ data: aCorriger }, { count: bilans }] = await Promise.all([
-    admin.from("passage_reponses").select("passage_id").eq("statut", "a_corriger").limit(5000),
+    // Une réponse rédigée garde le statut « a_corriger » une fois notée :
+    // seule une réponse sans points attend encore le correcteur.
+    admin.from("passage_reponses").select("passage_id").eq("statut", "a_corriger").is("points", null).limit(5000),
     admin
       .from("bilans")
       .select("id, sessions_cb!inner(statut)", { count: "exact", head: true })

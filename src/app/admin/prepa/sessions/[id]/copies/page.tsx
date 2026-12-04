@@ -38,7 +38,7 @@ export default async function CopiesDeLaSession({ params }: { params: Promise<{ 
       ? admin.from("passages").select("id, epreuve_cb_id, user_id, statut, note_sur_20").in("epreuve_cb_id", ids)
       : Promise.resolve({ data: [] as Record<string, unknown>[] }),
     ids.length
-      ? admin.from("passage_reponses").select("passage_id, passages!inner(epreuve_cb_id)").eq("statut", "a_corriger").in("passages.epreuve_cb_id", ids)
+      ? admin.from("passage_reponses").select("passage_id, passages!inner(epreuve_cb_id)").eq("statut", "a_corriger").is("points", null).in("passages.epreuve_cb_id", ids)
       : Promise.resolve({ data: [] as Record<string, unknown>[] }),
   ]);
 

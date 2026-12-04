@@ -53,6 +53,11 @@ export async function chargerFileCorrection(): Promise<CopieEnCorrection[]> {
 
   if (!aCorriger || aCorriger.length === 0) return [];
 
+  // Une réponse rédigée garde le statut « a_corriger » une fois notée. La file
+  // ne garde que les copies où une réponse au moins attend encore une note ;
+  // une copie entièrement notée en sort (elle se relit dans la session).
+  const enAttente = new Set(aCorriger.filter((r) => r.points === null).map((r) => r.passage_id as string));
+
   const passageIds = [...new Set(aCorriger.map((r) => r.passage_id as string))];
   const questionIds = [...new Set(aCorriger.map((r) => r.question_id as string))];
 
@@ -84,7 +89,7 @@ export async function chargerFileCorrection(): Promise<CopieEnCorrection[]> {
   for (const r of aCorriger) {
     const passage = parPassage.get(r.passage_id as string);
     const question = parQuestion.get(r.question_id as string);
-    if (!passage || !question) continue;
+    if (!passage || !question || !enAttente.has(passage.id as string)) continue;
 
     const eleveRow = passage.users as unknown as { nom: string; prenom: string } | null;
     const epreuveRow = passage.epreuves_cb as unknown as {
