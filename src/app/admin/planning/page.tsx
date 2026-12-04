@@ -177,7 +177,7 @@ export default async function PlanningEquipe({
               <form action={placerEpreuve} className="space-y-2 rounded-carte border border-ligne p-3 text-sm">
                 <input type="hidden" name="retour" value={retour} />
                 <p className="font-bold">Placer une épreuve</p>
-                <select name="epreuveId" className={`${champ} w-full`} defaultValue="">
+                <select name="epreuveId" className={`${champ} w-full`} defaultValue="" required>
                   <option value="" disabled>
                     Choisir l&apos;épreuve…
                   </option>
@@ -209,7 +209,7 @@ export default async function PlanningEquipe({
               <form action={placerOral} className="space-y-2 rounded-carte border border-ligne p-3 text-sm">
                 <input type="hidden" name="retour" value={retour} />
                 <p className="font-bold">Placer les oraux</p>
-                <select name="oralId" className={`${champ} w-full`} defaultValue="">
+                <select name="oralId" className={`${champ} w-full`} defaultValue="" required>
                   <option value="" disabled>
                     Choisir l&apos;oral…
                   </option>
