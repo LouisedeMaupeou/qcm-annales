@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { EncadrePrepa } from "@/components/encadre-prepa";
 import { EnteteEleve } from "@/components/entete-eleve";
 import { PiedDePage } from "@/components/pied-de-page";
 import { CourbeProgression } from "@/components/courbe-progression";
@@ -132,6 +133,9 @@ export default async function TableauDeBord({
         <h1 className="mb-2 text-[clamp(1.8rem,4vw,2.4rem)] font-black">
           Salut {profil?.prenom} !
         </h1>
+
+        {/* Élève de la prépa : ses concours blancs d'abord. */}
+        <EncadrePrepa userId={user.id} />
 
         {toutes.length === 0 ? (
           <Vide />
