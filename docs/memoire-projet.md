@@ -4,7 +4,8 @@ Ce document conserve dans le dépôt ce qui ne se lit ni dans le code, ni dans l
 specs, ni dans l'historique git : **l'état réel des imports de contenu concours
 par concours, les pièges rencontrés, et les décisions prises hors specs**. Il a
 été écrit le **27/11/2026** à partir de la mémoire de travail accumulée en
-session, pour qu'elle survive au changement de compte.
+session, pour qu'elle survive au changement de compte ; **mis à jour le
+04/12/2026** (réorganisation du back-office, planning, nouveau bilan).
 
 Il ne remplace pas les sources de vérité : [`README.md`](../README.md) pour la
 technique, [les specs du socle](specifications-plateforme-qcm-annales-v1.2.md) et
@@ -69,6 +70,15 @@ les scripts. Une session Claude Code cloud peut désormais tout faire :
   aussi la vraie route `confirmer/`** (confirmation des emails) : ne supprimer
   que le sous-dossier d'aperçu (`src/app/auth/zz-…`), jamais `src/app/auth`
   entier — c'est arrivé le 27/11, rattrapé avant la mise en ligne.
+- **Le jeton Supabase expire** (« Invalid access token », constaté le
+  04/12/2026). Le renouveler dans les secrets réseau de l'environnement ; en
+  attendant, les **lectures et écritures de données** passent par un script
+  Node temporaire à la racine du dépôt (`zz-….mjs`, supprimé après usage) qui
+  crée un client `@supabase/supabase-js` avec la clé de service de
+  `.env.local` (lancé avec `set -a; . ./.env.local` et les deux variables de
+  proxy ci-dessus). **Une migration, elle, exige le jeton** (SQL brut).
+- **Captures d'écran** : `require('playwright')` ne marche qu'en CommonJS — un
+  script `.cjs` (un `.mjs` dans le dossier temporaire ne trouve pas le paquet).
 - **Déploiement** : un push sur `main` déploie en production (deux projets
   Vercel, « qcm-annales » et « admissibleparkours »). L'utilisateur valide chaque
   mise en ligne explicitement ; le travail avance sur une branche en attendant.
@@ -220,7 +230,8 @@ seule (Prépa › Fiches de chapitre). Brouillons rédigés par l'assistant, **�
 faire relire par un enseignant**. Un test vérifie que chaque chapitre a sa
 fiche.
 
-**Forme du plan de travail : décision en attente.** Maquettes comparées le
+**Forme du plan de travail** (historique — tranché le 02/12, voir plus bas
+« Bilan en trois parties »). Maquettes comparées le
 30/11 sur les copies de Beatriz : (A + C) marche à suivre calculée et
 stratégie de réponse — jugée « trop style IA, vague » ; (B) fiche par
 chapitre — retenue sur le fond ; puis trois formes : 1. tableau « Tes
@@ -243,6 +254,115 @@ son adresse parent.
 
 **Copie corrigée et reprises** : pour les ingénieurs comme pour les commerces,
 elles n'apparaissent qu'**une fois le bilan de la session envoyé** à l'élève.
+
+### Back-office réorganisé, planning et bilan en trois parties (01–04/12/2026)
+
+**Back-office en trois espaces** (`src/app/admin/navigation.tsx`) : Prépa
+(sessions, correction, bilans, comptes rendus, planning), Contenu (sujets,
+relecture, imports), Équipe (comptes). L'accueil `/admin` est un tableau
+« À faire » (`src/lib/a-faire.ts`) ; deux pastilles au menu : copies à corriger
+(Correction) et bilans à relire ou à envoyer (Sessions). **Une réponse
+rédigée garde le statut `a_corriger` une fois notée** : « à corriger » se
+compte sur `points is null` (corrigé le 04/12, les copies GEIPI notées
+restaient comptées pour toujours).
+
+**Sujets** (`/admin/sujets`, `src/lib/sujets-cb.ts`) : toutes les questions des
+concours blancs, par session et épreuve, en vue élève ou corrigé ; fiche
+modifiable (énoncé, chapitre, correction, méthode, « Ton erreur » et **type
+d'erreur** par mauvaise proposition), historique dans `question_modifications`,
+recorrection automatique des copies remises si la bonne réponse change.
+
+**Comptes et rôles** (`src/lib/equipe.ts`, table `equipe_affectations`) : deux
+rôles ajoutés, `coordinateur` (pilote ses cohortes, n'invite personne) et
+`jury_oral` (note les oraux de ses cohortes). Un professeur est rattaché à une
+matière dans une cohorte ; chaque garde du back-office applique la portée.
+Pour tester un compte prof avec sa propre boîte : alias Gmail
+`prenom+prof@gmail.com`.
+
+**Comptes rendus de la semaine** (`/admin/comptes-rendus`, tables
+`comptes_rendus` et `compte_rendu_eleves`) : chaque professeur remplit sa
+semaine (séances, chapitres, travail donné, une fiche par élève). Les fiches
+cochées « Au bilan » d'un compte rendu publié remontent dans « Le suivi en
+classe » du bilan. Tous les comptes rendus de test ont été supprimés le 04/12 :
+la table est vide.
+
+**Planning** (`/admin/planning`, `/concours-blancs/planning`,
+`src/lib/planning.ts`) : vue semaine « comme Moodle » et vue mois. Placer une
+épreuve **réécrit sa fenêtre** (`fenetre_debut`/`fenetre_fin`) : c'est le même
+réglage que la carte d'épreuve. Colonnes `sessions_cb.prepa_debut/prepa_fin`
+(semaine de prépa surlignée) et `epreuves_orales.creneau_debut/creneau_fin`.
+**Décisions de la responsable** : les concours blancs n'ont lieu que pendant la
+semaine de prépa ; Noël 2026 = lundi 28/12 au samedi 02/01 (1er janvier férié) ;
+ingénieurs jeudi 31 à partir de 13 h 30 puis samedi 2 toute la journée ;
+commerce jeudi après-midi seulement, oraux blancs le samedi. Les testeurs ont
+une dérogation « fenêtre propre » ouverte jusqu'au 30/12 23 h 59 (une
+dérogation sans fenêtre propre décale `fenetre_fin` du tiers-temps).
+
+**Bilan en trois parties, aligné sur la « maquette v3 »** (validée le
+02/12/2026 ; `BilanV10` à l'écran, `bilan-pdf.tsx` en pièce jointe, toujours
+ensemble) :
+1. *Diagnostic* : avis et justification en trois ou quatre phrases
+   (`syntheseDuBilan` : étendue des notes, meilleur taux, chapitres en cause,
+   renvoi en ligne — un texte saisi par la responsable le remplace), une carte
+   par matière (solide ≥ 60 % de bonnes réponses, fragile ≥ 35 %, deux
+   chapitres « à reprendre d'abord »), « Ce qui t'a coûté des points » (fausses
+   réponses qui effacent les bonnes), « Ce qu'il faut faire d'abord », mot des
+   professeurs.
+2. *Résultats* : tableau réduit aux chiffres (note, moyenne, place, questions,
+   réussies, ratées, sans réponse), puis oraux (seulement si l'un est noté) et
+   suivi en classe.
+3. *Analyse des fautes* par chapitre du programme : « X fautes sur N questions
+   (r % de réussite) · gravité », notions, « Tes erreurs » (une par concours
+   d'abord), un « → À reprendre », et le **type de faute seulement s'il
+   domine** (≥ 6 fautes typées, > 60 % du même type). À l'écran, tout le
+   détail se déplie ; le PDF en donne une version condensée (deux erreurs par
+   chapitre).
+
+Ordre des matières partout : maths, physique, français, puis le reste
+(`rangMatiere`). **Refusés par la responsable** : le temps passé (« pas
+pertinent » : un élève peut aller vite exprès), et un classement cours /
+méthode faute par faute (« un peu aléatoire » sur un QCM). La colonne
+`reponses_possibles.type_erreur` (`cours`, `methode`, `calcul`, `lecture`)
+sert à la seule tendance ; 185 valeurs remplies (maths Puissance Alpha et une
+partie d'Avenir). La branche `bilan-fiches` (fiches de chapitre dans le bilan)
+n'a pas été retenue.
+
+**Côté élève** : encadré « Prépa Parkours · cohorte » en tête de « Ma
+progression » (`src/components/encadre-prepa.tsx`, `rappel-concours-blancs.ts`)
+— semaine de prépa, épreuves passées sur le total, épreuves ouvertes et leur
+date limite, bouton vers « Mes concours blancs » ; il disparaît quand tout est
+passé. Fond uni (sans la photo du site) pendant une épreuve. Bouton « Se
+connecter » à côté de « Je me lance ! » sur l'accueil.
+
+**Écran d'épreuve GEIPI** : photos de la copie en bas de page, une question
+rédigée compte comme traitée dès qu'une photo existe (plus de « 24 questions
+sans réponse »), lien « Grille vierge à imprimer » (le document-réponse est une
+grille vide, sans corrigé). Numérotation : pas de lettre devant une question
+déjà numérotée (« I-1 — »).
+
+**Contenu ajouté** : une méthode par question en physique Avenir (40), GEIPI
+(24) et Puissance Alpha (28) (`scripts/methodes/*.json`,
+`scripts/corrections/AV-PHY-NOEL26.json`) ; une correction et un type d'erreur
+par affirmation en maths Puissance Alpha (`PA-MAT-NOEL26.json`, A = Vrai,
+B = Faux, clés vérifiées). Restent à écrire : erreurs des maths Advance,
+erreurs génériques de physique et d'anglais Puissance Alpha à réécrire, textes
+« à reprendre » de l'anglais, type d'erreur du reste d'Avenir.
+
+**Données de test en production (04/12/2026)** :
+- Copies GEIPI de Paul notées à la main d'après ses photos (physique 1,25/20,
+  maths 0,76/20) ; son bilan ingé de Noël est envoyé.
+- Beatriz est passée dans la cohorte « TEST - NOEL INGE » de
+  la session « Test 2 : concours blancs Prépa ingénieurs - Noël 2026 »
+  (épreuves ouvertes jusqu'aux 10–11/12, pas de semaine de prépa fixée).
+- Raph n'a composé aucune épreuve ingé : sa ligne de bilan, créée par erreur,
+  a été supprimée. Le bouton « Générer les bilans » crée un bilan pour chaque
+  élève de la cohorte, même sans copie (proposé : l'ignorer dans les
+  pastilles ; non fait).
+- La session « Toussaint test commerce/ingé » est gardée à la demande de la
+  responsable (« pas tout de suite »).
+- **Import d'élèves** : le fichier des testeurs Parkours avait ses en-têtes
+  « Nom » et « prenom » inversés, et deux noms aux accents abîmés ; corrigé en
+  base (7 comptes). Vérifier les en-têtes avant tout import.
 
 ---
 
@@ -487,6 +607,11 @@ Note technique : la table `epreuves` utilise **`ordre_affichage`**, pas `ordre`.
   l'extension `.ts` casse `tsc`, sans extension il casse `node --test`. Mettre
   la logique pure partagée dans le même module (ex. `PROGRAMME` dans
   `bilan-cb.ts`), ou ne s'importer qu'en `import type`.
+- **`passage_reponses.statut = 'a_corriger'` ne veut pas dire « en attente »** :
+  la réponse garde ce statut une fois notée. « En attente » = `points is null`.
+- **PostgREST, deux clés étrangères vers `users`** (ex. `comptes_rendus`) :
+  l'embed `users(…)` est ambigu (PGRST201) ; nommer la clé,
+  `users!comptes_rendus_auteur_id_fkey(prenom, nom)`.
 - **Fichiers volumineux venant du navigateur** (photos) : jamais par une Server
   Action (4,5 Mo maximum sur Vercel) — URL de dépôt signée à usage unique,
   vérifiée côté serveur avant et après.
@@ -507,13 +632,15 @@ Note technique : la table `epreuves` utilise **`ordre_affichage`**, pas `ordre`.
   l'échéance et ne revient jamais laisse une copie « en cours », que le bilan
   compte absente alors qu'elle porte des réponses. À ramasser à la génération
   des bilans (proposé, non fait).
-- **Forme du plan de travail** : décision en attente de tests sur de vraies
-  copies (préférence provisoire : bilan famille + carnet élève en ligne). Fiches
-  de chapitre à faire relire par un enseignant. Voir § 2.
-- **Colonne « À reprendre » du tableau du bilan** : libellés propres à chaque
-  concours ; passer aux chapitres du programme si la responsable le souhaite.
-- **Bilan de Beatriz (Noël)** : son « En quelques mots » enregistré suit
-  l'ancienne logique ; le vider pour qu'il se régénère.
+- **Fiches de chapitre** (`fiches-chapitre.ts`) : à faire relire par un
+  enseignant ; non branchées dans le bilan.
+- **GEIPI tout en QCM ?** Demande d'une testeuse (supprimer la copie
+  manuscrite) : décision de la responsable en attente.
+- **Maths Puissance Alpha, question 12** (maths expertes) : laissée telle
+  quelle, elle fait partie des exercices au choix ; mention éventuelle à
+  décider.
+- **Autodiagnostic des fautes par l'élève** dans la copie corrigée : proposé,
+  non retenu à ce jour.
 - **Vérifier en relecture** toutes les réponses déterminées automatiquement, en
   priorité celles d'« Enjeux contemporains » de SÉSAME.
 - La liste complète de ce qui reste avant une vraie mise en production est dans
