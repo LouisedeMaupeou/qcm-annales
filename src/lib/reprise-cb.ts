@@ -16,6 +16,7 @@ import {
   type QuestionPassage,
   type ReponseEleveCb,
 } from "@/lib/passage-cb";
+import { matiereAffichee } from "@/lib/epreuves-cb";
 
 /**
  * Après le bilan : relire sa copie corrigée, et refaire l'épreuve.
@@ -95,7 +96,7 @@ async function ouverteApresBilan(
   return {
     epreuve: {
       id: epreuve.id as string,
-      matiere: epreuve.matiere as string,
+      matiere: matiereAffichee(epreuve.matiere as string),
       concours: (epreuve.concours as unknown as { nom: string } | null)?.nom ?? "—",
       dureeMinutes: epreuve.duree_minutes as number,
       reponsesMaximum: lireMaximum(epreuve.regles as Record<string, unknown> | null),
@@ -318,7 +319,7 @@ export async function chargerCopieCorrigee(
   return {
     epreuveCbId,
     concours: acces.epreuve.concours,
-    matiere: acces.epreuve.matiere,
+    matiere: matiereAffichee(acces.epreuve.matiere),
     noteSur20: passage.note_sur_20 === null ? null : Number(passage.note_sur_20),
     nbBonnes: passage.nb_bonnes as number,
     nbFausses: passage.nb_fausses as number,
@@ -455,7 +456,7 @@ export async function chargerReprise(
       repriseId,
       epreuveCbId: epreuve.id,
       concours: epreuve.concours,
-      matiere: epreuve.matiere,
+      matiere: matiereAffichee(epreuve.matiere),
       dureeMinutes: epreuve.dureeMinutes,
       reponsesMaximum: epreuve.reponsesMaximum,
       exercicesMaximum: epreuve.exercicesMaximum,
@@ -485,7 +486,7 @@ export async function chargerReprise(
     remiseLe: reprise.remis_at,
     epreuveCbId: epreuve.id,
     concours: epreuve.concours,
-    matiere: epreuve.matiere,
+    matiere: matiereAffichee(epreuve.matiere),
     noteSur20: reprise.note_sur_20 === null ? null : Number(reprise.note_sur_20),
     nbBonnes: reprise.nb_bonnes ?? 0,
     nbFausses: reprise.nb_fausses ?? 0,

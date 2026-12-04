@@ -2,6 +2,7 @@ import Link from "next/link";
 import { exigerSujets } from "@/lib/admin";
 import { matiereAutorisee } from "@/lib/equipe";
 import { listerSujets, type EpreuveDuSujet } from "@/lib/sujets-cb";
+import { matiereAffichee } from "@/lib/epreuves-cb";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,7 @@ function ListeEpreuves({ epreuves }: { epreuves: EpreuveDuSujet[] }) {
                 {e.libelle}
               </Link>
               <p className="text-[0.8rem] opacity-70">
-                <span className="capitalize">{e.matiere}</span>
+                <span className="capitalize">{matiereAffichee(e.matiere)}</span>
                 {` · ${e.nbQuestions} question${e.nbQuestions > 1 ? "s" : ""}`}
                 {e.aVerifier > 0 && (
                   <span className="font-bold text-negatif">{` · ${e.aVerifier} à vérifier`}</span>

@@ -8,6 +8,7 @@ import {
   retirerEpreuve,
   type EtatEpreuve,
 } from "../actions";
+import { matiereAffichee } from "@/lib/epreuves-cb";
 
 type Epreuve = {
   id: string;
@@ -78,7 +79,7 @@ export function CarteEpreuve({
           manque est en rouge. On déplie pour modifier (étape 4). */}
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-1.5 p-4 [&::-webkit-details-marker]:hidden">
         <span className="min-w-[14rem] flex-1">
-          <span className="block font-extrabold text-encre">{`${epreuve.concours} — ${epreuve.matiere}`}</span>
+          <span className="block font-extrabold text-encre">{`${epreuve.concours} — ${matiereAffichee(epreuve.matiere)}`}</span>
           <span className="block text-[0.8rem] opacity-70">{`${epreuve.nbQuestions} questions · ${epreuve.dureeMinutes} min`}</span>
         </span>
         <span

@@ -5,6 +5,7 @@ import { libellePiece, rassemblerDossier } from "@/lib/dossier-passage";
 import { libelleEpreuveImportee } from "@/lib/epreuves-cb";
 import { chargerEpreuveImportee } from "@/lib/epreuves-importees";
 import { formaterMath } from "@/lib/notation-math";
+import { matiereAffichee } from "@/lib/epreuves-cb";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +62,7 @@ export default async function EpreuveImportee({
 
       <h1 className="mb-2 text-3xl font-black">
         {libelleEpreuveImportee(entete.epreuveIdExterne) ??
-          `${entete.concours} — ${entete.matiere}`}
+          `${entete.concours} — ${matiereAffichee(entete.matiere)}`}
       </h1>
       <p className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm">
         <code className="rounded-full bg-fond-doux px-2.5 py-0.5 font-bold">

@@ -61,6 +61,17 @@ const MATIERES_PAR_CONCOURS: Record<string, Record<string, string>> = {
   },
 };
 
+/**
+ * Le nom d'une matière tel qu'on l'affiche : sans « (générale) ». La mention
+ * vient du référentiel public de Puissance Alpha et doit rester en base (elle
+ * rattache l'épreuve à son concours), mais ne dit rien à un élève ni à une
+ * famille (demande de la responsable des prépas, 04/12/2026). Les autres
+ * précisions — « (spécialité) », « (expertes) » — restent.
+ */
+export function matiereAffichee(matiere: string): string {
+  return matiere.replace(/\s*\(générale\)/gi, "").trim();
+}
+
 export type EpreuveDecodee = {
   concours: string;
   matiere: string;

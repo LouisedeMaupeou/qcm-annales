@@ -147,3 +147,11 @@ test("barème Puissance Alpha anglais : ni bonification ni exercices au choix", 
   assert.deepEqual(b?.regles, {});
 });
 
+
+test("matière affichée : sans « (générale) », les autres précisions restent", async () => {
+  const { matiereAffichee } = await import("./epreuves-cb.ts");
+  assert.equal(matiereAffichee("Mathématiques (générale)"), "Mathématiques");
+  assert.equal(matiereAffichee("Physique-Chimie (générale)"), "Physique-Chimie");
+  assert.equal(matiereAffichee("Mathématiques (spécialité)"), "Mathématiques (spécialité)");
+  assert.equal(matiereAffichee("Anglais"), "Anglais");
+});

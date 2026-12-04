@@ -2,6 +2,7 @@ import Link from "next/link";
 import { exigerContenu } from "@/lib/admin";
 import { libelleEpreuveImportee } from "@/lib/epreuves-cb";
 import { listerEpreuvesImportees } from "@/lib/epreuves-importees";
+import { matiereAffichee } from "@/lib/epreuves-cb";
 
 export const dynamic = "force-dynamic";
 
@@ -63,7 +64,7 @@ export default async function EpreuvesImportees() {
                   <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
                     <h2 className="text-lg font-extrabold text-encre">
                       {libelleEpreuveImportee(e.epreuveIdExterne) ??
-                        `${e.concours} — ${e.matiere}`}
+                        `${e.concours} — ${matiereAffichee(e.matiere)}`}
                     </h2>
                     <code className="rounded-full bg-fond-doux px-2.5 py-0.5 text-[0.75rem] font-bold">
                       {e.epreuveIdExterne}

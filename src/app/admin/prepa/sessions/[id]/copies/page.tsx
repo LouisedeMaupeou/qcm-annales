@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { exigerPrepa } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { matiereAffichee } from "@/lib/epreuves-cb";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export default async function CopiesDeLaSession({ params }: { params: Promise<{ 
     .order("epreuve_id_externe");
   const epreuves = (epreuvesBrutes ?? []).map((e) => ({
     id: e.id as string,
-    libelle: `${(e.concours as unknown as { nom: string } | null)?.nom ?? ""} ${e.matiere as string}`.trim(),
+    libelle: `${(e.concours as unknown as { nom: string } | null)?.nom ?? ""} ${matiereAffichee(e.matiere as string)}`.trim(),
     publiee: e.statut === "publiee",
     cohortes: ((e.epreuve_cb_cohortes ?? []) as { cohorte_id: string }[]).map((c) => c.cohorte_id),
   }));

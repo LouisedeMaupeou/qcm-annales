@@ -4,6 +4,7 @@ import { exigerSujets } from "@/lib/admin";
 import { libelleEpreuveImportee } from "@/lib/epreuves-cb";
 import { chargerQuestionSujet, questionAutorisee } from "@/lib/sujets-cb";
 import { FormulaireSujet } from "./formulaire";
+import { matiereAffichee } from "@/lib/epreuves-cb";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,7 @@ export default async function QuestionDuSujet({ params }: { params: Promise<{ id
               ? "Vrai / faux"
               : "Réponse rédigée"}
         {q.epreuves.length > 0
-          ? ` · utilisée dans ${q.epreuves.map((e) => `${e.session} (${e.matiere})`).join(", ")}`
+          ? ` · utilisée dans ${q.epreuves.map((e) => `${e.session} (${matiereAffichee(e.matiere)})`).join(", ")}`
           : " · utilisée dans aucune session"}
         {` · ${copies} copie${copies > 1 ? "s" : ""} remise${copies > 1 ? "s" : ""}`}
       </p>

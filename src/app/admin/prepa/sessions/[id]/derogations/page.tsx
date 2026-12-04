@@ -3,6 +3,7 @@ import { exigerSuivi } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { accorderNouvelleTentative, retirerDerogation } from "./actions";
 import { BoutonConfirme, FormulaireDerogation } from "./formulaire";
+import { matiereAffichee } from "@/lib/epreuves-cb";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export default async function Derogations({ params }: { params: Promise<{ id: st
 
   const epreuves = (epreuvesBrutes ?? []).map((e) => ({
     id: e.id as string,
-    libelle: `${(e.concours as unknown as { nom: string } | null)?.nom ?? "—"} — ${e.matiere as string}`,
+    libelle: `${(e.concours as unknown as { nom: string } | null)?.nom ?? "—"} — ${matiereAffichee(e.matiere as string)}`,
     duree: Number(e.duree_minutes),
     fenetreDebut: e.fenetre_debut as string | null,
     fenetreFin: e.fenetre_fin as string | null,

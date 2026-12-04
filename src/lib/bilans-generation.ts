@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { libelleEpreuveImportee } from "@/lib/epreuves-cb";
+import { libelleEpreuveImportee, matiereAffichee } from "@/lib/epreuves-cb";
 import { orauxDuBilan, type SectionOrauxBilan } from "@/lib/oraux-donnees";
 import { aujourdhuiParis, decalerSemaine, lundiDe, suiviPourBilan, type SuiviEnClasse } from "@/lib/compte-rendu";
 import { fichesDeLEleve } from "@/lib/comptes-rendus";
@@ -259,7 +259,7 @@ export async function assemblerBilan(
     return {
       epreuveCbId: id,
       concours: (e.concours as unknown as { nom: string } | null)?.nom ?? "—",
-      matiere: e.matiere as string,
+      matiere: matiereAffichee(e.matiere as string),
       noteSur20: note,
       points: mien?.note === null || mien === undefined ? null : Number(mien.note),
       pointsMax: null,

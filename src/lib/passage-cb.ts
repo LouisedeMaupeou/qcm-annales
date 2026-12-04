@@ -12,6 +12,7 @@ import {
   urlDocumentReponse,
   type PhotoCopie,
 } from "@/lib/copie-manuscrite";
+import { matiereAffichee } from "@/lib/epreuves-cb";
 
 /**
  * Passage d'une épreuve blanche (module concours blancs, §4.3 et §4.4).
@@ -396,14 +397,14 @@ export async function chargerPassage(
     passageId: passage.id as string,
     epreuveCbId,
     concours: epreuve.concours?.nom ?? "—",
-    matiere: epreuve.matiere,
+    matiere: matiereAffichee(epreuve.matiere),
     dureeMinutes: epreuve.duree_minutes,
     finLe,
     remis: ramassee || passage.statut !== "en_cours",
     ramassee,
     reponsesMaximum: lireMaximum(epreuve.regles),
     exercicesMaximum: lireExercicesMaximum(epreuve.regles),
-    tempsPartageAvec: groupe.filter((e) => e.id !== epreuveCbId).map((e) => e.matiere),
+    tempsPartageAvec: groupe.filter((e) => e.id !== epreuveCbId).map((e) => matiereAffichee(e.matiere)),
     copieManuscrite,
     questions,
   };

@@ -2,6 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { photosDeLaCopie, type PhotoCopie } from "@/lib/copie-manuscrite";
+import { matiereAffichee } from "@/lib/epreuves-cb";
 
 /**
  * File de correction manuelle (module concours blancs, §5.3).
@@ -100,7 +101,7 @@ export async function chargerFileCorrection(): Promise<CopieEnCorrection[]> {
 
     const eleve = eleveRow ? `${eleveRow.prenom} ${eleveRow.nom}` : "—";
     const epreuve = epreuveRow
-      ? `${epreuveRow.concours?.nom ?? ""} — ${epreuveRow.matiere}`
+      ? `${epreuveRow.concours?.nom ?? ""} — ${matiereAffichee(epreuveRow.matiere)}`
       : "—";
 
     const lien = parLien.get(`${passage.epreuve_cb_id}|${r.question_id}`);

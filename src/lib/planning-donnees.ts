@@ -3,6 +3,7 @@ import "server-only";
 import type { Portee } from "@/lib/equipe";
 import { decalerJours, familleDe, type Creneau } from "@/lib/planning";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { matiereAffichee } from "@/lib/epreuves-cb";
 
 /**
  * Données du planning de la semaine de prépa : les créneaux des épreuves
@@ -101,7 +102,7 @@ export async function chargerPlanningEquipe(portee: Portee, cohorteChoisie: stri
     if (siennes.length === 0) continue;
 
     const concours = (e.concours as unknown as { nom: string } | null)?.nom ?? "";
-    const libelle = `${concours} ${e.matiere as string}`.trim();
+    const libelle = `${concours} ${matiereAffichee(e.matiere as string)}`.trim();
     const debut = e.fenetre_debut as string | null;
     const fin = e.fenetre_fin as string | null;
     const nomsCohortes = siennes.map((c) => nomCohorte.get(c) ?? "—").join(", ");
@@ -122,7 +123,7 @@ export async function chargerPlanningEquipe(portee: Portee, cohorteChoisie: stri
     const cle = typeof code === "string" && code ? `${sessionId}|${code}|${debut}|${fin}` : null;
     if (cle && partagees.has(cle)) {
       const deja = partagees.get(cle)!;
-      deja.titre = `${deja.titre} + ${(e.matiere as string).toLowerCase()}`;
+      deja.titre = `${deja.titre} + ${matiereAffichee(e.matiere as string).toLowerCase()}`;
       deja.detail = `${nomsCohortes} · temps partagé`;
       continue;
     }

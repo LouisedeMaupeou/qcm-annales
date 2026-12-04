@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { appliquerDerogation } from "@/lib/derogation-cb";
 import { derogationsDeLEleve } from "@/lib/derogations";
+import { matiereAffichee } from "@/lib/epreuves-cb";
 
 /**
  * « Mes concours blancs », côté élève (module concours blancs, §4.2).
@@ -156,7 +157,7 @@ export async function chargerMesConcoursBlancs(
       return {
         id: e.id as string,
         concours: (e.concours as unknown as { nom: string } | null)?.nom ?? "—",
-        matiere: e.matiere as string,
+        matiere: matiereAffichee(e.matiere as string),
         dureeMinutes: e.duree_minutes as number,
         fenetreDebut: e.fenetre_debut as string | null,
         fenetreFin: e.fenetre_fin as string | null,
