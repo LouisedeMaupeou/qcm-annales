@@ -11,6 +11,7 @@ import {
 } from "@/lib/cohortes";
 import { detacherEleve, relancerInvitation } from "../actions";
 import { FormulaireListe } from "./formulaire-liste";
+import { FormulaireAjoutEleve } from "./formulaire-ajout-eleve";
 
 export const dynamic = "force-dynamic";
 
@@ -151,6 +152,7 @@ export default async function FicheCohorte({
         </section>
 
         <aside className="space-y-4">
+          <FormulaireAjoutEleve cohorteId={id} />
           <FormulaireListe cohorteId={id} />
 
           <section className="rounded-carte border border-ligne p-5 text-sm">

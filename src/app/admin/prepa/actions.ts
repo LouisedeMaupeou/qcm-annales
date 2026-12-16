@@ -11,6 +11,7 @@ import {
   type AnomalieListe,
   type LigneListe,
 } from "@/lib/cohortes";
+import { validerEleveSaisi } from "@/lib/saisie-eleve";
 
 /**
  * Section Prépa — cohortes et rattachements (module concours blancs, §5.1).
@@ -214,6 +215,95 @@ export async function importerListeEleves(
   return {
     rapport: { ...base, invitesEnvoyes, invitesEchoues, anomalies },
   };
+}
+
+// ---------------------------------------------------------------------------
+// Ajout d'un élève à la main
+// ---------------------------------------------------------------------------
+
+export type EtatAjoutEleve = { message?: string; succes?: string };
+
+/**
+ * Ajoute un élève à la cohorte sans passer par un fichier.
+ *
+ * Mêmes règles qu'une ligne de l'import : un compte qui existe déjà est
+ * rattaché, pas recréé, et ne reçoit pas de nouvelle invitation (il a déjà
+ * ses identifiants) ; un compte de back-office n'est jamais rattaché.
+ */
+export async function ajouterEleve(
+  _precedent: EtatAjoutEleve,
+  donnees: FormData,
+): Promise<EtatAjoutEleve> {
+  await exigerPrepa();
+
+  const cohorteId = String(donnees.get("cohorteId") ?? "");
+  const saisie = validerEleveSaisi({
+    prenom: donnees.get("prenom"),
+    nom: donnees.get("nom"),
+    email: donnees.get("email"),
+    emailParent: donnees.get("emailParent"),
+  });
+  if ("erreur" in saisie) return { message: saisie.erreur };
+  const eleve = saisie.eleve;
+
+  const admin = createAdminClient();
+  const { data: cohorte } = await admin
+    .from("cohortes")
+    .select("id, nom")
+    .eq("id", cohorteId)
+    .maybeSingle();
+  if (!cohorte) return { message: "Cohorte introuvable." };
+
+  const { data: existant } = await admin
+    .from("users")
+    .select("id, role, cohorte_id, prenom, nom")
+    .eq("email", eleve.email)
+    .maybeSingle();
+
+  const qui = `${eleve.prenom} ${eleve.nom}`;
+
+  if (existant) {
+    if (existant.role !== "eleve") {
+      return { message: `${eleve.email} est un compte de back-office (${existant.role}) : il n'est pas rattaché.` };
+    }
+    if (existant.cohorte_id === cohorteId) {
+      return { message: `${existant.prenom} ${existant.nom} est déjà dans cette cohorte.` };
+    }
+    const { error } = await admin
+      .from("users")
+      .update({ cohorte_id: cohorteId, email_parent: eleve.emailParent ?? undefined })
+      .eq("id", existant.id);
+    if (error) return { message: `Rattachement refusé : ${error.message}` };
+    revalidatePath("/admin/prepa");
+    revalidatePath(`/admin/prepa/${cohorteId}`);
+    return {
+      succes: `Le compte de ${existant.prenom} ${existant.nom} existait déjà : rattaché à la cohorte, sans nouvelle invitation.`,
+    };
+  }
+
+  const resultat = await creerEtInviter(
+    {
+      ligne: 0,
+      prenom: eleve.prenom,
+      nom: eleve.nom,
+      email: eleve.email,
+      emailParent: eleve.emailParent,
+      telephoneParent: null,
+      ville: null,
+      etablissement: null,
+    },
+    cohorteId,
+    cohorte.nom,
+  );
+  if (resultat.erreur) return { message: `Compte non créé : ${resultat.erreur}` };
+
+  revalidatePath("/admin/prepa");
+  revalidatePath(`/admin/prepa/${cohorteId}`);
+  return resultat.inviteEnvoyee
+    ? { succes: `${qui} : compte créé dans la cohorte, invitation envoyée par email.` }
+    : {
+        succes: `${qui} : compte créé dans la cohorte, mais l'invitation n'est pas partie. Relance-la depuis la liste des élèves.`,
+      };
 }
 
 /**
