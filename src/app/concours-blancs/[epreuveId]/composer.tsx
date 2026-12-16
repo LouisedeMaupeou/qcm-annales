@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { libellePiece, rassemblerDossier } from "@/lib/dossier-passage";
 import { grouperParExercice } from "@/lib/groupes-passage";
@@ -86,10 +86,11 @@ export function Composer({
     [finLe, reprise?.commenceeLe],
   );
   const [restant, setRestant] = useState(mesurer);
-  const [etatSauvegarde, setEtatSauvegarde] = useState<"ok" | "en_cours" | "echec">("ok");
+  const [etatSauvegarde, setEtatSauvegarde] = useState<"ok" | "en_cours" | "reseau" | "echec">(
+    "ok",
+  );
   const [confirmeRemise, setConfirmeRemise] = useState(false);
   const [nbPhotos, setNbPhotos] = useState(copieManuscrite?.photos.length ?? 0);
-  const [, demarrerTransition] = useTransition();
   const formRemise = useRef<HTMLFormElement>(null);
   const remiseLancee = useRef(false);
 
@@ -112,19 +113,62 @@ export function Composer({
   }, [finLe, mesurer]);
 
   // --- Sauvegarde continue -------------------------------------------------
-  const enregistrer = useCallback(
-    (questionId: string, valeur: ReponseEleveCb) => {
-      setEtatSauvegarde("en_cours");
-      const donnees = new FormData();
-      donnees.set("epreuveId", epreuveId);
-      if (reprise) donnees.set("repriseId", reprise.id);
-      donnees.set("questionId", questionId);
-      donnees.set("reponse", JSON.stringify(valeur));
+  // Les élèves composent souvent sur un partage de connexion : une réponse
+  // envoyée pendant une coupure ne doit pas rester seulement à l'écran. Chaque
+  // réponse entre dans une file, et la file se vide d'elle-même dès que le
+  // réseau revient (nouvel essai à 2 s, 4 s, 8 s… jusqu'à 30 s, et aussitôt
+  // que le navigateur signale le retour du réseau). Une question modifiée
+  // pendant la coupure n'est envoyée qu'une fois, avec sa dernière valeur.
+  // Un refus du serveur (copie expirée, réponse illisible) est définitif : on
+  // ne le renvoie pas en boucle.
+  const enAttente = useRef(new Map<string, ReponseEleveCb>());
+  const envoiEnCours = useRef(false);
+  const relance = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const essais = useRef(0);
+  const [nbEnAttente, setNbEnAttente] = useState(0);
 
-      demarrerTransition(async () => {
-        const resultat = reprise
-          ? await sauvegarderReprise({}, donnees)
-          : await sauvegarder({}, donnees);
+  const viderFile = useCallback(async () => {
+    if (envoiEnCours.current || remiseLancee.current) return;
+    envoiEnCours.current = true;
+    if (relance.current) {
+      clearTimeout(relance.current);
+      relance.current = null;
+    }
+    let refusDefinitif = false;
+    try {
+      while (enAttente.current.size > 0) {
+        const [questionId, valeur] = enAttente.current.entries().next().value!;
+        setEtatSauvegarde("en_cours");
+        const donnees = new FormData();
+        donnees.set("epreuveId", epreuveId);
+        if (reprise) donnees.set("repriseId", reprise.id);
+        donnees.set("questionId", questionId);
+        donnees.set("reponse", JSON.stringify(valeur));
+
+        let resultat: { refus?: string };
+        // Sur un partage de connexion qui décroche, la requête reste souvent
+        // suspendue au lieu d'échouer : au-delà de 5 s, on prévient l'élève.
+        // La requête n'est pas abandonnée pour autant — elle part dès que le
+        // réseau revient, et les envois restent dans l'ordre.
+        const alerte = setTimeout(() => setEtatSauvegarde("reseau"), 5_000);
+        try {
+          resultat = reprise
+            ? await sauvegarderReprise({}, donnees)
+            : await sauvegarder({}, donnees);
+          clearTimeout(alerte);
+        } catch {
+          clearTimeout(alerte);
+          // Le serveur n'a pas été joint : la réponse reste dans la file.
+          essais.current += 1;
+          setEtatSauvegarde("reseau");
+          const delai = Math.min(30_000, 2_000 * 2 ** (essais.current - 1));
+          relance.current = setTimeout(() => void viderFile(), delai);
+          return;
+        }
+        essais.current = 0;
+        // Retirée seulement si l'élève ne l'a pas changée entre-temps.
+        if (enAttente.current.get(questionId) === valeur) enAttente.current.delete(questionId);
+
         if (
           resultat.refus === "expire" ||
           resultat.refus === "deja_remis" ||
@@ -136,10 +180,40 @@ export function Composer({
           }
           return;
         }
-        setEtatSauvegarde(resultat.refus ? "echec" : "ok");
-      });
+        if (resultat.refus) refusDefinitif = true;
+      }
+      setEtatSauvegarde(refusDefinitif ? "echec" : "ok");
+    } finally {
+      envoiEnCours.current = false;
+      setNbEnAttente(enAttente.current.size);
+    }
+  }, [epreuveId, reprise]);
+
+  // Retour du réseau signalé par le navigateur : on n'attend pas la relance.
+  useEffect(() => {
+    const auRetour = () => void viderFile();
+    window.addEventListener("online", auRetour);
+    return () => {
+      window.removeEventListener("online", auRetour);
+      if (relance.current) clearTimeout(relance.current);
+    };
+  }, [viderFile]);
+
+  // Fermer l'onglet avec des réponses non enregistrées les perdrait.
+  useEffect(() => {
+    if (nbEnAttente === 0) return;
+    const prevenir = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", prevenir);
+    return () => window.removeEventListener("beforeunload", prevenir);
+  }, [nbEnAttente]);
+
+  const enregistrer = useCallback(
+    (questionId: string, valeur: ReponseEleveCb) => {
+      enAttente.current.set(questionId, valeur);
+      setNbEnAttente(enAttente.current.size);
+      void viderFile();
     },
-    [epreuveId, reprise],
+    [viderFile],
   );
 
   /** Chaque sous-question garde sa propre réponse : le barème les distingue. */
@@ -227,7 +301,12 @@ export function Composer({
                 {Math.min(donnees, reponsesMaximum)} / {reponsesMaximum} réponses comptées ·{" "}
               </span>
             )}
-            {etatSauvegarde === "en_cours"
+            {etatSauvegarde === "reseau" ? (
+              <span className="font-bold text-negatif">
+                ⚠ réseau coupé : {nbEnAttente} réponse{nbEnAttente > 1 ? "s" : ""} en attente, envoi
+                automatique au retour du réseau
+              </span>
+            ) : etatSauvegarde === "en_cours"
               ? "enregistrement…"
               : etatSauvegarde === "echec"
                 ? "⚠ dernière réponse non enregistrée"
@@ -520,6 +599,7 @@ export function Composer({
             <ZoneRemise
               reprise={Boolean(reprise)}
               confirme={confirmeRemise}
+              enAttente={nbEnAttente}
               demander={() => setConfirmeRemise(true)}
               annuler={() => setConfirmeRemise(false)}
             />
@@ -853,11 +933,14 @@ function SousQuestion({
 function ZoneRemise({
   reprise,
   confirme,
+  enAttente,
   demander,
   annuler,
 }: {
   reprise: boolean;
   confirme: boolean;
+  /** Réponses pas encore parvenues au serveur : remettre maintenant les perdrait. */
+  enAttente: number;
   demander: () => void;
   annuler: () => void;
 }) {
@@ -887,6 +970,26 @@ function ZoneRemise({
       >
         {reprise ? "Terminer et voir le corrigé" : "Remettre ma copie"}
       </button>
+    );
+  }
+
+  // La remise automatique à l'échéance passe par requestSubmit() et n'est pas
+  // bloquée par ce bouton : à l'heure, le serveur refuserait de toute façon.
+  if (enAttente > 0) {
+    return (
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <span aria-live="polite" className="text-sm font-bold text-negatif">
+          {enAttente} réponse{enAttente > 1 ? "s" : ""} pas encore enregistrée
+          {enAttente > 1 ? "s" : ""} : attends le retour du réseau avant de remettre.
+        </span>
+        <button
+          type="button"
+          onClick={annuler}
+          className="cursor-pointer rounded-full border-2 border-ligne px-6 py-2.5 font-bold"
+        >
+          Retour
+        </button>
+      </div>
     );
   }
 
