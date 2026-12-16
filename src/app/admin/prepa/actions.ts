@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { exigerPrepa } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailInvitationPrepa, envoyerEmail } from "@/lib/emails";
@@ -12,6 +13,7 @@ import {
   type LigneListe,
 } from "@/lib/cohortes";
 import { validerEleveSaisi } from "@/lib/saisie-eleve";
+import { nomConfirme } from "@/lib/confirmation-nom";
 
 /**
  * Section Prépa — cohortes et rattachements (module concours blancs, §5.1).
@@ -63,6 +65,41 @@ export async function basculerActivite(cohorteId: string, active: boolean) {
   await admin.from("cohortes").update({ active }).eq("id", cohorteId);
   revalidatePath("/admin/prepa");
   revalidatePath(`/admin/prepa/${cohorteId}`);
+}
+
+export type EtatSuppression = { message?: string };
+
+/**
+ * Suppression définitive d'une cohorte, confirmée par la saisie de son nom.
+ *
+ * Les élèves ne sont pas supprimés : `users.cohorte_id` passe à null (même
+ * effet qu'un détachement), ils gardent compte, progression et copies. Partent
+ * avec la cohorte, par cascade : ses affectations d'épreuves blanches, ses
+ * comptes rendus et les affectations de l'équipe (coordinateurs, correcteurs).
+ */
+export async function supprimerCohorte(
+  _precedent: EtatSuppression,
+  donnees: FormData,
+): Promise<EtatSuppression> {
+  await exigerPrepa();
+  const id = String(donnees.get("cohorteId") ?? "");
+  const saisi = String(donnees.get("confirmation") ?? "");
+
+  const admin = createAdminClient();
+  const { data: cohorte } = await admin
+    .from("cohortes")
+    .select("id, nom")
+    .eq("id", id)
+    .maybeSingle();
+  if (!cohorte) return { message: "Cette cohorte n'existe plus." };
+  if (!nomConfirme(saisi, cohorte.nom as string))
+    return { message: "Le nom saisi ne correspond pas : rien n'a été supprimé." };
+
+  const { error } = await admin.from("cohortes").delete().eq("id", id);
+  if (error) return { message: `Suppression impossible : ${error.message}` };
+
+  revalidatePath("/admin/prepa");
+  redirect("/admin/prepa");
 }
 
 // ---------------------------------------------------------------------------

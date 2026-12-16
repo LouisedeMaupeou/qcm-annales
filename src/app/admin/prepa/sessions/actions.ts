@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { exigerPrepa } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { corrigerPassage } from "@/lib/correction-cb-execution";
@@ -8,6 +9,8 @@ import { baremeOfficiel, decoderEpreuveId, dureeOfficielle } from "@/lib/epreuve
 import { emailRelanceConcoursBlanc, envoyerEmail } from "@/lib/emails";
 import { instantDepuisHeureParis } from "@/lib/heure-paris";
 import { urlSite } from "@/lib/site";
+import { COMPARTIMENT_COPIES } from "@/lib/copie-manuscrite";
+import { nomConfirme } from "@/lib/confirmation-nom";
 
 /**
  * Sessions et épreuves blanches (module concours blancs, §5.2).
@@ -381,4 +384,63 @@ export async function relancerRetardataires(formulaire: FormData) {
   }
 
   revalidatePath(`/admin/prepa/sessions/${sessionCbId}`);
+}
+
+/**
+ * Suppression définitive d'une session, confirmée par la saisie de son nom.
+ *
+ * La base supprime en cascade ses épreuves, les copies et leurs réponses, les
+ * dérogations, les reprises, les bilans et les oraux. Les photos de copies
+ * manuscrites vivent dans le stockage, hors cascade : on les retire d'abord,
+ * sinon elles resteraient orphelines. Les questions, elles, restent dans la
+ * banque des Sujets et resservent dans une autre session.
+ */
+export async function supprimerSession(
+  _precedent: EtatSession,
+  donnees: FormData,
+): Promise<EtatSession> {
+  await exigerPrepa();
+  const id = String(donnees.get("sessionId") ?? "");
+  const saisi = String(donnees.get("confirmation") ?? "");
+
+  const admin = createAdminClient();
+  const { data: session } = await admin
+    .from("sessions_cb")
+    .select("id, nom")
+    .eq("id", id)
+    .maybeSingle();
+  if (!session) return { message: "Cette session n'existe plus." };
+  if (!nomConfirme(saisi, session.nom as string))
+    return { message: "Le nom saisi ne correspond pas : rien n'a été supprimé." };
+
+  const { data: epreuves } = await admin
+    .from("epreuves_cb")
+    .select("id")
+    .eq("session_cb_id", id);
+  const idsEpreuves = (epreuves ?? []).map((e) => e.id as string);
+  if (idsEpreuves.length > 0) {
+    const { data: passages } = await admin
+      .from("passages")
+      .select("id")
+      .in("epreuve_cb_id", idsEpreuves);
+    const idsPassages = (passages ?? []).map((p) => p.id as string);
+    for (let i = 0; i < idsPassages.length; i += 200) {
+      const { data: photos } = await admin
+        .from("passage_photos")
+        .select("chemin")
+        .in("passage_id", idsPassages.slice(i, i + 200));
+      const chemins = (photos ?? []).map((p) => p.chemin as string);
+      if (chemins.length > 0) {
+        const { error } = await admin.storage.from(COMPARTIMENT_COPIES).remove(chemins);
+        if (error)
+          return { message: `Photos de copies non supprimées, session gardée : ${error.message}` };
+      }
+    }
+  }
+
+  const { error } = await admin.from("sessions_cb").delete().eq("id", id);
+  if (error) return { message: `Suppression impossible : ${error.message}` };
+
+  revalidatePath("/admin/prepa/sessions");
+  redirect("/admin/prepa/sessions");
 }

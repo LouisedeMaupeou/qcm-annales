@@ -9,7 +9,8 @@ import {
   COLONNES_LISTE_FACULTATIVES,
   type BilanDeCohorte,
 } from "@/lib/cohortes";
-import { detacherEleve, relancerInvitation } from "../actions";
+import { detacherEleve, relancerInvitation, supprimerCohorte } from "../actions";
+import { ZoneSuppression } from "../zone-suppression";
 import { FormulaireListe } from "./formulaire-liste";
 import { FormulaireAjoutEleve } from "./formulaire-ajout-eleve";
 
@@ -183,6 +184,26 @@ export default async function FicheCohorte({
               Aucun mot de passe n&apos;est transmis.
             </p>
           </section>
+
+          <ZoneSuppression
+            action={supprimerCohorte}
+            champ="cohorteId"
+            id={id}
+            nom={cohorte.nom as string}
+            titre="Supprimer cette cohorte…"
+            libelleBouton="Supprimer définitivement la cohorte"
+          >
+            <p>
+              <strong>Conservé</strong> : les {membres.length} élève(s) gardent leur compte, leur
+              progression, leurs copies et leurs bilans ; ils sont seulement détachés (sans
+              cohorte).
+            </p>
+            <p>
+              <strong>Supprimé</strong> : la cohorte, ses affectations aux épreuves blanches, ses
+              comptes rendus et les rattachements de l&apos;équipe (coordinateurs,
+              correcteurs).
+            </p>
+          </ZoneSuppression>
         </aside>
       </div>
     </>
