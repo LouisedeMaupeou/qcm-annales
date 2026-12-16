@@ -59,11 +59,6 @@ export default async function AccueilEntrainement() {
           titre="Relecture"
           texte="Questions sous le seuil de confiance et questions signalées par les élèves."
         />
-        <Carte
-          href="/admin/epreuves-importees"
-          titre="Épreuves importées"
-          texte="Les questions de concours blancs entrées en banque, par épreuve et par date d'import."
-        />
         {role === "admin" && (
           <Carte
             href="/admin/baremes"
