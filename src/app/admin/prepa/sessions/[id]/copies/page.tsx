@@ -63,7 +63,8 @@ export default async function CopiesDeLaSession({ params }: { params: Promise<{ 
       </div>
       <p className="mb-5 text-sm opacity-80">
         Note sur 20 de chaque copie corrigée ; « à corriger » attend une note à la main ; une case vide :
-        pas encore composé (ou élève non convoqué à cette épreuve, en gris).
+        pas encore composé (ou élève non convoqué à cette épreuve, en gris). Clique sur une note pour
+        ouvrir la copie détaillée.
       </p>
 
       {epreuves.length === 0 || (eleves ?? []).length === 0 ? (
@@ -98,7 +99,17 @@ export default async function CopiesDeLaSession({ params }: { params: Promise<{ 
                     else if (p) contenu = <span className="opacity-70">remise</span>;
                     return (
                       <td key={e.id} className="p-3 text-center">
-                        {contenu}
+                        {p ? (
+                          <Link
+                            href={`/admin/prepa/copies/${p.id as string}`}
+                            title="Voir la copie détaillée"
+                            className="rounded-[8px] px-2 py-1 text-encre no-underline hover:bg-primaire/10 hover:underline"
+                          >
+                            {contenu}
+                          </Link>
+                        ) : (
+                          contenu
+                        )}
                       </td>
                     );
                   })}

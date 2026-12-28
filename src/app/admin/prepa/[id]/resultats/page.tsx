@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigerLectureBilans } from "@/lib/admin";
-import { cohorteAutorisee } from "@/lib/equipe";
+import { cohorteAutorisee, matiereAutorisee } from "@/lib/equipe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resultatsDeLaCohorte } from "@/lib/resultats-cohorte";
 import { genererBilans } from "../../bilans/actions";
@@ -51,6 +51,7 @@ export default async function ResultatsDeLaCohorte({
         Les notes sur 20 de chaque épreuve, la moyenne des écrits et la note
         d&apos;oral pondérée. Une case vide signifie que l&apos;élève n&apos;a
         pas composé ; une copie remise mais non corrigée reste sans note.
+        Clique sur une note pour ouvrir la copie détaillée.
       </p>
 
       {sessions.length === 0 ? (
@@ -113,15 +114,31 @@ export default async function ResultatsDeLaCohorte({
                         {el.prenom} {el.nom}
                       </td>
 
-                      {s.epreuves.map((e) => (
-                        <td key={e.id} className="px-3 py-2.5 text-center tabular-nums">
-                          {el.ecrits[e.id]?.note ?? (
-                            <span className="opacity-40">
-                              {el.ecrits[e.id]?.statut === "remis" ? "à corriger" : "—"}
-                            </span>
-                          )}
-                        </td>
-                      ))}
+                      {s.epreuves.map((e) => {
+                        const ecrit = el.ecrits[e.id];
+                        const valeur = ecrit?.note ?? (
+                          <span className="opacity-40">
+                            {ecrit?.statut === "remis" ? "à corriger" : "—"}
+                          </span>
+                        );
+                        // Copie détaillée : le professeur n'ouvre que sa matière.
+                        const lien = ecrit?.passageId && matiereAutorisee(portee, e.matiere);
+                        return (
+                          <td key={e.id} className="px-3 py-2.5 text-center tabular-nums">
+                            {lien ? (
+                              <Link
+                                href={`/admin/prepa/copies/${ecrit.passageId}`}
+                                title="Voir la copie détaillée"
+                                className="text-encre no-underline hover:text-primaire hover:underline"
+                              >
+                                {valeur}
+                              </Link>
+                            ) : (
+                              valeur
+                            )}
+                          </td>
+                        );
+                      })}
 
                       <td className="px-3 py-2.5 text-center font-extrabold tabular-nums">
                         {el.moyenneEcrits ?? <span className="opacity-40">—</span>}

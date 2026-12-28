@@ -22,6 +22,8 @@ export type NoteEleve = {
   /** Null quand l'élève n'a pas composé, ou que la copie n'est pas corrigée. */
   note: number | null;
   statut: string | null;
+  /** Copie écrite : ouvre la copie détaillée. Absent pour un oral. */
+  passageId?: string | null;
 };
 
 export type ResultatsEleve = {
@@ -40,7 +42,7 @@ export type ResultatsEleve = {
 export type ResultatsSession = {
   sessionId: string;
   session: string;
-  epreuves: { id: string; libelle: string }[];
+  epreuves: { id: string; libelle: string; matiere: string }[];
   oraux: { id: string; nom: string; ponderation: number }[];
   eleves: ResultatsEleve[];
   nbACorriger: number;
@@ -69,13 +71,14 @@ export async function resultatsDeLaCohorte(
   // Les sessions auxquelles la cohorte est convoquée.
   const { data: liens } = await admin
     .from("epreuve_cb_cohortes")
-    .select("epreuve_cb_id, epreuves_cb(id, session_cb_id, epreuve_id_externe, sessions_cb(nom))")
+    .select("epreuve_cb_id, epreuves_cb(id, session_cb_id, epreuve_id_externe, matiere, sessions_cb(nom))")
     .eq("cohorte_id", cohorteId);
 
   type LienEpreuve = {
     id: string;
     session_cb_id: string;
     epreuve_id_externe: string;
+    matiere: string;
     sessions_cb: { nom: string } | null;
   };
 
@@ -98,7 +101,7 @@ export async function resultatsDeLaCohorte(
     const [{ data: passages }, { data: oraux }, { data: bilans }] = await Promise.all([
       admin
         .from("passages")
-        .select("user_id, epreuve_cb_id, note_sur_20, statut")
+        .select("id, user_id, epreuve_cb_id, note_sur_20, statut")
         .in("epreuve_cb_id", epreuveIds)
         .in("user_id", ids),
       admin
@@ -131,6 +134,7 @@ export async function resultatsDeLaCohorte(
         .map((e) => ({
           id: e.id,
           libelle: libelleEpreuveImportee(e.epreuve_id_externe) ?? e.epreuve_id_externe,
+          matiere: e.matiere,
         }))
         .sort((a, b) => a.libelle.localeCompare(b.libelle, "fr")),
       oraux: (oraux ?? []).map((o) => ({
@@ -150,6 +154,7 @@ export async function resultatsDeLaCohorte(
           ecrits[e.id] = {
             note: p?.note_sur_20 === null || !p ? null : Number(p.note_sur_20),
             statut: (p?.statut as string | null) ?? null,
+            passageId: (p?.id as string | undefined) ?? null,
           };
         }
 

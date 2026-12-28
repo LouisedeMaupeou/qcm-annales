@@ -44,7 +44,7 @@ const ESPACES: Espace[] = [
         libelle: "Sessions",
         roles: PREPA,
         pastille: "bilans",
-        aussi: ["/admin/prepa/correction", "/admin/prepa/bilans", "/admin/oraux"],
+        aussi: ["/admin/prepa/correction", "/admin/prepa/bilans", "/admin/prepa/copies", "/admin/oraux"],
       },
       { href: "/admin/prepa/correction", libelle: "Correction", roles: ["coordinateur"], pastille: "copies" },
       { href: "/admin/oraux", libelle: "Oraux", roles: ["coordinateur", "professeur", "jury_oral"] },
