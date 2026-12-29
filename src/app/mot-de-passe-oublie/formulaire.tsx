@@ -16,7 +16,7 @@ export function FormulaireOubli() {
         <h2 className="mb-2 text-lg font-extrabold">Email envoyé</h2>
         <p className="text-[0.95rem]">
           Si un compte existe avec cette adresse, un lien de réinitialisation
-          vient d&apos;y être envoyé. Il est valable une heure.
+          vient d&apos;y être envoyé. Il est valable 24 heures.
         </p>
         <p className="mt-4 text-sm">
           <Link href="/connexion" className="underline">

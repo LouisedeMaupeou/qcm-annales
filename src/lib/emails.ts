@@ -101,7 +101,7 @@ export function emailReinitialisation(url: string) {
     sujet: "Réinitialiser ton mot de passe",
     html: gabarit(
       "Nouveau mot de passe",
-      `<p>Tu as demandé à réinitialiser ton mot de passe. Ce lien est valable une heure.</p>`,
+      `<p>Tu as demandé à réinitialiser ton mot de passe. Ce lien est valable 24 heures.</p>`,
       { url, texte: "Choisir un nouveau mot de passe" },
     ),
   };
@@ -118,7 +118,8 @@ export function emailInvitationPrepa(prenom: string, cohorte: string, url: strin
     html: gabarit(
       `Bienvenue ${prenom} !`,
       `<p>Ton compte Admissible est prêt : il te donne accès aux <strong>concours blancs de la prépa Parkours</strong> (${cohorte}), à tes bilans, et à l'entraînement libre sur les annales officielles.</p>
-       <p>Choisis ton mot de passe pour l'activer : c'est ensuite le même identifiant pour tout le site.</p>`,
+       <p>Choisis ton mot de passe pour l'activer : c'est ensuite le même identifiant pour tout le site.</p>
+       <p>Ce lien est valable 24 heures. Passé ce délai, clique quand même dessus : tu pourras en demander un nouveau en saisissant ton adresse email.</p>`,
       { url, texte: "Choisir mon mot de passe" },
     ),
   };

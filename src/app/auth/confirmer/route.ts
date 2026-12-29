@@ -23,7 +23,12 @@ export async function GET(request: NextRequest) {
   });
 
   if (error || !data.user) {
-    return redirige(request, "/connexion?erreur=lien_expire");
+    // Un lien d'invitation ou de mot de passe expiré se remplace en un clic :
+    // l'élève redemande lui-même un lien plutôt que d'écrire à la prépa.
+    return redirige(
+      request,
+      type === "recovery" ? "/mot-de-passe-oublie?lien=expire" : "/connexion?erreur=lien_expire",
+    );
   }
 
   if (type === "recovery") {
