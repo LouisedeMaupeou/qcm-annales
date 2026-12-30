@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
 import { envoyerBilan } from "../actions";
 
 /**
@@ -25,13 +26,29 @@ export function EnvoiBilan({
 }) {
   const [parent, setParent] = useState(false);
   const [confirmer, setConfirmer] = useState(false);
+  // Le rendu du PDF et l'envoi prennent plusieurs secondes : sans retour à
+  // l'écran, on recliquait et la famille recevait le bilan plusieurs fois.
+  const [parti, setParti] = useState<string | null>(null);
   const destinataires = [`${emailEleve} (élève)`, ...(parent && emailParent ? [`${emailParent} (parent)`] : [])];
 
   return (
-    <form action={envoyerBilan} className="rounded-carte border border-ligne p-4 text-sm">
+    <form
+      action={async (donnees) => {
+        await envoyerBilan(donnees);
+        setConfirmer(false);
+        setParti(
+          `Bilan envoyé à ${destinataires.length > 1 ? "ces adresses" : "cette adresse"} : ${destinataires.join(", ")}.`,
+        );
+      }}
+      className="rounded-carte border border-ligne p-4 text-sm">
       <input type="hidden" name="bilanId" value={bilanId} />
       <input type="hidden" name="avecParent" value={parent ? "oui" : "non"} />
 
+      {parti && !confirmer && (
+        <p role="status" className="mb-3 rounded-carte bg-positif/10 p-3 font-bold text-positif">
+          ✓ {parti}
+        </p>
+      )}
       {!confirmer ? (
         <div className="flex flex-wrap items-center gap-4">
           <label className={`flex items-center gap-2 ${emailParent ? "cursor-pointer" : "opacity-50"}`}>
@@ -45,7 +62,10 @@ export function EnvoiBilan({
           </label>
           <button
             type="button"
-            onClick={() => setConfirmer(true)}
+            onClick={() => {
+              setParti(null);
+              setConfirmer(true);
+            }}
             className="cursor-pointer rounded-full bg-primaire px-6 py-2.5 font-extrabold text-white transition hover:bg-primaire-fonce"
           >
             {dejaEnvoye ? "Renvoyer…" : "Envoyer…"}
@@ -62,23 +82,34 @@ export function EnvoiBilan({
             ))}
           </ul>
           <p className="opacity-75">L&apos;élève pourra aussi le lire dans son espace, avec sa copie corrigée.</p>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              className="cursor-pointer rounded-full bg-primaire px-6 py-2.5 font-extrabold text-white transition hover:bg-primaire-fonce"
-            >
-              Confirmer l&apos;envoi
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmer(false)}
-              className="cursor-pointer rounded-full border-2 border-ligne px-6 py-2.5 font-bold text-encre"
-            >
-              Annuler
-            </button>
-          </div>
+          <BoutonsConfirmation annuler={() => setConfirmer(false)} />
         </div>
       )}
     </form>
+  );
+}
+
+/** Un seul envoi par clic : les boutons se figent tant que l'envoi tourne. */
+function BoutonsConfirmation({ annuler }: { annuler: () => void }) {
+  const { pending } = useFormStatus();
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <button
+        type="submit"
+        disabled={pending}
+        className="cursor-pointer rounded-full bg-primaire px-6 py-2.5 font-extrabold text-white transition hover:bg-primaire-fonce disabled:cursor-wait disabled:opacity-60"
+      >
+        {pending ? "Envoi en cours…" : "Confirmer l’envoi"}
+      </button>
+      <button
+        type="button"
+        onClick={annuler}
+        disabled={pending}
+        className="cursor-pointer rounded-full border-2 border-ligne px-6 py-2.5 font-bold text-encre disabled:opacity-50"
+      >
+        Annuler
+      </button>
+      {pending && <span className="opacity-75">PDF et emails en préparation, quelques secondes…</span>}
+    </div>
   );
 }
