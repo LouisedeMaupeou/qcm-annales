@@ -435,9 +435,8 @@ function RetouchesSuivi({
     return (
       <section className="rounded-carte border border-dashed border-ligne p-5 text-sm">
         <h2 className="mb-1 font-extrabold text-encre">Le suivi en classe</h2>
-        Aucune fiche « Au bilan » dans les comptes rendus publiés, des huit semaines
-        précédant la fin de la session à la semaine qui la suit : la section
-        n&apos;apparaît pas dans le bilan.
+        Aucune fiche « Au bilan » dans les comptes rendus publiés des huit semaines
+        précédant la session : la section n&apos;apparaît pas dans le bilan.
       </section>
     );
   }

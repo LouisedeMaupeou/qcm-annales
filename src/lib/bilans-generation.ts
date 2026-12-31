@@ -602,11 +602,6 @@ async function reponsesAnalysees(
  * « Le suivi en classe » : les fiches cochées « Au bilan » dans les comptes
  * rendus publiés des huit semaines qui précèdent la fin de la session (ou
  * aujourd'hui, si aucune fenêtre n'est fixée), la plus récente par matière.
- *
- * La semaine qui suit la fin de la session compte aussi : les professeurs
- * remplissent leurs comptes rendus le week-end et le début de semaine
- * suivants, et la page des comptes rendus les range alors dans la semaine en
- * cours. Sans ce décalage, ces fiches n'apparaissaient jamais au bilan.
  */
 async function suiviDuBilan(
   userId: string,
@@ -617,7 +612,7 @@ async function suiviDuBilan(
   const derniere = fins.length
     ? new Date(fins[fins.length - 1]).toLocaleDateString("en-CA", { timeZone: "Europe/Paris" })
     : aujourdhuiParis();
-  const lundiDeFin = lundiDe(derniere);
-  const fiches = await fichesDeLEleve(userId, decalerSemaine(lundiDeFin, -8), decalerSemaine(lundiDeFin, 1));
+  const jusqua = lundiDe(derniere);
+  const fiches = await fichesDeLEleve(userId, decalerSemaine(jusqua, -8), jusqua);
   return { origine: suiviPourBilan(fiches), retouche: suiviPourBilan(fiches, retouches.suivi ?? {}) };
 }
