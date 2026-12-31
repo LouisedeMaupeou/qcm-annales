@@ -62,7 +62,11 @@ export function Composer({
   /** Chronomètre partagé (GEIPI) : les épreuves qui courent sur le même temps. */
   tempsPartageAvec?: string[];
   /** Copie sur papier, photographiée (GEIPI) : jamais en reprise. */
-  copieManuscrite?: { documentReponseUrl: string | null; photos: PhotoCopie[] } | null;
+  copieManuscrite?: {
+    documentReponseUrl: string | null;
+    sujetUrl?: string | null;
+    photos: PhotoCopie[];
+  } | null;
 }) {
   const groupes = useMemo(() => grouperParExercice(questions), [questions]);
 
@@ -344,6 +348,14 @@ export function Composer({
               <strong className="text-encre">Copie sur papier.</strong>{" "}
               {"Rédige les exercices sur la grille ou sur papier libre ; tu déposeras les photos de tes pages en bas de l'épreuve, avant de remettre ta copie."}
             </span>
+            {copieManuscrite.sujetUrl && (
+              <a
+                href={copieManuscrite.sujetUrl}
+                className="rounded-full bg-primaire px-4 py-1.5 font-bold text-white no-underline"
+              >
+                Sujet complet (PDF)
+              </a>
+            )}
             {copieManuscrite.documentReponseUrl && (
               <a
                 href={copieManuscrite.documentReponseUrl}

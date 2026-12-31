@@ -30,7 +30,13 @@ export type PhotoCopie = { id: string; url: string | null; ordre: number };
 export function lireCopieManuscrite(regles: Record<string, unknown> | null | undefined) {
   if (regles?.copie_manuscrite !== true) return null;
   const doc = regles.document_reponse;
-  return { documentReponse: typeof doc === "string" && doc.trim() ? doc.trim() : null };
+  // Le sujet entier en un PDF, pour qui compose sur papier et préfère
+  // l'avoir sous les yeux ou l'imprimer plutôt que de le lire à l'écran.
+  const sujet = regles.sujet_pdf;
+  return {
+    documentReponse: typeof doc === "string" && doc.trim() ? doc.trim() : null,
+    sujet: typeof sujet === "string" && sujet.trim() ? sujet.trim() : null,
+  };
 }
 
 /** Les photos d'une copie, dans l'ordre de dépôt, avec des URL signées. */
@@ -56,11 +62,15 @@ export async function photosDeLaCopie(passageId: string, secondes = 3600): Promi
 }
 
 /** URL signée du document-réponse à imprimer, s'il y en a un. */
-export async function urlDocumentReponse(chemin: string | null, secondes = 3600) {
+export async function urlDocumentReponse(
+  chemin: string | null,
+  secondes = 3600,
+  nomFichier = "document-reponse.pdf",
+) {
   if (!chemin) return null;
   const { data } = await createAdminClient()
     .storage.from(COMPARTIMENT_SUJETS)
-    .createSignedUrl(chemin, secondes, { download: "document-reponse.pdf" });
+    .createSignedUrl(chemin, secondes, { download: nomFichier });
   return data?.signedUrl ?? null;
 }
 

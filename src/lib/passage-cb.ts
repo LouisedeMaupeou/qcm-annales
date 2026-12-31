@@ -89,7 +89,11 @@ export type EtatPassage = {
   /** Chronomètre partagé (GEIPI) : les autres épreuves qui courent sur le même temps. */
   tempsPartageAvec: string[];
   /** Copie sur papier, photographiée (GEIPI) : document à imprimer et photos déposées. */
-  copieManuscrite: { documentReponseUrl: string | null; photos: PhotoCopie[] } | null;
+  copieManuscrite: {
+    documentReponseUrl: string | null;
+    sujetUrl: string | null;
+    photos: PhotoCopie[];
+  } | null;
   questions: QuestionPassage[];
 };
 
@@ -389,6 +393,9 @@ export async function chargerPassage(
   const copieManuscrite = manuscrite
     ? {
         documentReponseUrl: await urlDocumentReponse(manuscrite.documentReponse, resteSecondes),
+        // Lien signé seulement une fois l'épreuve ouverte : le sujet ne
+        // circule pas avant que le chronomètre ait démarré.
+        sujetUrl: await urlDocumentReponse(manuscrite.sujet, resteSecondes, "sujet.pdf"),
         photos: await photosDeLaCopie(passage.id as string, resteSecondes),
       }
     : null;
