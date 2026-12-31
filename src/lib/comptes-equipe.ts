@@ -76,9 +76,22 @@ export async function cohortesActives(): Promise<{ id: string; nom: string }[]> 
   return (data ?? []).map((c) => ({ id: c.id as string, nom: c.nom as string }));
 }
 
-/** Les matières enseignées : celles des épreuves de concours blancs, ramenées à leur base. */
+/**
+ * Les enseignements qui n'ont pas d'épreuve écrite de concours blanc : un
+ * professeur d'oral doit pouvoir être affecté à sa matière et rédiger ses
+ * comptes rendus, même si aucune épreuve ne porte ce nom.
+ */
+const MATIERES_SANS_EPREUVE = ["Oral"];
+
+/**
+ * Les matières enseignées : celles des épreuves de concours blancs, ramenées à
+ * leur base, plus les enseignements sans épreuve écrite.
+ */
 export async function matieresEnseignees(): Promise<string[]> {
   const { data } = await createAdminClient().from("epreuves_cb").select("matiere");
-  const matieres = new Set((data ?? []).map((e) => matiereDeBase(e.matiere as string)));
+  const matieres = new Set([
+    ...(data ?? []).map((e) => matiereDeBase(e.matiere as string)),
+    ...MATIERES_SANS_EPREUVE,
+  ]);
   return [...matieres].sort((a, b) => a.localeCompare(b, "fr"));
 }
